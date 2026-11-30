@@ -54,4 +54,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with: { path: frontend }
+      # Artifact baru kadang belum terlihat API saat deploy langsung dimulai; beri jeda dulu.
+      - name: Jeda sebelum deploy
+        run: sleep 30
       - uses: actions/deploy-pages@v4
