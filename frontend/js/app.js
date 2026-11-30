@@ -1161,6 +1161,126 @@
     }
   };
 
+  // ---- spreadsheet: SheetJS dimuat lokal dari vendor/ (tidak lewat CDN) ----
+  var XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  var ODS_MIME = "application/vnd.oasis.opendocument.spreadsheet";
+  function loadXlsx() {
+    return window.XLSX ? Promise.resolve() : loadScript(APP_ROOT + "vendor/xlsx.full.min.js");
+  }
+  function readSheets(file, label) {
+    return loadXlsx().then(function () {
+      return file.arrayBuffer();
+    }).then(function (buf) {
+      return window.XLSX.read(buf, { type: "array" });
+    }).catch(function (e) {
+      if (e && e.user) throw e;
+      throw KError("Gagal membaca " + label + ". Pastikan file tidak rusak atau terproteksi password.");
+    });
+  }
+  // Pemisah CSV: pilih yang paling banyak muncul di baris pertama.
+  function detectDelim(s) {
+    var line = s.split(/\r?\n/)[0] || "", best = ",", n = -1;
+    [",", ";", "\t", "|"].forEach(function (d) {
+      var c = line.split(d).length - 1;
+      if (c > n) { n = c; best = d; }
+    });
+    return best;
+  }
+  // CSV jadi workbook dengan semua sel bertipe teks (angka dan tanggal tidak diubah).
+  function readCsvBook(file) {
+    return loadXlsx().then(function () {
+      return file.text();
+    }).then(function (text) {
+      var s = text.replace(/^﻿/, "");
+      var rows = parseDelim(s, detectDelim(s));
+      if (!rows.length) throw KError("CSV ini kosong.");
+      var wb = window.XLSX.utils.book_new();
+      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(rows), "Sheet1");
+      return wb;
+    }).catch(function (e) {
+      if (e && e.user) throw e;
+      throw KError("Gagal membaca CSV. Pastikan formatnya teks CSV UTF-8.");
+    });
+  }
+  // Teks yang aman untuk Helvetica PDF (WinAnsi); karakter lain jadi "?".
+  function pdfSafe(v) {
+    return String(v == null ? "" : v).replace(/[\r\n\t]+/g, " ").replace(/[^\x20-\x7E\xA0-\xFF]/g, "?").trim();
+  }
+  // Tiap lembar jadi satu halaman A4: 6 kolom pertama, 180 baris pertama.
+  function sheetsToPdf(wb, outName, ctx) {
+    var names = wb.SheetNames;
+    if (!names.length) throw KError("Dokumen ini tidak berisi lembar kerja.");
+    return loadPdfLib().then(function () {
+      return window.PDFLib.PDFDocument.create();
+    }).then(function (out) {
+      var P = window.PDFLib;
+      return Promise.all([out.embedFont(P.StandardFonts.Helvetica), out.embedFont(P.StandardFonts.HelveticaBold)]).then(function (fonts) {
+        var A4 = [595.28, 841.89], M = 42, black = P.rgb(0, 0, 0);
+        names.forEach(function (name, i) {
+          ctx.progress(0.15 + 0.75 * i / names.length);
+          var rows = window.XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: "" });
+          var page = out.addPage(A4), y = A4[1] - M;
+          page.drawText(pdfSafe(name).slice(0, 80), { x: M, y: y, size: 15, font: fonts[1], color: black });
+          y -= 26;
+          if (!rows.length) rows.push(["(lembar kosong)"]);
+          var widest = 1;
+          for (var k = 0; k < Math.min(rows.length, 180); k++) widest = Math.max(widest, (rows[k] || []).length);
+          var cols = Math.min(6, widest);
+          var colW = (A4[0] - 2 * M) / cols, maxChars = Math.floor(colW / 5.5);
+          for (var r = 0; r < Math.min(rows.length, 180); r++) {
+            var cells = (rows[r] || []).slice(0, cols).map(pdfSafe);
+            if (!cells.some(Boolean)) { y -= 10; continue; }
+            for (var c = 0; c < cells.length; c++) {
+              if (!cells[c]) continue;
+              page.drawText(cells[c].slice(0, maxChars), { x: M + c * colW, y: y, size: 10, font: fonts[0], color: black });
+            }
+            y -= 16;
+            if (y < M) break;
+          }
+        });
+        ctx.progress(0.95);
+        return pdfBlob(out).then(function (blob) {
+          ctx.progress(1);
+          return { blob: blob, name: outName + ".pdf", note: "Tiap lembar kerja jadi satu halaman PDF. Format warna, grafik, dan merge sel tidak tersalin." };
+        });
+      });
+    });
+  }
+  var sheetOps = {
+    "xlsx-to-csv": function (item, o, ctx) {
+      return readSheets(item.file, "XLSX").then(function (wb) {
+        var first = wb.SheetNames[0];
+        if (!first) throw KError("Workbook ini tidak berisi lembar kerja.");
+        var text = window.XLSX.utils.sheet_to_csv(wb.Sheets[first]);
+        ctx.progress(1);
+        return {
+          blob: new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }),
+          name: baseName(item.file.name) + ".csv",
+          note: "Lembar pertama (" + first + ") diekspor jadi CSV UTF-8."
+        };
+      });
+    },
+    "csv-to-xlsx": function (item, o, ctx) {
+      return readCsvBook(item.file).then(function (wb) {
+        var buf = window.XLSX.write(wb, { type: "array", bookType: "xlsx" });
+        ctx.progress(1);
+        return { blob: new Blob([buf], { type: XLSX_MIME }), name: baseName(item.file.name) + ".xlsx", note: "CSV jadi workbook XLSX, satu lembar kerja." };
+      });
+    },
+    "xlsx-to-ods": function (item, o, ctx) {
+      return readSheets(item.file, "XLSX").then(function (wb) {
+        var buf = window.XLSX.write(wb, { type: "array", bookType: "ods" });
+        ctx.progress(1);
+        return { blob: new Blob([buf], { type: ODS_MIME }), name: baseName(item.file.name) + ".ods", note: "Workbook XLSX jadi ODS untuk LibreOffice, semua lembar kerja ikut." };
+      });
+    },
+    "xlsx-to-pdf": function (item, o, ctx) {
+      return readSheets(item.file, "XLSX").then(function (wb) {
+        return sheetsToPdf(wb, baseName(item.file.name), ctx);
+      });
+    }
+  };
+
   // ---------- server ----------
   function serverJob(item, o, ctx, cfg) {
     return new Promise(function (resolve, reject) {
@@ -1414,6 +1534,7 @@
       if (docOps[cfg.op]) return docOps[cfg.op](it, o, ctx);
       if (textOps[cfg.op]) return textOps[cfg.op](it, o, ctx);
       if (fileOps[cfg.op]) return fileOps[cfg.op](it, o, ctx);
+      if (sheetOps[cfg.op]) return sheetOps[cfg.op](it, o, ctx);
       if (cfg.op === "audio-convert") return audioConvert(it, o, ctx);
       if (cfg.op === "server") return serverJob(it, o, ctx, cfg);
       return Promise.reject(KError("Tool tidak dikenal."));
