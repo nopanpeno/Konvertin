@@ -31,6 +31,18 @@
     {
       "id": "subtitle",
       "label": "Subtitle"
+    },
+    {
+      "id": "arsip",
+      "label": "Arsip"
+    },
+    {
+      "id": "metadata",
+      "label": "Metadata"
+    },
+    {
+      "id": "keamanan",
+      "label": "Keamanan"
     }
   ],
   "tools": [
@@ -1284,6 +1296,108 @@
         "Diproses di browser. File tidak diunggah ke server.",
         "Judul (#), tebal/miring, kode, dan daftar dikonversi.",
         "Tabel dan gambar belum didukung."
+      ]
+    },
+    {
+      "slug": "gabung-zip",
+      "cat": "arsip",
+      "op": "to-zip",
+      "side": "browser",
+      "name": "Gabung ke ZIP",
+      "short": "Kemas beberapa file jadi satu ZIP",
+      "title": "Gabung ke ZIP Online: Kemas Banyak File Jadi Satu",
+      "h1": "Gabung ke ZIP",
+      "desc": "Kemas beberapa file jadi satu arsip ZIP langsung di browser. File tidak diunggah ke server.",
+      "accept": ".jpg,.jpeg,.png,.webp,.heic,.heif,.pdf,.docx,.pptx,.xlsx,.txt,.csv,.json,.xml,.md,.mp3,.wav,.m4a,.ogg,.flac",
+      "inputs": "Gambar, PDF, Office, teks, audio",
+      "outExt": "zip",
+      "maxMB": 50,
+      "notes": [
+        "Urutan file di daftar sama dengan urutan isi ZIP.",
+        "Nama yang sama diberi akhiran -2, -3, dan seterusnya.",
+        "JPG, PNG, MP3, dan PDF sudah terkompres, jadi ukuran ZIP hampir sama dengan aslinya."
+      ]
+    },
+    {
+      "slug": "info-gambar",
+      "cat": "metadata",
+      "op": "image-info",
+      "side": "browser",
+      "name": "Info gambar",
+      "short": "Lihat ukuran, rasio, dan jenis gambar",
+      "title": "Info Gambar Online: Cek Ukuran dan Jenis Gambar",
+      "h1": "Info gambar",
+      "desc": "Lihat dimensi, rasio, jenis, dan ukuran file JPG, PNG, WEBP, atau HEIC langsung di browser. File tidak diunggah.",
+      "accept": ".jpg,.jpeg,.png,.webp,.heic,.heif",
+      "inputs": "JPG, PNG, WEBP, HEIC",
+      "outExt": "txt",
+      "maxMB": 20,
+      "notes": [
+        "Hasilnya berupa file TXT berisi dimensi dan ukuran.",
+        "Data EXIF, seperti lokasi dan kamera, tidak ditampilkan di sini. Pakai tool hapus metadata untuk membersihkannya."
+      ]
+    },
+    {
+      "slug": "info-pdf",
+      "cat": "metadata",
+      "op": "pdf-info",
+      "side": "browser",
+      "name": "Info PDF",
+      "short": "Lihat jumlah halaman dan data PDF",
+      "title": "Info PDF Online: Jumlah Halaman dan Metadata",
+      "h1": "Info PDF",
+      "desc": "Lihat jumlah halaman, judul, penulis, dan tanggal dibuat dari PDF langsung di browser. File tidak diunggah.",
+      "accept": ".pdf",
+      "inputs": "PDF",
+      "outExt": "txt",
+      "maxMB": 50,
+      "notes": [
+        "Data yang kosong ditulis sebagai tanda strip (-).",
+        "PDF yang dikunci password tidak bisa dibaca."
+      ]
+    },
+    {
+      "slug": "hapus-metadata",
+      "cat": "metadata",
+      "op": "strip-metadata",
+      "side": "browser",
+      "name": "Hapus metadata",
+      "short": "Hapus EXIF dari foto, termasuk lokasi GPS",
+      "title": "Hapus Metadata Foto Online: EXIF dan Lokasi GPS",
+      "h1": "Hapus metadata foto",
+      "desc": "Hapus EXIF dari foto, termasuk lokasi GPS dan info kamera, dengan menyimpan ulang gambarnya di browser. File tidak diunggah.",
+      "accept": ".jpg,.jpeg,.png,.webp,.heic,.heif",
+      "inputs": "JPG, PNG, WEBP, HEIC",
+      "formats": [
+        "jpg",
+        "png",
+        "webp"
+      ],
+      "defaultFormat": "jpg",
+      "quality": true,
+      "maxMB": 20,
+      "notes": [
+        "Foto disimpan ulang, jadi kualitas bisa sedikit turun. Pakai kualitas tinggi untuk hasil terbaik.",
+        "Foto transparan yang diubah ke JPG diberi latar putih."
+      ]
+    },
+    {
+      "slug": "hash-file",
+      "cat": "keamanan",
+      "op": "file-hash",
+      "side": "browser",
+      "name": "Hash file",
+      "short": "Hitung SHA-1, SHA-256, dan SHA-512",
+      "title": "Hash File Online: SHA-256 dan SHA-512",
+      "h1": "Hash file",
+      "desc": "Hitung checksum SHA-1, SHA-256, dan SHA-512 untuk memastikan file tidak berubah. Dihitung di browser, file tidak diunggah.",
+      "accept": ".jpg,.jpeg,.png,.webp,.heic,.heif,.pdf,.docx,.pptx,.xlsx,.txt,.csv,.json,.zip,.mp3,.wav,.m4a,.ogg,.flac",
+      "inputs": "Gambar, PDF, Office, teks, ZIP, audio",
+      "outExt": "txt",
+      "maxMB": 100,
+      "notes": [
+        "Cocokkan hash dengan nilai dari situs resmi untuk memastikan file asli.",
+        "Hash hanya dihitung dari isi file, nama file tidak ikut dihitung."
       ]
     }
   ]

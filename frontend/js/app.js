@@ -229,6 +229,34 @@
   function outFmtFor(kind) { return kind === "jpg" ? "jpg" : kind === "png" ? "png" : "webp"; }
 
   var imageOps = {
+    "image-info": function (item, o, ctx) {
+      return decodeImage(item.file, item.kind).then(function (bmp) {
+        var lines = [
+          "Nama file   : " + item.file.name,
+          "Jenis       : " + (KIND_LABEL[item.kind] || item.file.type || "tidak dikenal"),
+          "Dimensi     : " + bmp.width + " x " + bmp.height + " piksel",
+          "Rasio       : " + (bmp.width / bmp.height).toFixed(3),
+          "Ukuran file : " + fmtSize(item.file.size)
+        ];
+        if (bmp.close) bmp.close();
+        ctx.progress(1);
+        return textOut(item, "txt", lines.join("\n") + "\n", "text/plain;charset=utf-8", "Info gambar diambil dari file asli.");
+      });
+    },
+    "strip-metadata": function (item, o, ctx) {
+      var fmt = o.format === "png" ? "png" : o.format === "webp" ? "webp" : "jpg";
+      return decodeImage(item.file, item.kind).then(function (bmp) {
+        ctx.progress(0.5);
+        return encode(bmp, fmt, o.quality / 100, 1).then(function (b) {
+          ctx.progress(1);
+          return {
+            blob: b,
+            name: baseName(item.file.name) + "-bersih." + fmt,
+            note: "EXIF dihapus (" + fmtSize(item.file.size) + " → " + fmtSize(b.size) + "). Lokasi GPS dan info kamera tidak ikut tersimpan."
+          };
+        });
+      });
+    },
     "image-convert": function (item, o, ctx) {
       var fmt = o.format;
       var direct = item.kind === "heic" && fmt === "jpg";
@@ -407,6 +435,25 @@
     return out;
   }
   var pdfOps = {
+    "pdf-info": function (item, o, ctx) {
+      return loadPdfLib().then(function () { return openPdf(item.file); }).then(function (doc) {
+        var tgl = function (d) { return d && !isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : ""; };
+        var rows = [
+          ["Jumlah halaman", doc.getPageCount()],
+          ["Judul", doc.getTitle()],
+          ["Penulis", doc.getAuthor()],
+          ["Subjek", doc.getSubject()],
+          ["Pembuat", doc.getCreator()],
+          ["Aplikasi PDF", doc.getProducer()],
+          ["Tanggal dibuat", tgl(doc.getCreationDate())],
+          ["Terakhir diubah", tgl(doc.getModificationDate())],
+          ["Ukuran file", fmtSize(item.file.size)]
+        ];
+        ctx.progress(1);
+        var text = rows.map(function (r) { return r[0] + ": " + (r[1] || "-"); }).join("\n") + "\n";
+        return textOut(item, "txt", text, "text/plain;charset=utf-8", "Info PDF diambil dari file asli.");
+      });
+    },
     "pdf-split": function (item, o, ctx) {
       return loadPdfLib().then(function () { return openPdf(item.file); }).then(function (src) {
         var n = src.getPageCount(), base = baseName(item.file.name);
@@ -444,6 +491,25 @@
   // Tool batch: semua file masuk, satu file keluar. Urutan daftar = urutan hasil.
   var A4 = { w: 595.28, h: 841.89, m: 24 };
   var batchOps = {
+    "to-zip": function (queue, o, ctx) {
+      return loadJSZip().then(function () {
+        var zip = new window.JSZip(), used = {};
+        queue.forEach(function (it, k) {
+          var base = it.file.name || ("file-" + (k + 1)), n = base, m = 1;
+          while (used[n]) {
+            m++;
+            n = base.replace(/(\.[^.]*)?$/, function (ext) { return "-" + m + (ext || ""); });
+          }
+          used[n] = true;
+          zip.file(n, it.file);
+          ctx.progress((k + 1) / (queue.length + 1));
+        });
+        return zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+      }).then(function (b) {
+        ctx.progress(1);
+        return { blob: b, name: "hasil-konvertin.zip", note: queue.length + " file dikemas jadi ZIP." };
+      });
+    },
     "pdf-merge": function (queue, o, ctx) {
       return loadPdfLib().then(function () { return window.PDFLib.PDFDocument.create(); }).then(function (out) {
         var chain = Promise.resolve(), total = 0;
@@ -1069,6 +1135,32 @@
     }
   };
 
+  // ---- hash file: dihitung di browser lewat Web Crypto ----
+  function hexOf(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  var fileOps = {
+    "file-hash": function (item, o, ctx) {
+      ctx.progress(0.2);
+      return item.file.arrayBuffer().then(function (buf) {
+        ctx.progress(0.5);
+        return Promise.all(["SHA-1", "SHA-256", "SHA-512"].map(function (algo) {
+          return crypto.subtle.digest(algo, buf).then(function (d) {
+            return (algo + "          ").slice(0, 10) + ": " + hexOf(d);
+          });
+        })).then(function (lines) {
+          ctx.progress(1);
+          var head = ["Nama file : " + item.file.name, "Ukuran    : " + fmtSize(item.file.size)];
+          return {
+            blob: new Blob([head.concat(lines).join("\n") + "\n"], { type: "text/plain;charset=utf-8" }),
+            name: baseName(item.file.name) + "-hash.txt",
+            note: "Hash dihitung di browser. File tidak diunggah ke server."
+          };
+        });
+      });
+    }
+  };
+
   // ---------- server ----------
   function serverJob(item, o, ctx, cfg) {
     return new Promise(function (resolve, reject) {
@@ -1321,6 +1413,7 @@
       if (pdfOps[cfg.op]) return pdfOps[cfg.op](it, o, ctx);
       if (docOps[cfg.op]) return docOps[cfg.op](it, o, ctx);
       if (textOps[cfg.op]) return textOps[cfg.op](it, o, ctx);
+      if (fileOps[cfg.op]) return fileOps[cfg.op](it, o, ctx);
       if (cfg.op === "audio-convert") return audioConvert(it, o, ctx);
       if (cfg.op === "server") return serverJob(it, o, ctx, cfg);
       return Promise.reject(KError("Tool tidak dikenal."));
