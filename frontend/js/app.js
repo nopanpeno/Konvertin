@@ -571,6 +571,150 @@
     }).finally(function () { ffState.onProgress = null; });
   }
 
+  // ---------- dokumen & presentasi di browser (DOCX/PPTX ke ODT, ODP, MD, TXT) ----------
+  function xmlUnesc(s) {
+    return String(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'").replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+  }
+  function escXml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+  }
+  function loadJSZip() { return window.JSZip ? Promise.resolve() : loadScript(APP_ROOT + "vendor/jszip.min.js"); }
+  function readZip(file, label) {
+    return loadJSZip().then(function () { return window.JSZip.loadAsync(file); }).catch(function () {
+      throw KError("Gagal membaca " + label + ". Pastikan file tidak terproteksi password.");
+    });
+  }
+  // Paragraf DOCX: judul (Heading/Title) dan daftar (ListParagraph) dikenali dari gaya.
+  function docxParas(zip) {
+    var entry = zip.file("word/document.xml");
+    if (!entry) throw KError("File ini bukan DOCX yang valid.");
+    return entry.async("string").then(function (xml) {
+      var out = [];
+      xml.split(/<\/w:p>/).forEach(function (p) {
+        var raw = (p.match(/<w:t[^>]*>[\s\S]*?<\/w:t>/g) || []).map(function (x) { return x.replace(/<[^>]+>/g, ""); }).join("");
+        var text = xmlUnesc(raw);
+        if (!text.trim()) return;
+        var st = /w:pStyle w:val="([^"]+)"/.exec(p), style = st ? st[1] : "";
+        var head = /^Heading(\d)$/i.exec(style);
+        out.push({
+          text: text,
+          level: head ? Math.min(parseInt(head[1], 10), 6) : /^(Title|Judul)$/i.test(style) ? 1 : 0,
+          list: /ListParagraph/i.test(style)
+        });
+      });
+      return out;
+    });
+  }
+  // Teks tiap slide PPTX: [[teks, teks, ...], ...] berurutan sesuai nomor slide.
+  function pptxSlides(zip) {
+    var names = Object.keys(zip.files).filter(function (n) { return /^ppt\/slides\/slide\d+\.xml$/i.test(n); })
+      .sort(function (a, b) { return (parseInt(a.replace(/\D+/g, ""), 10) || 0) - (parseInt(b.replace(/\D+/g, ""), 10) || 0); });
+    if (!names.length) throw KError("File ini bukan PPTX yang valid.");
+    return Promise.all(names.map(function (n) { return zip.file(n).async("string"); })).then(function (xmls) {
+      return xmls.map(function (xml) {
+        var texts = [], re = /<a:t>([\s\S]*?)<\/a:t>/g, m;
+        while ((m = re.exec(xml))) { var t = xmlUnesc(m[1]).trim(); if (t) texts.push(t); }
+        return texts;
+      });
+    });
+  }
+  // Penulis ODF sederhana: mimetype dulu dan tanpa kompresi, lalu content.xml dan styles.xml.
+  var NS_OFFICE = "urn:oasis:names:tc:opendocument:xmlns:office:1.0", NS_TEXT = "urn:oasis:names:tc:opendocument:xmlns:text:1.0",
+    NS_STYLE = "urn:oasis:names:tc:opendocument:xmlns:style:1.0", NS_FO = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0",
+    NS_DRAW = "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0", NS_PRES = "urn:oasis:names:tc:opendocument:xmlns:presentation:1.0",
+    NS_SVG = "urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0";
+  function odfPack(mime, content, styles) {
+    var zip = new window.JSZip();
+    zip.file("mimetype", mime, { compression: "STORE" });
+    zip.file("META-INF/manifest.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">\n' +
+      '<manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="' + mime + '"/>\n' +
+      '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>\n' +
+      '<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>\n</manifest:manifest>');
+    zip.file("content.xml", content);
+    zip.file("styles.xml", styles);
+    return zip.generateAsync({ type: "blob", mimeType: mime });
+  }
+  // paragraphs: [{ text, level }]; level 1..6 jadi judul, 0 jadi paragraf biasa.
+  function buildOdt(paragraphs) {
+    var body = paragraphs.map(function (p) {
+      var text = escXml(p.text);
+      return p.level ? '<text:h text:outline-level="' + p.level + '">' + text + "</text:h>" : "<text:p>" + text + "</text:p>";
+    }).join("\n");
+    var content = '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-content xmlns:office="' + NS_OFFICE + '" xmlns:text="' + NS_TEXT + '" xmlns:style="' + NS_STYLE + '" xmlns:fo="' + NS_FO + '" office:version="1.2">\n<office:body><office:text>\n' + body + "\n</office:text></office:body></office:document-content>";
+    var styles = '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-styles xmlns:office="' + NS_OFFICE + '" xmlns:style="' + NS_STYLE + '" xmlns:fo="' + NS_FO + '" office:version="1.2">\n<office:styles/><office:automatic-styles/><office:master-styles/>\n</office:document-styles>';
+    return odfPack("application/vnd.oasis.opendocument.text", content, styles);
+  }
+  // slides: [{ title, lines: [] }]; satu halaman per slide, ukuran 16:9 dalam cm.
+  function buildOdp(slides) {
+    var W = 28, H = 15.75;
+    var pages = slides.map(function (s, i) {
+      var frames = [], y = 1.2;
+      if (s.title) {
+        frames.push('<draw:frame draw:name="Judul ' + (i + 1) + '" svg:x="1.5cm" svg:y="' + y + 'cm" svg:width="' + (W - 3) + 'cm" svg:height="2.6cm"><draw:text-box><text:p>' + escXml(s.title) + "</text:p></draw:text-box></draw:frame>");
+        y += 3.2;
+      }
+      var lines = (s.lines || []).filter(function (l) { return l && l.trim(); });
+      if (lines.length) {
+        var paras = lines.map(function (l) { return "<text:p>" + escXml(l) + "</text:p>"; }).join("");
+        frames.push('<draw:frame draw:name="Isi ' + (i + 1) + '" svg:x="1.5cm" svg:y="' + y + 'cm" svg:width="' + (W - 3) + 'cm" svg:height="' + Math.max(H - y - 1, 3) + 'cm"><draw:text-box>' + paras + "</draw:text-box></draw:frame>");
+      }
+      return '<draw:page draw:name="Slide ' + (i + 1) + '" draw:master-page-name="Default" draw:style-name="dp1">' + frames.join("") + "</draw:page>";
+    }).join("\n");
+    var content = '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-content xmlns:office="' + NS_OFFICE + '" xmlns:text="' + NS_TEXT + '" xmlns:style="' + NS_STYLE + '" xmlns:fo="' + NS_FO + '" xmlns:draw="' + NS_DRAW + '" xmlns:presentation="' + NS_PRES + '" xmlns:svg="' + NS_SVG + '" office:version="1.2">\n' +
+      '<office:automatic-styles><style:style style:name="dp1" style:family="drawing-page"/></office:automatic-styles>\n<office:body><office:presentation>\n' + pages + "\n</office:presentation></office:body></office:document-content>";
+    var styles = '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-styles xmlns:office="' + NS_OFFICE + '" xmlns:style="' + NS_STYLE + '" xmlns:fo="' + NS_FO + '" xmlns:draw="' + NS_DRAW + '" xmlns:presentation="' + NS_PRES + '" xmlns:svg="' + NS_SVG + '" office:version="1.2">\n' +
+      '<office:automatic-styles><style:page-layout style:name="PM1"><style:page-layout-properties fo:page-width="' + W + 'cm" fo:page-height="' + H + 'cm"/></style:page-layout></office:automatic-styles>\n' +
+      '<office:master-styles><style:master-page style:name="Default" style:page-layout-name="PM1"/></office:master-styles>\n</office:document-styles>';
+    return odfPack("application/vnd.oasis.opendocument.presentation", content, styles);
+  }
+  var docOps = {
+    "docx-odt": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return readZip(item.file, "DOCX").then(docxParas).then(function (paras) {
+        if (!paras.length) throw KError("Tidak ada teks yang bisa diambil dari dokumen ini.");
+        ctx.progress(0.7);
+        return buildOdt(paras.map(function (p) { return { text: p.text, level: p.level }; }));
+      }).then(function (blob) {
+        ctx.progress(1);
+        return { blob: blob, name: base + ".odt", note: "Teks dan judul disalin. Gambar, tabel bergaya, dan tata letak tidak disalin." };
+      });
+    },
+    "docx-md": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return readZip(item.file, "DOCX").then(docxParas).then(function (paras) {
+        if (!paras.length) throw KError("Tidak ada teks yang bisa diambil dari dokumen ini.");
+        var md = paras.map(function (p) {
+          if (p.level) return "#".repeat(p.level) + " " + p.text;
+          if (p.list) return "- " + p.text;
+          return p.text;
+        }).join("\n");
+        ctx.progress(1);
+        return { blob: new Blob([md], { type: "text/markdown" }), name: base + ".md", note: paras.length + " paragraf diambil. Gambar, header, dan footer tidak disalin." };
+      });
+    },
+    "pptx-odp": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return readZip(item.file, "PPTX").then(pptxSlides).then(function (slides) {
+        ctx.progress(0.7);
+        return buildOdp(slides.map(function (texts) { return { title: texts[0] || "", lines: texts.slice(1) }; })).then(function (blob) {
+          ctx.progress(1);
+          return { blob: blob, name: base + ".odp", note: slides.length + " slide disalin. Gambar, animasi, dan catatan presenter tidak disalin." };
+        });
+      });
+    },
+    "pptx-txt": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return readZip(item.file, "PPTX").then(pptxSlides).then(function (slides) {
+        var parts = [];
+        slides.forEach(function (texts, i) { if (texts.length) parts.push("Slide " + (i + 1) + ":\n" + texts.join("\n")); });
+        ctx.progress(1);
+        return { blob: new Blob([parts.join("\n\n")], { type: "text/plain" }), name: base + ".txt", note: slides.length + " slide diambil. Gambar dan animasi tidak disalin." };
+      });
+    }
+  };
+
   // ---------- server ----------
   function serverJob(item, o, ctx, cfg) {
     return new Promise(function (resolve, reject) {
@@ -821,6 +965,7 @@
       };
       if (imageOps[cfg.op]) return imageOps[cfg.op](it, o, ctx);
       if (pdfOps[cfg.op]) return pdfOps[cfg.op](it, o, ctx);
+      if (docOps[cfg.op]) return docOps[cfg.op](it, o, ctx);
       if (cfg.op === "audio-convert") return audioConvert(it, o, ctx);
       if (cfg.op === "server") return serverJob(it, o, ctx, cfg);
       return Promise.reject(KError("Tool tidak dikenal."));
