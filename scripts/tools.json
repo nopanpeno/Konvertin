@@ -23,6 +23,14 @@
     {
       "id": "presentasi",
       "label": "Presentasi"
+    },
+    {
+      "id": "data",
+      "label": "Data"
+    },
+    {
+      "id": "subtitle",
+      "label": "Subtitle"
     }
   ],
   "tools": [
@@ -703,6 +711,579 @@
       "maxMB": 25,
       "notes": [
         "Gambar, animasi, catatan presenter, dan tata letak tidak disalin."
+      ]
+    },
+    {
+      "slug": "txt-ke-html",
+      "cat": "dokumen",
+      "op": "txt-to-html",
+      "side": "browser",
+      "name": "TXT ke HTML",
+      "short": "Teks polos jadi halaman HTML",
+      "title": "TXT ke HTML Online",
+      "h1": "TXT ke HTML",
+      "desc": "Teks polos jadi halaman HTML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".txt",
+      "inputs": "TXT",
+      "outExt": "html",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Setiap baris jadi paragraf HTML; tanda < dan > di-escape agar aman."
+      ]
+    },
+    {
+      "slug": "html-ke-txt",
+      "cat": "dokumen",
+      "op": "html-to-txt",
+      "side": "browser",
+      "name": "HTML ke TXT",
+      "short": "Ambil teks dari halaman HTML",
+      "title": "HTML ke TXT Online",
+      "h1": "HTML ke TXT",
+      "desc": "Ambil teks dari halaman HTML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".html,.htm",
+      "inputs": "HTML, HTM",
+      "outExt": "txt",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Tanda HTML dibuang; teks paragraf, judul, dan daftar diambil berurutan."
+      ]
+    },
+    {
+      "slug": "html-ke-md",
+      "cat": "dokumen",
+      "op": "html-to-md",
+      "side": "browser",
+      "name": "HTML ke Markdown",
+      "short": "HTML jadi Markdown sederhana",
+      "title": "HTML ke Markdown Online",
+      "h1": "HTML ke Markdown",
+      "desc": "HTML jadi Markdown sederhana langsung di browser. File tidak diunggah ke server.",
+      "accept": ".html,.htm",
+      "inputs": "HTML, HTM",
+      "outExt": "md",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Judul, paragraf, daftar, tebal/miring, dan kode dikonversi. Tabel dan gambar belum didukung."
+      ]
+    },
+    {
+      "slug": "md-ke-html",
+      "cat": "dokumen",
+      "op": "md-to-html",
+      "side": "browser",
+      "name": "MD ke HTML",
+      "short": "Markdown jadi halaman HTML",
+      "title": "MD ke HTML Online",
+      "h1": "MD ke HTML",
+      "desc": "Markdown jadi halaman HTML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".md,.markdown",
+      "inputs": "MD, MARKDOWN",
+      "outExt": "html",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Judul, tebal/miring, kode, daftar, dan paragraf dikonversi. Tabel dan gambar belum didukung."
+      ]
+    },
+    {
+      "slug": "txt-ke-md",
+      "cat": "dokumen",
+      "op": "txt-to-md",
+      "side": "browser",
+      "name": "TXT ke MD",
+      "short": "Teks jadi Markdown apa adanya",
+      "title": "TXT ke MD Online",
+      "h1": "TXT ke MD",
+      "desc": "Teks jadi Markdown apa adanya langsung di browser. File tidak diunggah ke server.",
+      "accept": ".txt",
+      "inputs": "TXT",
+      "outExt": "md",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Isi tersalin apa adanya; tambahkan # untuk judul atau ** untuk tebal bila perlu."
+      ]
+    },
+    {
+      "slug": "csv-ke-html",
+      "cat": "data",
+      "op": "csv-to-html",
+      "side": "browser",
+      "name": "CSV ke HTML",
+      "short": "Tabel CSV jadi tabel HTML",
+      "title": "CSV ke HTML Online",
+      "h1": "CSV ke HTML",
+      "desc": "Tabel CSV jadi tabel HTML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".csv",
+      "inputs": "CSV",
+      "outExt": "html",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Baris pertama CSV jadi header tabel."
+      ]
+    },
+    {
+      "slug": "json-ke-html",
+      "cat": "data",
+      "op": "json-to-html",
+      "side": "browser",
+      "name": "JSON ke HTML",
+      "short": "Array JSON jadi tabel HTML",
+      "title": "JSON ke HTML Online",
+      "h1": "JSON ke HTML",
+      "desc": "Array JSON jadi tabel HTML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".json",
+      "inputs": "JSON",
+      "outExt": "html",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "JSON harus berupa array berisi objek; kunci objek pertama jadi header tabel."
+      ]
+    },
+    {
+      "slug": "csv-ke-tsv",
+      "cat": "data",
+      "op": "csv-to-tsv",
+      "side": "browser",
+      "name": "CSV ke TSV",
+      "short": "Ubah pemisah koma jadi tab",
+      "title": "CSV ke TSV Online",
+      "h1": "CSV ke TSV",
+      "desc": "Ubah pemisah koma jadi tab langsung di browser. File tidak diunggah ke server.",
+      "accept": ".csv",
+      "inputs": "CSV",
+      "outExt": "tsv",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Nilai yang memuat koma tetap dipisah dengan benar."
+      ]
+    },
+    {
+      "slug": "tsv-ke-csv",
+      "cat": "data",
+      "op": "tsv-to-csv",
+      "side": "browser",
+      "name": "TSV ke CSV",
+      "short": "Ubah pemisah tab jadi koma",
+      "title": "TSV ke CSV Online",
+      "h1": "TSV ke CSV",
+      "desc": "Ubah pemisah tab jadi koma langsung di browser. File tidak diunggah ke server.",
+      "accept": ".tsv,.txt",
+      "inputs": "TSV, TXT",
+      "outExt": "csv",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Nilai yang memuat koma diberi tanda kutip otomatis."
+      ]
+    },
+    {
+      "slug": "json-ke-jsonl",
+      "cat": "data",
+      "op": "json-to-jsonl",
+      "side": "browser",
+      "name": "JSON ke JSONL",
+      "short": "Array JSON jadi JSON per baris",
+      "title": "JSON ke JSONL Online",
+      "h1": "JSON ke JSONL",
+      "desc": "Array JSON jadi JSON per baris langsung di browser. File tidak diunggah ke server.",
+      "accept": ".json",
+      "inputs": "JSON",
+      "outExt": "jsonl",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Tiap elemen array jadi satu baris JSON, format umum untuk log dan pipeline data."
+      ]
+    },
+    {
+      "slug": "jsonl-ke-json",
+      "cat": "data",
+      "op": "jsonl-to-json",
+      "side": "browser",
+      "name": "JSONL ke JSON",
+      "short": "JSON per baris jadi array JSON",
+      "title": "JSONL ke JSON Online",
+      "h1": "JSONL ke JSON",
+      "desc": "JSON per baris jadi array JSON langsung di browser. File tidak diunggah ke server.",
+      "accept": ".jsonl,.ndjson",
+      "inputs": "JSONL, NDJSON",
+      "outExt": "json",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Baris kosong dilewati; baris yang gagal dibaca dilewati dan dihitung."
+      ]
+    },
+    {
+      "slug": "json-ke-xml",
+      "cat": "data",
+      "op": "json-to-xml",
+      "side": "browser",
+      "name": "JSON ke XML",
+      "short": "Array objek JSON jadi XML",
+      "title": "JSON ke XML Online",
+      "h1": "JSON ke XML",
+      "desc": "Array objek JSON jadi XML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".json",
+      "inputs": "JSON",
+      "outExt": "xml",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Objek jadi elemen bersarang; array jadi elemen berulang."
+      ]
+    },
+    {
+      "slug": "xml-ke-json",
+      "cat": "data",
+      "op": "xml-to-json",
+      "side": "browser",
+      "name": "XML ke JSON",
+      "short": "Dokumen XML jadi JSON",
+      "title": "XML ke JSON Online",
+      "h1": "XML ke JSON",
+      "desc": "Dokumen XML jadi JSON langsung di browser. File tidak diunggah ke server.",
+      "accept": ".xml",
+      "inputs": "XML",
+      "outExt": "json",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Elemen bersarang jadi objek; elemen berulang jadi array. Atribut XML tidak disalin."
+      ]
+    },
+    {
+      "slug": "tsv-ke-json",
+      "cat": "data",
+      "op": "tsv-to-json",
+      "side": "browser",
+      "name": "TSV ke JSON",
+      "short": "Tabel TSV jadi array JSON",
+      "title": "TSV ke JSON Online",
+      "h1": "TSV ke JSON",
+      "desc": "Tabel TSV jadi array JSON langsung di browser. File tidak diunggah ke server.",
+      "accept": ".tsv,.txt",
+      "inputs": "TSV, TXT",
+      "outExt": "json",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Baris pertama dipakai sebagai kunci objek."
+      ]
+    },
+    {
+      "slug": "csv-ke-jsonl",
+      "cat": "data",
+      "op": "csv-to-jsonl",
+      "side": "browser",
+      "name": "CSV ke JSONL",
+      "short": "Baris CSV jadi JSON per baris",
+      "title": "CSV ke JSONL Online",
+      "h1": "CSV ke JSONL",
+      "desc": "Baris CSV jadi JSON per baris langsung di browser. File tidak diunggah ke server.",
+      "accept": ".csv",
+      "inputs": "CSV",
+      "outExt": "jsonl",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Tiap baris CSV jadi satu objek JSON, format pipeline data."
+      ]
+    },
+    {
+      "slug": "jsonl-ke-csv",
+      "cat": "data",
+      "op": "jsonl-to-csv",
+      "side": "browser",
+      "name": "JSONL ke CSV",
+      "short": "JSON per baris jadi tabel CSV",
+      "title": "JSONL ke CSV Online",
+      "h1": "JSONL ke CSV",
+      "desc": "JSON per baris jadi tabel CSV langsung di browser. File tidak diunggah ke server.",
+      "accept": ".jsonl,.ndjson",
+      "inputs": "JSONL, NDJSON",
+      "outExt": "csv",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Kunci objek pertama jadi header CSV."
+      ]
+    },
+    {
+      "slug": "format-json",
+      "cat": "data",
+      "op": "format-json",
+      "side": "browser",
+      "name": "Format JSON",
+      "short": "Rapikan JSON (indentasi 2 spasi)",
+      "title": "Format JSON Online",
+      "h1": "Format JSON",
+      "desc": "Rapikan JSON (indentasi 2 spasi) langsung di browser. File tidak diunggah ke server.",
+      "accept": ".json",
+      "inputs": "JSON",
+      "outExt": "json",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "JSON yang berantakan dirapikan dengan indentasi 2 spasi, tanpa mengubah isinya."
+      ]
+    },
+    {
+      "slug": "minify-json",
+      "cat": "data",
+      "op": "minify-json",
+      "side": "browser",
+      "name": "Minify JSON",
+      "short": "Ringkaskan JSON tanpa spasi",
+      "title": "Minify JSON Online",
+      "h1": "Minify JSON",
+      "desc": "Ringkaskan JSON tanpa spasi langsung di browser. File tidak diunggah ke server.",
+      "accept": ".json",
+      "inputs": "JSON",
+      "outExt": "json",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Spasi dan baris baru dibuang supaya file kecil. Isi JSON tidak berubah."
+      ]
+    },
+    {
+      "slug": "srt-ke-vtt",
+      "cat": "subtitle",
+      "op": "srt-to-vtt",
+      "side": "browser",
+      "name": "SRT ke VTT",
+      "short": "Subtitle SRT jadi WebVTT",
+      "title": "SRT ke VTT Online",
+      "h1": "SRT ke VTT",
+      "desc": "Subtitle SRT jadi WebVTT langsung di browser. File tidak diunggah ke server.",
+      "accept": ".srt",
+      "inputs": "SRT",
+      "outExt": "vtt",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Format waktu SRT (koma) diubah jadi format WebVTT (titik). Cocok untuk pemutar web."
+      ]
+    },
+    {
+      "slug": "vtt-ke-srt",
+      "cat": "subtitle",
+      "op": "vtt-to-srt",
+      "side": "browser",
+      "name": "VTT ke SRT",
+      "short": "Subtitle WebVTT jadi SRT",
+      "title": "VTT ke SRT Online",
+      "h1": "VTT ke SRT",
+      "desc": "Subtitle WebVTT jadi SRT langsung di browser. File tidak diunggah ke server.",
+      "accept": ".vtt",
+      "inputs": "VTT",
+      "outExt": "srt",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Baris pengatur posisi cue dibuang; nomor urut cue dibuat ulang."
+      ]
+    },
+    {
+      "slug": "ssa-ke-srt",
+      "cat": "subtitle",
+      "op": "ass-to-srt",
+      "side": "browser",
+      "name": "SSA ke SRT",
+      "short": "Subtitle SSA jadi SRT",
+      "title": "SSA ke SRT Online",
+      "h1": "SSA ke SRT",
+      "desc": "Subtitle SSA jadi SRT langsung di browser. File tidak diunggah ke server.",
+      "accept": ".ssa",
+      "inputs": "SSA",
+      "outExt": "srt",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Baris Dialogue dibaca otomatis; tag gaya {…} dibuang."
+      ]
+    },
+    {
+      "slug": "ass-ke-srt",
+      "cat": "subtitle",
+      "op": "ass-to-srt",
+      "side": "browser",
+      "name": "ASS ke SRT",
+      "short": "Subtitle ASS jadi SRT",
+      "title": "ASS ke SRT Online",
+      "h1": "ASS ke SRT",
+      "desc": "Subtitle ASS jadi SRT langsung di browser. File tidak diunggah ke server.",
+      "accept": ".ass",
+      "inputs": "ASS",
+      "outExt": "srt",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Baris Dialogue dibaca otomatis; tag gaya {…} dibuang."
+      ]
+    },
+    {
+      "slug": "sbv-ke-srt",
+      "cat": "subtitle",
+      "op": "sbv-to-srt",
+      "side": "browser",
+      "name": "SBV ke SRT",
+      "short": "Subtitle YouTube SBV jadi SRT",
+      "title": "SBV ke SRT Online",
+      "h1": "SBV ke SRT",
+      "desc": "Subtitle YouTube SBV jadi SRT langsung di browser. File tidak diunggah ke server.",
+      "accept": ".sbv",
+      "inputs": "SBV",
+      "outExt": "srt",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Format waktu SBV (titik) diubah jadi format SRT (koma)."
+      ]
+    },
+    {
+      "slug": "ssa-ke-vtt",
+      "cat": "subtitle",
+      "op": "ass-to-vtt",
+      "side": "browser",
+      "name": "SSA ke VTT",
+      "short": "Subtitle SSA/ASS jadi WebVTT",
+      "title": "SSA ke VTT Online",
+      "h1": "SSA ke VTT",
+      "desc": "Subtitle SSA/ASS jadi WebVTT langsung di browser. File tidak diunggah ke server.",
+      "accept": ".ssa,.ass",
+      "inputs": "SSA, ASS",
+      "outExt": "vtt",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Format waktu diubah jadi WebVTT; cocok untuk pemutar web."
+      ]
+    },
+    {
+      "slug": "ass-ke-vtt",
+      "cat": "subtitle",
+      "op": "ass-to-vtt",
+      "side": "browser",
+      "name": "ASS ke VTT",
+      "short": "Subtitle ASS jadi WebVTT",
+      "title": "ASS ke VTT Online",
+      "h1": "ASS ke VTT",
+      "desc": "Subtitle ASS jadi WebVTT langsung di browser. File tidak diunggah ke server.",
+      "accept": ".ass",
+      "inputs": "ASS",
+      "outExt": "vtt",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Format waktu diubah jadi WebVTT; cocok untuk pemutar web."
+      ]
+    },
+    {
+      "slug": "sbv-ke-vtt",
+      "cat": "subtitle",
+      "op": "sbv-to-vtt",
+      "side": "browser",
+      "name": "SBV ke VTT",
+      "short": "Subtitle YouTube SBV jadi WebVTT",
+      "title": "SBV ke VTT Online",
+      "h1": "SBV ke VTT",
+      "desc": "Subtitle YouTube SBV jadi WebVTT langsung di browser. File tidak diunggah ke server.",
+      "accept": ".sbv",
+      "inputs": "SBV",
+      "outExt": "vtt",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Format waktu SBV diubah jadi WebVTT; cocok untuk pemutar web."
+      ]
+    },
+    {
+      "slug": "csv-ke-json",
+      "cat": "spreadsheet",
+      "op": "csv-to-json",
+      "side": "browser",
+      "name": "CSV ke JSON",
+      "short": "Baris CSV jadi array JSON",
+      "title": "CSV ke JSON Online",
+      "h1": "CSV ke JSON",
+      "desc": "Ubah CSV menjadi array JSON, baris pertama dipakai sebagai kunci. Diproses di browser.",
+      "accept": ".csv",
+      "inputs": "CSV",
+      "outExt": "json",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Baris pertama menjadi nama kunci.",
+        "Semua nilai tetap berupa teks apa adanya."
+      ]
+    },
+    {
+      "slug": "json-ke-csv",
+      "cat": "spreadsheet",
+      "op": "json-to-csv",
+      "side": "browser",
+      "name": "JSON ke CSV",
+      "short": "Array objek JSON jadi CSV",
+      "title": "JSON ke CSV Online",
+      "h1": "JSON ke CSV",
+      "desc": "Ubah array objek JSON menjadi CSV UTF-8 langsung di browser. File tidak diunggah.",
+      "accept": ".json",
+      "inputs": "JSON",
+      "outExt": "csv",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Kunci dari objek pertama menjadi header kolom.",
+        "JSON harus berupa array berisi objek."
+      ]
+    },
+    {
+      "slug": "txt-ke-markdown",
+      "cat": "dokumen",
+      "op": "txt-to-md",
+      "side": "browser",
+      "name": "TXT ke Markdown",
+      "short": "Teks tersalin jadi file MD",
+      "title": "TXT ke Markdown Online",
+      "h1": "TXT ke Markdown",
+      "desc": "Salin isi file teks menjadi file Markdown siap diedit langsung di browser. File tidak diunggah.",
+      "accept": ".txt",
+      "inputs": "TXT",
+      "outExt": "md",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Teks dipindah apa adanya; tambahkan sendiri tanda # untuk judul atau ** untuk tebal."
+      ]
+    },
+    {
+      "slug": "markdown-ke-html",
+      "cat": "dokumen",
+      "op": "md-to-html",
+      "side": "browser",
+      "name": "Markdown ke HTML",
+      "short": "Judul, daftar, dan kode jadi HTML",
+      "title": "Markdown ke HTML Online",
+      "h1": "Markdown ke HTML",
+      "desc": "Ubah file Markdown menjadi HTML mandiri yang bisa dibuka di browser. Diproses di browser.",
+      "accept": ".md,.markdown,.txt",
+      "inputs": "MD, MARKDOWN, TXT",
+      "outExt": "html",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Judul (#), tebal/miring, kode, dan daftar dikonversi.",
+        "Tabel dan gambar belum didukung."
       ]
     }
   ]

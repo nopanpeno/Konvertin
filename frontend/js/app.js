@@ -114,7 +114,9 @@
   // ---------- deteksi tipe lewat magic bytes ----------
   function sniff(file) {
     var extension = extOf(file.name);
-    if (extension === "csv" || extension === "txt") return Promise.resolve(extension);
+    // File teks dikenali dari ekstensi (tidak ada tanda tangan khusus).
+    var TEXT_EXTS = { csv: 1, txt: 1, tsv: 1, json: 1, jsonl: 1, ndjson: 1, xml: 1, html: 1, htm: 1, md: 1, markdown: 1, srt: 1, vtt: 1, ass: 1, ssa: 1, sbv: 1 };
+    if (TEXT_EXTS[extension]) return Promise.resolve(extension);
     return file.slice(0, 16).arrayBuffer().then(function (buf) {
       var b = new Uint8Array(buf);
       function at(i, str) { for (var k = 0; k < str.length; k++) if (b[i + k] !== str.charCodeAt(k)) return false; return true; }
@@ -715,6 +717,358 @@
     }
   };
 
+  // ---------- data, teks, subtitle di browser (tanpa library tambahan) ----------
+  function parseDelim(text, delim) {
+    var rows = [], row = [], field = "", q = false, s = String(text).replace(/^\uFEFF/, "");
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (q) {
+        if (c === '"') { if (s.charAt(i + 1) === '"') { field += '"'; i++; } else q = false; }
+        else field += c;
+      } else if (c === '"') q = true;
+      else if (c === delim) { row.push(field); field = ""; }
+      else if (c === "\r") { /* abaikan, \n yang memisah baris */ }
+      else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+      else field += c;
+    }
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(function (r) { return !(r.length === 1 && r[0] === ""); });
+  }
+  function csvCell(v, delim) {
+    var s = v == null ? "" : String(v);
+    if (s.indexOf('"') !== -1 || s.indexOf(delim) !== -1 || /[\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function csvString(rows, delim) {
+    return rows.map(function (r) { return r.map(function (v) { return csvCell(v, delim); }).join(delim); }).join("\n");
+  }
+  // Angka hanya kalau tulisannya sama persis setelah diubah (007 tetap teks).
+  function cellVal(s) {
+    if (s !== "" && /^-?\d+(\.\d+)?$/.test(s) && String(Number(s)) === s) return Number(s);
+    return s;
+  }
+  // Baris pertama jadi kunci. Kunci kosong dan kembar dibuat unik.
+  function rowsToObjects(rows) {
+    if (!rows.length) return [];
+    var seen = {}, head = rows[0].map(function (h, i) {
+      var n = h || (i ? "__EMPTY_" + i : "__EMPTY"), k = 1, base = n;
+      while (seen[n]) n = base + "_" + (k++);
+      seen[n] = 1;
+      return n;
+    });
+    return rows.slice(1).map(function (r) {
+      var o = {};
+      head.forEach(function (h, i) { o[h] = cellVal(r[i] == null ? "" : r[i]); });
+      return o;
+    });
+  }
+  function objectsToRows(data) {
+    var keys = [], seen = {};
+    data.forEach(function (o) {
+      if (o && typeof o === "object") Object.keys(o).forEach(function (k) { if (!seen[k]) { seen[k] = 1; keys.push(k); } });
+    });
+    var rows = [keys];
+    data.forEach(function (o) {
+      rows.push(keys.map(function (k) {
+        var v = o ? o[k] : "";
+        if (v == null) return "";
+        return typeof v === "object" ? JSON.stringify(v) : v;
+      }));
+    });
+    return rows;
+  }
+  function readJson(item) {
+    return item.file.text().then(function (t) {
+      try { return JSON.parse(t); } catch (e) { throw KError("Gagal membaca JSON."); }
+    });
+  }
+  function readObjectArray(item) {
+    return readJson(item).then(function (data) {
+      if (!Array.isArray(data) || !data.length || typeof data[0] !== "object" || data[0] === null) {
+        throw KError('JSON harus berupa array berisi objek, mis. [{"nama":"Budi"}].');
+      }
+      return data;
+    });
+  }
+  function textOut(item, ext, text, mime, note) {
+    return { blob: new Blob([text], { type: mime }), name: baseName(item.file.name) + "." + ext, note: note };
+  }
+  function needText(t, msg) { if (!t.trim()) throw KError(msg); return t; }
+  function escHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function htmlTable(rows) {
+    if (!rows.length) throw KError("Tidak ada baris data yang bisa dikonversi.");
+    var head = rows[0].map(function (c) { return "<th>" + escHtml(c) + "</th>"; }).join("");
+    var body = rows.slice(1, 500).map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + escHtml(c) + "</td>"; }).join("") + "</tr>"; }).join("\n");
+    return '<table border="1"><thead><tr>' + head + "</tr></thead>\n<tbody>\n" + body + "\n</tbody></table>";
+  }
+  function htmlDoc(body) { return '<!DOCTYPE html><html lang="id"><meta charset="utf-8"><body>' + body + "</body></html>"; }
+  // Subtitle: waktu ASS jadi format SRT (HH:MM:SS,mmm)
+  function assTimeToSrt(t) {
+    var m = /(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})/.exec(String(t).trim());
+    return m ? ("0" + m[1]).slice(-2) + ":" + m[2] + ":" + m[3] + "," + (m[4] + "00").slice(0, 3) : "";
+  }
+  function parseAssCues(text) {
+    var section = /\[Events\]([\s\S]*?)(\n\[|$)/.exec(text), body = section ? section[1] : text;
+    var fields = ["layer", "start", "end", "style", "name", "marginl", "marginr", "marginv", "effect", "text"], cues = [];
+    body.split(/\r?\n/).forEach(function (line) {
+      if (/^Format\s*:/i.test(line)) { fields = line.replace(/^Format\s*:\s*/i, "").split(",").map(function (f) { return f.trim().toLowerCase(); }); return; }
+      if (!/^Dialogue\s*:/i.test(line)) return;
+      var parts = line.replace(/^Dialogue\s*:\s*/i, "").split(","), rest = fields.length - 1;
+      if (parts.length > rest) parts.splice(rest, parts.length - rest, parts.slice(rest).join(","));
+      var get = function (name) { return parts[fields.indexOf(name)] || ""; };
+      var txt = get("text").replace(/\{[^}]*\}/g, "").replace(/\\N|\\n/g, "\n").replace(/\\h/g, " ").trim();
+      if (txt) cues.push({ start: assTimeToSrt(get("start")), end: assTimeToSrt(get("end")), text: txt });
+    });
+    return cues.filter(function (c) { return c.start && c.end; });
+  }
+  function parseSbvCues(text) {
+    var cues = [];
+    text.split(/\n{2,}/).forEach(function (block) {
+      var lines = block.split(/\r?\n/).filter(Boolean);
+      if (!lines.length) return;
+      var m = /^(\d:\d{2}:\d{2}\.\d{3}),(\d:\d{2}:\d{2}\.\d{3})$/.exec(lines[0].trim());
+      if (!m) return;
+      var txt = lines.slice(1).join("\n").trim();
+      if (!txt) return;
+      var t = function (s) { return s.replace(/^(\d):/, "0$1:"); };
+      cues.push({ start: t(m[1]).replace(".", ","), end: t(m[2]).replace(".", ","), text: txt });
+    });
+    return cues;
+  }
+  function cuesToSrt(item, cues) {
+    if (!cues.length) throw KError("Tidak ada cue subtitle yang bisa dikonversi.");
+    var txt = cues.map(function (c, i) { return (i + 1) + "\n" + c.start + " --> " + c.end + "\n" + c.text; }).join("\n\n") + "\n";
+    return textOut(item, "srt", txt, "text/plain", cues.length + " cue dikonversi jadi SRT.");
+  }
+  function cuesToVtt(item, cues) {
+    if (!cues.length) throw KError("Tidak ada cue subtitle yang bisa dikonversi.");
+    var txt = "WEBVTT\n\n" + cues.map(function (c) { return c.start.replace(",", ".") + " --> " + c.end.replace(",", ".") + "\n" + c.text; }).join("\n\n") + "\n";
+    return textOut(item, "vtt", txt, "text/vtt", cues.length + " cue dikonversi jadi WebVTT.");
+  }
+  function mdInline(s) {
+    return escHtml(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+  var textOps = {
+    "csv-to-json": function (item) {
+      return item.file.text().then(function (t) {
+        var rows = rowsToObjects(parseDelim(t, ","));
+        return textOut(item, "json", JSON.stringify(rows, null, 2), "application/json", rows.length + " baris jadi JSON. Baris pertama CSV dipakai sebagai kunci.");
+      });
+    },
+    "json-to-csv": function (item) {
+      return readObjectArray(item).then(function (data) {
+        return textOut(item, "csv", "\uFEFF" + csvString(objectsToRows(data), ","), "text/csv;charset=utf-8", data.length + " baris JSON jadi CSV UTF-8.");
+      });
+    },
+    "csv-to-tsv": function (item) {
+      return item.file.text().then(function (t) {
+        return textOut(item, "tsv", csvString(parseDelim(t, ","), "\t"), "text/tab-separated-values", "CSV jadi TSV (pemisah tab).");
+      });
+    },
+    "tsv-to-csv": function (item) {
+      return item.file.text().then(function (t) {
+        return textOut(item, "csv", "\uFEFF" + csvString(parseDelim(t, "\t"), ","), "text/csv;charset=utf-8", "TSV jadi CSV UTF-8.");
+      });
+    },
+    "tsv-to-json": function (item) {
+      return item.file.text().then(function (t) {
+        var rows = rowsToObjects(parseDelim(t, "\t"));
+        return textOut(item, "json", JSON.stringify(rows, null, 2), "application/json", rows.length + " baris jadi JSON; baris pertama dipakai sebagai kunci.");
+      });
+    },
+    "csv-to-jsonl": function (item) {
+      return item.file.text().then(function (t) {
+        var rows = rowsToObjects(parseDelim(t, ","));
+        return textOut(item, "jsonl", rows.map(function (r) { return JSON.stringify(r); }).join("\n"), "application/x-ndjson", rows.length + " baris jadi JSONL.");
+      });
+    },
+    "jsonl-to-csv": function (item) {
+      return item.file.text().then(function (t) {
+        var rows = [], skipped = 0;
+        t.split(/\r?\n/).forEach(function (l) {
+          var s = l.trim();
+          if (!s) return;
+          try { rows.push(JSON.parse(s)); } catch (e) { skipped++; }
+        });
+        if (!rows.length || typeof rows[0] !== "object" || rows[0] === null) throw KError("Tidak ada baris JSON yang valid.");
+        return textOut(item, "csv", "\uFEFF" + csvString(objectsToRows(rows), ","), "text/csv;charset=utf-8",
+          rows.length + " baris jadi CSV" + (skipped ? ", " + skipped + " baris gagal dibaca dan dilewati" : "") + ".");
+      });
+    },
+    "json-to-jsonl": function (item) {
+      return readJson(item).then(function (data) {
+        if (!Array.isArray(data)) throw KError("JSON harus berupa array agar bisa jadi JSONL.");
+        return textOut(item, "jsonl", data.map(function (d) { return JSON.stringify(d); }).join("\n"), "application/x-ndjson", data.length + " baris JSONL.");
+      });
+    },
+    "jsonl-to-json": function (item) {
+      return item.file.text().then(function (t) {
+        var rows = [], skipped = 0;
+        t.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (l) {
+          try { rows.push(JSON.parse(l)); } catch (e) { skipped++; }
+        });
+        if (!rows.length) throw KError("Tidak ada baris JSON yang valid.");
+        return textOut(item, "json", JSON.stringify(rows, null, 2), "application/json",
+          rows.length + " baris jadi array JSON" + (skipped ? ", " + skipped + " baris gagal dibaca dan dilewati" : "") + ".");
+      });
+    },
+    "json-to-xml": function (item) {
+      return readJson(item).then(function (data) {
+        var build = function (key, v, depth) {
+          var pad = "  ".repeat(depth);
+          if (v === null || typeof v !== "object") return pad + "<" + key + ">" + escHtml(v) + "</" + key + ">";
+          if (Array.isArray(v)) return v.map(function (x) { return build(key, x, depth); }).join("\n");
+          var inner = Object.keys(v).map(function (k) { return build(k.replace(/[^\w.-]/g, "_"), v[k], depth + 1); }).join("\n");
+          return pad + "<" + key + ">\n" + inner + "\n" + pad + "</" + key + ">";
+        };
+        var xmlData = Array.isArray(data) ? { item: data } : data; // satu elemen akar, array jadi <item> berulang
+        return textOut(item, "xml", '<?xml version="1.0" encoding="UTF-8"?>\n' + build("root", xmlData, 0), "application/xml",
+          "Objek jadi elemen bersarang; array jadi elemen berulang.");
+      });
+    },
+    "xml-to-json": function (item) {
+      return item.file.text().then(function (t) {
+        needText(t, "File XML ini kosong.");
+        var doc = new DOMParser().parseFromString(t, "application/xml");
+        if (doc.querySelector("parsererror")) throw KError("XML ini tidak valid atau tidak lengkap.");
+        var node = function (el) {
+          var kids = Array.prototype.slice.call(el.children);
+          if (!kids.length) return el.textContent.trim();
+          var obj = {};
+          kids.forEach(function (c) {
+            var key = c.tagName, val = node(c);
+            if (key in obj) { if (!Array.isArray(obj[key])) obj[key] = [obj[key]]; obj[key].push(val); }
+            else obj[key] = val;
+          });
+          return obj;
+        };
+        var root = doc.documentElement, data = {};
+        data[root.tagName] = node(root);
+        return textOut(item, "json", JSON.stringify(data, null, 2), "application/json",
+          "Elemen bersarang jadi objek; elemen berulang jadi array. Atribut tidak disalin.");
+      });
+    },
+    "format-json": function (item) {
+      return readJson(item).then(function (data) {
+        return textOut(item, "json", JSON.stringify(data, null, 2), "application/json", "JSON dirapikan dengan indentasi 2 spasi, isinya sama.");
+      });
+    },
+    "minify-json": function (item) {
+      return readJson(item).then(function (data) {
+        return textOut(item, "json", JSON.stringify(data), "application/json", "Spasi dan baris baru dibuang; isinya sama.");
+      });
+    },
+    "csv-to-html": function (item) {
+      return item.file.text().then(function (t) {
+        var rows = parseDelim(t, ",");
+        return textOut(item, "html", htmlDoc(htmlTable(rows)), "text/html", "Tabel HTML dari " + Math.max(rows.length - 1, 0) + " baris data.");
+      });
+    },
+    "json-to-html": function (item) {
+      return readObjectArray(item).then(function (data) {
+        var keys = Object.keys(data[0]);
+        var rows = [keys].concat(data.slice(0, 499).map(function (d) { return keys.map(function (k) { return d[k] == null ? "" : String(d[k]); }); }));
+        return textOut(item, "html", htmlDoc(htmlTable(rows)), "text/html", "Tabel HTML dari " + (rows.length - 1) + " baris data.");
+      });
+    },
+    "srt-to-vtt": function (item) {
+      return item.file.text().then(function (t) {
+        needText(t, "File subtitle ini kosong.");
+        return textOut(item, "vtt", "WEBVTT\n\n" + t.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2"), "text/vtt", "Format waktu dikonversi jadi WebVTT (titik).");
+      });
+    },
+    "vtt-to-srt": function (item) {
+      return item.file.text().then(function (t) {
+        needText(t, "File subtitle ini kosong.");
+        var body = t.replace(/^WEBVTT.*\n?/i, "").replace(/^NOTE[\s\S]*?\n\n/gm, "");
+        var cues = body.split(/\n{2,}/).map(function (b) { return b.trim(); }).filter(Boolean)
+          .map(function (b) { return b.split("\n").filter(function (l) { return !/^\s*(align|position|line|size|vertical)/.test(l); }).join("\n"); })
+          .map(function (b) { return b.replace(/(\d{2}:\d{2})\.(\d{3}) --> (\d{2}:\d{2})\.(\d{3})[^\n]*/g, "$1,$2 --> $3,$4"); })
+          .filter(function (b) { return /-->/.test(b); });
+        if (!cues.length) throw KError("Tidak ada cue subtitle yang bisa dikonversi.");
+        var srt = cues.map(function (c, i) { return (i + 1) + "\n" + c; }).join("\n\n") + "\n";
+        return textOut(item, "srt", srt, "text/plain", cues.length + " cue dikonversi jadi SRT.");
+      });
+    },
+    "ass-to-srt": function (item) { return item.file.text().then(function (t) { return cuesToSrt(item, parseAssCues(t)); }); },
+    "ass-to-vtt": function (item) { return item.file.text().then(function (t) { return cuesToVtt(item, parseAssCues(t)); }); },
+    "sbv-to-srt": function (item) { return item.file.text().then(function (t) { return cuesToSrt(item, parseSbvCues(t)); }); },
+    "sbv-to-vtt": function (item) { return item.file.text().then(function (t) { return cuesToVtt(item, parseSbvCues(t)); }); },
+    "txt-to-html": function (item) {
+      return item.file.text().then(function (t) {
+        needText(t, "File teks ini kosong.");
+        var body = t.split(/\r?\n/).map(function (l) { return l.trim() ? "<p>" + escHtml(l.trim()) + "</p>" : ""; }).filter(Boolean).join("\n");
+        return textOut(item, "html", '<!DOCTYPE html><html lang="id"><meta charset="utf-8"><title>' + escHtml(baseName(item.file.name)) + "</title><body>" + body + "</body></html>", "text/html", "Setiap baris jadi paragraf HTML.");
+      });
+    },
+    "txt-to-md": function (item) {
+      return item.file.text().then(function (t) {
+        needText(t, "File teks ini kosong.");
+        return textOut(item, "md", t, "text/markdown", "Teks tersalin apa adanya sebagai Markdown. Tambahkan tanda # untuk judul atau ** untuk tebal bila perlu.");
+      });
+    },
+    "md-to-html": function (item) {
+      return item.file.text().then(function (t) {
+        needText(t, "File Markdown ini kosong.");
+        var out = [], inCode = false, listOpen = false;
+        var closeList = function () { if (listOpen) { out.push("</ul>"); listOpen = false; } };
+        t.split(/\r?\n/).forEach(function (raw) {
+          var line = raw.replace(/\s+$/, "");
+          if (/^```/.test(line)) { closeList(); out.push(inCode ? "</pre>" : "<pre>"); inCode = !inCode; return; }
+          if (inCode) { out.push(escHtml(line)); return; }
+          var h = /^(#{1,6})\s+(.*)$/.exec(line);
+          if (h) { closeList(); out.push("<h" + h[1].length + ">" + mdInline(h[2]) + "</h" + h[1].length + ">"); return; }
+          if (/^[-*]\s+/.test(line)) {
+            if (!listOpen) { out.push("<ul>"); listOpen = true; }
+            out.push("<li>" + mdInline(line.replace(/^[-*]\s+/, "")) + "</li>");
+            return;
+          }
+          closeList();
+          if (line.trim()) out.push("<p>" + mdInline(line) + "</p>");
+        });
+        closeList();
+        var html = '<!DOCTYPE html><html lang="id"><meta charset="utf-8"><title>' + escHtml(baseName(item.file.name)) + "</title><body>" + out.join("\n") + "</body></html>";
+        return textOut(item, "html", html, "text/html", "Judul, tebal/miring, kode, dan daftar dikonversi. Tabel dan gambar belum didukung.");
+      });
+    },
+    "html-to-txt": function (item) {
+      return item.file.text().then(function (t) {
+        needText(t, "File HTML ini kosong.");
+        var doc = new DOMParser().parseFromString(t, "text/html");
+        doc.querySelectorAll("script,style").forEach(function (el) { el.remove(); });
+        var html = doc.body.innerHTML.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h[1-6]|tr|pre|blockquote|td|th)>/gi, "\n");
+        var text = html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+          .split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean).join("\n");
+        if (!text) throw KError("Tidak ada teks yang bisa diambil.");
+        return textOut(item, "txt", text, "text/plain;charset=utf-8", "Teks diambil dari HTML; tag dan skrip dibuang.");
+      });
+    },
+    "html-to-md": function (item) {
+      return item.file.text().then(function (t) {
+        needText(t, "File HTML ini kosong.");
+        var doc = new DOMParser().parseFromString(t, "text/html");
+        doc.querySelectorAll("script,style,nav,footer,header,svg,img").forEach(function (el) { el.remove(); });
+        var inline = function (h) {
+          return h.replace(/<(strong|b)[^>]*>([\s\S]*?)<\/\1>/gi, "**$2**").replace(/<(em|i)[^>]*>([\s\S]*?)<\/\1>/gi, "*$2*")
+            .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, "`$1`").replace(/<[^>]+>/g, "");
+        };
+        var out = [];
+        Array.prototype.slice.call(doc.body.children).forEach(function (el) {
+          var tag = el.tagName.toLowerCase();
+          if (/^h[1-6]$/.test(tag)) out.push("#".repeat(+tag[1]) + " " + inline(el.innerHTML).trim());
+          else if (tag === "p") { var s = inline(el.innerHTML).trim(); if (s) out.push(s); }
+          else if (tag === "ul" || tag === "ol") Array.prototype.slice.call(el.querySelectorAll("li")).forEach(function (li) { out.push("- " + inline(li.innerHTML).trim()); });
+          else if (tag === "pre") out.push("```\n" + el.textContent + "\n```");
+          else if (tag === "blockquote") out.push("> " + inline(el.innerHTML).trim());
+          else { var t2 = inline(el.innerHTML).trim(); if (t2) out.push(t2); }
+        });
+        var md = out.join("\n\n");
+        if (!md.trim()) throw KError("Tidak ada konten yang bisa dikonversi.");
+        return textOut(item, "md", md, "text/markdown", "Judul, paragraf, daftar, dan kode dikonversi. Tabel dan gambar belum didukung.");
+      });
+    }
+  };
+
   // ---------- server ----------
   function serverJob(item, o, ctx, cfg) {
     return new Promise(function (resolve, reject) {
@@ -966,6 +1320,7 @@
       if (imageOps[cfg.op]) return imageOps[cfg.op](it, o, ctx);
       if (pdfOps[cfg.op]) return pdfOps[cfg.op](it, o, ctx);
       if (docOps[cfg.op]) return docOps[cfg.op](it, o, ctx);
+      if (textOps[cfg.op]) return textOps[cfg.op](it, o, ctx);
       if (cfg.op === "audio-convert") return audioConvert(it, o, ctx);
       if (cfg.op === "server") return serverJob(it, o, ctx, cfg);
       return Promise.reject(KError("Tool tidak dikenal."));

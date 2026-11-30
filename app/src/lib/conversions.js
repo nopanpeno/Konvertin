@@ -1230,7 +1230,8 @@ export async function jsonToXml(file, o, ctx) {
     const inner = Object.entries(v).map(([k, x]) => build(k.replace(/[^\w.-]/g, '_'), x, depth + 1)).join('\n');
     return `${pad}<${key}>\n${inner}\n${pad}</${key}>`;
   };
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n${build('root', data, 0)}`;
+  const xmlData = Array.isArray(data) ? { item: data } : data; // satu elemen akar
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n${build('root', xmlData, 0)}`;
   ctx.progress(1);
   return textRes(file, xml, 'xml', 'Objek jadi elemen bersarang; array jadi elemen berulang.', 'application/xml');
 }
