@@ -1,0 +1,38 @@
+{
+  "name": "Log Langganan",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "log_langganan",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "catat_log": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "autoLog",
+            "args": {
+              "actor": "${ .trigger.data.user_email }",
+              "action": "Langganan",
+              "detail": "${ .trigger.data.plan } \u00b7 ${ .trigger.data.period } \u00b7 ${ .trigger.data.status }"
+            }
+          },
+          "then": "end"
+        }
+      }
+    ]
+  },
+  "description": "Mencatat setiap langganan baru ke log aktivitas admin secara otomatis",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "entity",
+      "events": [
+        "create"
+      ],
+      "entity_name": "Subscription"
+    }
+  }
+}

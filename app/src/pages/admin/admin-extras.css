@@ -1,0 +1,11 @@
+/* Tambahan gaya pusat admin Konvertin */
+.admin-page { width: min(1440px, calc(100% - 48px)); }
+.admin-page .admin-shell > main { min-width: 0; }
+@media (max-width: 640px) { .admin-page { width: calc(100% - 32px); } }
+.admin-side .group-label {
+  padding: 12px 12px 3px; font: 800 .6rem/1.2 var(--font-mono);
+  letter-spacing: .12em; text-transform: uppercase; color: hsl(var(--muted-foreground));
+}
+.admin-side .group-label:first-child { padding-top: 2px; }
+.log-scroll { max-height: 460px; overflow-y: auto; }
+.log-scroll th { position: sticky; top: 0; z-index: 1; }

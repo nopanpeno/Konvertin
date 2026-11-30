@@ -1,0 +1,30 @@
+/* Kartu kategori & daftar tool halaman kategori — Konvertin */
+.cat-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+.cat-card { display: flex; flex-direction: column; gap: 6px; padding: 18px; background: hsl(var(--card)); border: 3px solid hsl(var(--ink)); box-shadow: 4px 4px 0 hsl(var(--ink)); text-decoration: none; color: hsl(var(--ink)); transition: transform .12s ease, box-shadow .12s ease; }
+.cat-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 hsl(var(--ink)); }
+.cat-icon { display: grid; place-items: center; width: 42px; height: 42px; border: 2px solid hsl(var(--ink)); box-shadow: 2px 2px 0 hsl(var(--ink)); margin-bottom: 4px; }
+.cat-card-t { font-weight: 800; font-size: 1.08rem; letter-spacing: -0.01em; }
+.cat-card-d { font-size: 0.88rem; color: hsl(var(--muted-foreground)); line-height: 1.45; }
+.cat-card-n { font: 700 0.74rem var(--font-mono); color: hsl(var(--muted-foreground)); margin-top: auto; }
+
+.cat-page-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 18px 0; }
+.cat-page-bar label { display: grid; gap: 4px; font-weight: 700; font-size: 0.85rem; }
+.cat-page-bar select, .cat-page-bar input { padding: 9px 12px; border: 3px solid hsl(var(--ink)); background: hsl(var(--card)); color: hsl(var(--ink)); font: 700 0.9rem var(--font-body); min-width: 150px; }
+.cat-page-bar .grow { flex: 1 1 220px; }
+
+.cat-tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cat-tool { display: flex; flex-direction: column; gap: 6px; padding: 14px; background: hsl(var(--card)); border: 3px solid hsl(var(--ink)); box-shadow: 3px 3px 0 hsl(var(--ink)); text-decoration: none; color: hsl(var(--ink)); transition: transform .12s ease, box-shadow .12s ease; }
+.cat-tool:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 hsl(var(--ink)); }
+.cat-tool.ready { background: hsl(var(--secondary)); }
+.cat-tool .t { font-weight: 800; font-size: 0.98rem; }
+.cat-tool .s { font-size: 0.83rem; color: hsl(var(--muted-foreground)); }
+.cat-tool .badge { align-self: flex-start; font: 700 0.7rem var(--font-mono); padding: 4px 8px; border: 2px solid hsl(var(--ink)); }
+.cat-tool .badge.on { background: hsl(var(--ok)); color: #fff; }
+.cat-tool .badge.soon { background: transparent; border-style: dashed; color: hsl(var(--muted-foreground)); }
+
+@media (max-width: 900px) {
+  .cat-cards, .cat-tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .cat-cards, .cat-tool-grid { grid-template-columns: 1fr; }
+}

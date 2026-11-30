@@ -1,0 +1,8 @@
+{
+  "type": "figma_files",
+  "scopes": [
+    "current_user:read",
+    "file_metadata:read",
+    "file_content:read"
+  ]
+}

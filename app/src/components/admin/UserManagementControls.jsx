@@ -1,0 +1,12 @@
+import { roleOf } from '@/lib/account';
+import UserRoleForm from '@/components/admin/UserRoleForm';
+import UserBlockForm from '@/components/admin/UserBlockForm';
+import UserProfileForm from '@/components/admin/UserProfileForm';
+import UserDangerZone from '@/components/admin/UserDangerZone';
+const RANK = { superadmin: 4, staff: 3, admin: 2, user: 1 };
+export default function UserManagementControls({ detail, actor, onAction, busy, error }) {
+  const actorLevel = roleOf(actor), protectedAccount = actor.id === detail.id || (RANK[detail.admin_level] || 1) >= RANK[actorLevel];
+  if (protectedAccount || actorLevel === 'admin') return <p className="text-xs text-muted-foreground border border-border p-4 leading-relaxed">{protectedAccount ? 'Akun sendiri dan akun setara/lebih tinggi dilindungi dari perubahan.' : 'Tim admin dapat meninjau akun dan mengirim notifikasi ke pengguna biasa. Perubahan akses hanya untuk Staff/Admin Pusat.'}</p>;
+  const run = (action, values = {}) => onAction(action, values).catch(() => {});
+  return <fieldset disabled={busy || detail.loading} className="border-0 p-0 m-0 min-w-0 space-y-4"><legend className="text-base font-extrabold mb-4">Kontrol akun</legend><UserProfileForm detail={detail} onAction={run} /><UserRoleForm detail={detail} actorLevel={actorLevel} onAction={run} /><UserBlockForm detail={detail} onAction={run} /><button className="btn-neu ghost sm w-full" type="button" onClick={() => run('preferences', { enabled: !detail.pref_email_notifications })}>{detail.pref_email_notifications ? 'Matikan' : 'Aktifkan'} notifikasi email</button>{actorLevel === 'superadmin' && <>{!detail.subscription && <div className="border border-border p-4"><p className="text-xs font-bold mb-3">Pemberian paket satu bulan</p><div className="flex gap-2 flex-wrap">{['premium', 'pro'].map(plan => <button key={plan} type="button" className="btn-neu ghost sm" onClick={() => run('grant', { plan })}>{plan.toUpperCase()}</button>)}</div></div>}<UserDangerZone detail={detail} onAction={run} /></>}{busy && <p role="status" className="text-xs text-muted-foreground">Menyimpan perubahan…</p>}{error && <p role="alert" className="text-destructive text-sm">{error.message}</p>}</fieldset>;
+}

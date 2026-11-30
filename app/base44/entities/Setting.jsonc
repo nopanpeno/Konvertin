@@ -1,0 +1,56 @@
+{
+  "name": "Setting",
+  "type": "object",
+  "properties": {
+    "free_daily_quota": {
+      "type": "number",
+      "default": 20
+    },
+    "premium_daily_quota": {
+      "type": "number",
+      "default": 300
+    },
+    "free_max_file_mb": {
+      "type": "number",
+      "default": 20
+    },
+    "premium_max_file_mb": {
+      "type": "number",
+      "default": 100
+    },
+    "disabled_tools": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "maintenance_mode": {
+      "type": "boolean",
+      "default": false
+    },
+    "stripe_prices": {
+      "type": "object",
+      "description": "Mapping kunci 'plan_period' ke Stripe Price ID untuk langganan berulang",
+      "default": {}
+    }
+  },
+  "required": [],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

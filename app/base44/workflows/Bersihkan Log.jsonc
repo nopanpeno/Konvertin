@@ -1,0 +1,44 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "bersihkan_log",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "hapus_log_lama": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "cleanOldLogs"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Hapus log lebih dari 24 jam",
+            "description": "Pembersihan otomatis AdminLog"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Menghapus log aktivitas (AdminLog) yang berusia lebih dari 24 jam, dijalankan setiap jam zona waktu Asia/Jakarta",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 * * * *",
+      "one_time_date": null,
+      "timezone": "Asia/Jakarta",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Bersihkan Log"
+}

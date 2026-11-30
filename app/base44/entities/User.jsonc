@@ -1,0 +1,120 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "display_name": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "pref_email_notifications": {
+      "type": "boolean",
+      "default": true
+    },
+    "pref_product_updates": {
+      "type": "boolean",
+      "default": true
+    },
+    "ui_language": {
+      "type": "string",
+      "enum": [
+        "id",
+        "en"
+      ]
+    },
+    "ui_theme": {
+      "type": "string",
+      "enum": [
+        "light",
+        "dark"
+      ]
+    },
+    "pref_store_results": {
+      "type": "boolean",
+      "default": true
+    },
+    "convert_prefs": {
+      "type": "object",
+      "properties": {
+        "default_format": {
+          "type": "string",
+          "enum": [
+            "webp",
+            "jpg",
+            "png"
+          ],
+          "default": "webp"
+        },
+        "default_quality": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 100,
+          "default": 80
+        }
+      }
+    },
+    "admin_level": {
+      "type": "string",
+      "enum": [
+        "superadmin",
+        "staff",
+        "admin",
+        "user"
+      ],
+      "default": "user",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "collaborator_role": "editor"
+          }
+        }
+      }
+    },
+    "account_status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "blocked"
+      ],
+      "default": "active",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "collaborator_role": "editor"
+          }
+        }
+      }
+    },
+    "blocked_reason": {
+      "type": "string",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "collaborator_role": "editor"
+          }
+        }
+      }
+    },
+    "blocked_at": {
+      "type": "string",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "collaborator_role": "editor"
+          }
+        }
+      }
+    },
+    "blocked_by": {
+      "type": "string",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "collaborator_role": "editor"
+          }
+        }
+      }
+    }
+  }
+}
