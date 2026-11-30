@@ -7,6 +7,7 @@ import * as XLSX from 'xlsx';
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { toBlobURL } from '@ffmpeg/util';
 import { runBrowserTool } from '@/lib/browserTools/dispatch';
+import { buildOdt, buildOdp } from './odf';
 
 export const KIND_LABEL = {
   jpg: 'JPG', png: 'PNG', webp: 'WEBP', heic: 'HEIC', pdf: 'PDF',
@@ -1724,6 +1725,8 @@ export async function runTool(tool, it, o, ctx, queue) {
     case 'zip-compress': return zipRecompress(it.file, o, ctx);
     case 'docx-text': return docxExtract(it.file, { ...o, markdown: false }, ctx);
     case 'docx-md': return docxExtract(it.file, { ...o, markdown: true }, ctx);
+    case 'docx-odt': return docxToOdt(it.file, o, ctx);
+    case 'pptx-odp': return pptxToOdp(it.file, o, ctx);
     case 'pptx-text': return pptxExtract(it.file, o, ctx);
     case 'pdf-ke-word': return pdfTextToDocx(it.file, o, ctx);
     case 'word-ke-pdf': return docxToPdf(it.file, o, ctx);
@@ -1801,4 +1804,61 @@ export async function zipResults(results) {
     zip.file(n, r.blob);
   });
   return zip.generateAsync({ type: 'blob' });
+}
+
+async function readZip(file, label) {
+  try { return await JSZip.loadAsync(await file.arrayBuffer()); }
+  catch { throw userError(`Gagal membaca ${label}. Pastikan file tidak terproteksi password.`); }
+}
+
+export async function docxToOdt(file, o, ctx) {
+  ctx.progress(0.2);
+  const zip = await readZip(file, 'DOCX');
+  const entry = zip.file('word/document.xml');
+  if (!entry) throw userError('File ini bukan DOCX yang valid.');
+  const xml = await entry.async('string');
+  ctx.progress(0.5);
+  const paragraphs = [];
+  for (const p of xml.split(/<\/w:p>/)) {
+    const raw = (p.match(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g) || []).map(t => t.replace(/<[^>]+>/g, '')).join('');
+    const text = decodeXmlEnt(raw);
+    if (!text.trim()) continue;
+    const style = /w:pStyle w:val="([^"]+)"/.exec(p);
+    const st = style ? style[1] : '';
+    const head = /^Heading(\d)$/i.exec(st);
+    const isTitle = /^(Title|Judul)$/i.test(st);
+    paragraphs.push({ text, level: head ? Math.min(parseInt(head[1], 10), 6) : isTitle ? 1 : 0 });
+  }
+  if (!paragraphs.length) throw userError('Tidak ada teks yang bisa diambil dari dokumen ini.');
+  ctx.progress(0.8);
+  const blob = await buildOdt(paragraphs);
+  ctx.progress(1);
+  return {
+    name: `${baseName(file.name)}.odt`,
+    blob,
+    note: 'Teks dan judul disalin. Gambar, tabel bergaya, dan tata letak tidak disalin.',
+  };
+}
+
+export async function pptxToOdp(file, o, ctx) {
+  ctx.progress(0.2);
+  const zip = await readZip(file, 'PPTX');
+  const names = Object.keys(zip.files)
+    .filter(n => /^ppt\/slides\/slide\d+\.xml$/i.test(n))
+    .sort((a, b) => (parseInt(a.replace(/\D+/g, ''), 10) || 0) - (parseInt(b.replace(/\D+/g, ''), 10) || 0));
+  if (!names.length) throw userError('Tidak ada slide yang bisa dibaca.');
+  const slides = [];
+  for (let i = 0; i < names.length; i++) {
+    const xml = await zip.files[names[i]].async('string');
+    const texts = [...xml.matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)].map(m => unescXml(m[1]).trim()).filter(Boolean);
+    slides.push({ title: texts[0] || '', lines: texts.slice(1) });
+    ctx.progress(0.2 + (0.6 * (i + 1)) / names.length);
+  }
+  const blob = await buildOdp(slides);
+  ctx.progress(1);
+  return {
+    name: `${baseName(file.name)}.odp`,
+    blob,
+    note: `${slides.length} slide disalin. Gambar, animasi, dan catatan presenter tidak disalin.`,
+  };
 }
