@@ -1,0 +1,133 @@
+/* Navbar & footer Konvertin — Neo-Brutalism tegas */
+.konvertin-shell .site-nav ul.nav-list {
+  display: flex; align-items: center; justify-content: flex-end;
+  gap: 8px; list-style: none; margin: 0; padding: 0;
+}
+.konvertin-shell .site-nav .nav-side { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+.konvertin-shell .site-nav ul.nav-list a.nl-link {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 15px;
+  border: 2px solid var(--home-ink); border-radius: 0; background: var(--home-paper); color: var(--home-ink);
+  font: 800 .78rem/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--home-ink); text-decoration: none;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+.konvertin-shell .site-nav ul.nav-list a.nl-link:hover {
+  background: var(--home-sky); transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--home-ink);
+}
+
+.konvertin-shell #account-login-item > a.account-entry {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 15px; border-radius: 0;
+  border: 2px solid var(--home-ink); background: hsl(var(--primary)); color: hsl(var(--primary-foreground));
+  font: 800 .78rem/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--home-ink); text-decoration: none;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+.konvertin-shell #account-login-item > a.account-entry:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--home-ink); }
+
+.konvertin-shell .site-account-menu { position: relative; }
+.konvertin-shell .site-account-menu summary.account-chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 240px; padding: 0 13px; border-radius: 0;
+  border: 2px solid var(--home-ink); background: var(--home-soft); color: var(--home-ink);
+  font: 800 .78rem/1.2 var(--font-mono); letter-spacing: .05em; text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--home-ink); cursor: pointer; list-style: none; overflow-wrap: anywhere;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+.konvertin-shell .site-account-menu summary.account-chip::-webkit-details-marker { display: none; }
+.konvertin-shell .site-account-menu[open] summary.account-chip {
+  background: var(--home-sky); transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--home-ink);
+}
+
+.konvertin-shell .site-nav > .wrap { width: min(1280px, calc(100% - 48px)); }
+.konvertin-shell footer.site-footer.footer-refined { padding: 48px 0 0; background: var(--home-navy); color: hsl(var(--primary-foreground)); }
+.footer-refined .footer-grid, .footer-refined .footer-bottom { width: min(1280px, calc(100% - 48px)); margin-inline: auto; }
+.footer-refined .footer-grid { display: grid; grid-template-columns: minmax(240px, 1.5fr) repeat(3, minmax(130px, 1fr)); gap: 40px; padding-bottom: 40px; }
+.konvertin-shell footer.footer-refined .footer-logo img { filter: brightness(0) invert(1); }
+.konvertin-shell footer.footer-refined .footer-brand p { color: hsl(var(--primary-foreground) / .88); font-size: .9rem; line-height: 1.8; }
+.konvertin-shell footer.footer-refined .footer-label { color: hsl(var(--primary-foreground)); margin-bottom: 20px; font-size: .76rem; letter-spacing: .13em; }
+.konvertin-shell footer.site-footer.footer-refined a { color: hsl(var(--primary-foreground) / .94); font-size: .9rem; font-weight: 600; }
+.konvertin-shell footer.site-footer.footer-refined a:hover { color: hsl(var(--primary-foreground)); text-decoration: underline; }
+.konvertin-shell footer.footer-refined a:focus-visible { outline: 2px solid hsl(var(--primary-foreground)); outline-offset: 5px; }
+.footer-refined .footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 24px; padding-block: 20px; border-top: 1px solid hsl(var(--primary-foreground) / .3); font-size: .8rem; color: hsl(var(--primary-foreground) / .85); }
+.footer-refined .footer-bottom div { display: flex; gap: 24px; }
+.konvertin-shell .footer-refined .footer-bottom a { font-size: .75rem; }
+@media (max-width: 900px) { .footer-refined .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 20px; } .footer-refined .footer-brand { grid-column: 1 / -1; } }
+/* Avatar inisial & panah pada chip akun */
+.konvertin-shell .site-nav .account-chip-avatar {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none;
+  font: 800 .7rem/1 var(--font-body); background: var(--home-primary); color: #fff;
+  border: 2px solid var(--home-ink);
+}
+
+/* Tombol hamburger — hanya tampil di layar kecil */
+.konvertin-shell .site-nav .nav-burger { display: none; }
+.konvertin-shell .site-nav button.nav-burger {
+  align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0; border-radius: 0;
+  border: 2px solid var(--home-ink); background: var(--home-paper); color: var(--home-ink);
+  box-shadow: 3px 3px 0 var(--home-ink); cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+.konvertin-shell .site-nav button.nav-burger[aria-expanded="true"] {
+  background: var(--home-sky); transform: translate(2px, 2px); box-shadow: 0 0 0 var(--home-ink);
+}
+.konvertin-shell .site-nav button.nav-burger:active { transform: translate(3px, 3px); box-shadow: none; }
+
+/* Panel menu mobile: kolom tunggal, lebar dibatasi & dipusatkan agar elegan di semua layar */
+.konvertin-shell .site-nav .nav-mobile {
+  border-top: 3px solid var(--home-ink); background: var(--home-paper);
+  box-shadow: 0 10px 0 rgb(15 23 42 / 6%); max-height: calc(100vh - 64px); overflow-y: auto;
+  animation: navDrop 0.18s ease-out both;
+}
+@keyframes navDrop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+.konvertin-shell .site-nav .nav-mobile .wrap {
+  display: grid; grid-template-columns: 1fr; align-content: start; gap: 12px;
+  width: min(520px, 100% - 36px); padding-block: 18px 26px;
+}
+.konvertin-shell .site-nav .nav-mobile .nav-mobile-label {
+  display: flex; align-items: center; gap: 10px; margin: 4px 0 0;
+  font: 800 .66rem var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: hsl(var(--muted-foreground));
+}
+.konvertin-shell .site-nav .nav-mobile .nav-mobile-label::after { content: ""; flex: 1; height: 2px; background: hsl(var(--rule)); }
+/* Spesifisitas tinggi agar menang atas .konvertin-shell .site-nav ul (flex) dari home.css */
+.konvertin-shell .site-nav .nav-mobile ul { display: grid; gap: 9px; list-style: none; margin: 0; padding: 0; align-items: stretch; flex-wrap: nowrap; }
+.konvertin-shell .site-nav .nav-mobile ul a, .konvertin-shell .site-nav .nav-mobile ul button {
+  display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 48px;
+  padding: 9px 12px; border-radius: 0; text-transform: none; letter-spacing: 0;
+  border: 2px solid var(--home-ink); background: hsl(var(--card)); color: var(--home-ink);
+  box-shadow: 3px 3px 0 var(--home-ink); font: 800 .95rem var(--font-body); text-align: left; text-decoration: none; cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+.konvertin-shell .site-nav .nav-mobile ul a svg, .konvertin-shell .site-nav .nav-mobile ul button svg {
+  flex: none; width: 30px; height: 30px; padding: 6px; box-sizing: border-box;
+  background: var(--home-soft); border: 2px solid var(--home-ink); color: var(--home-ink);
+}
+.konvertin-shell .site-nav .nav-mobile ul a::after, .konvertin-shell .site-nav .nav-mobile ul button::after {
+  content: "›"; margin-left: auto; font: 800 1.15rem/1 var(--font-body); color: hsl(var(--muted-foreground));
+}
+.konvertin-shell .site-nav .nav-mobile ul a:hover, .konvertin-shell .site-nav .nav-mobile ul button:hover {
+  background: var(--home-sky); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--home-ink);
+}
+.konvertin-shell .site-nav .nav-mobile ul button:last-child { background: var(--home-amber); color: var(--home-amber-ink); }
+.konvertin-shell .site-nav .nav-mobile ul button:last-child:hover { background: #fecaca; }
+.konvertin-shell .site-nav .nav-mobile .nav-mobile-role {
+  display: flex; align-items: center; gap: 8px; padding: 0 2px;
+  font: 700 .72rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--muted-foreground));
+}
+.nav-mobile-login { justify-content: center; }
+
+/* Mode gelap: tombol keluar & hover tetap kontras tinggi */
+.dark .konvertin-shell .site-nav .nav-mobile ul button:last-child { color: #fca5a5; }
+.dark .konvertin-shell .site-nav .nav-mobile ul button:last-child:hover { background: hsl(0 55% 18%); }
+.dark .konvertin-shell .site-account-panel button:last-child { color: #fca5a5; }
+.dark .konvertin-shell .site-account-panel button:last-child:hover { background: hsl(0 55% 18%); }
+
+@media (max-width: 920px) {
+  .konvertin-shell .site-nav .nav-desktop { display: none; }
+  .konvertin-shell .site-nav .nav-burger { display: inline-flex; }
+  .konvertin-shell .site-nav .wrap { min-height: 64px; padding-block: 8px; }
+  .konvertin-shell .site-logo img { height: 34px; }
+}
+@media (max-width: 760px) {
+  .konvertin-shell .site-nav ul.nav-list a.nl-link { min-height: 36px; padding: 0 10px; }
+}
+@media (max-width: 540px) { .footer-refined .footer-grid { grid-template-columns: 1fr 1fr; } .footer-refined .footer-bottom { align-items: flex-start; flex-direction: column; } .konvertin-shell .site-nav > .wrap { width: calc(100% - 32px); } }

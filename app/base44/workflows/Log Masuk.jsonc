@@ -1,0 +1,38 @@
+{
+  "name": "Log Masuk",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "log_masuk",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "catat_log": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "autoLog",
+            "args": {
+              "actor": "${ .trigger.email }",
+              "action": "Pengguna \u00b7 ${ .trigger.event_type }",
+              "detail": "Metode: ${ .trigger.auth_method }"
+            }
+          },
+          "then": "end"
+        }
+      }
+    ]
+  },
+  "description": "Mencatat setiap pendaftaran dan masuk pengguna ke log aktivitas admin",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "app_user_auth",
+      "events": [
+        "signup",
+        "login"
+      ]
+    }
+  }
+}

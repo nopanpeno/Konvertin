@@ -1,0 +1,6 @@
+import { useState } from 'react';
+export default function UserBlockForm({ detail, onAction }) {
+  const [reason, setReason] = useState('');
+  const blocked = detail.account_status === 'blocked';
+  return <form className="border border-border p-4" onSubmit={event => { event.preventDefault(); onAction(blocked ? 'unblock' : 'block', { reason }); }}><h4 className="font-bold text-sm mb-3">{blocked ? 'Tinjau blokir akun' : 'Batasi akses akun'}</h4>{blocked ? <p className="text-xs text-muted-foreground leading-relaxed">Alasan: {detail.blocked_reason || 'Tidak dicatat'}</p> : <label className="block text-xs font-bold">Alasan pemblokiran<textarea className="neu-input mt-2 text-sm" value={reason} onChange={event => setReason(event.target.value)} required minLength={5} maxLength={500} rows={3} placeholder="Tuliskan alasan yang dapat dipahami pemilik akun." /></label>}<button className="btn-neu ghost sm mt-4" type="submit">{blocked ? 'Cabut blokir' : 'Blokir akun'}</button><p className="text-xs text-muted-foreground mt-3 mb-0">Blokir membatasi akses akun di Konvertin, bukan melarang penggunaan tool publik secara anonim.</p></form>;
+}

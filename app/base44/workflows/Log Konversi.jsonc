@@ -1,0 +1,38 @@
+{
+  "name": "Log Konversi",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "log_konversi",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "catat_log": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "autoLog",
+            "args": {
+              "actor": "${ .trigger.data.user_email }",
+              "action": "Konversi \u00b7 ${ .trigger.data.tool_title }",
+              "detail": "${ .trigger.data.status } \u00b7 ${ .trigger.data.file_name }"
+            }
+          },
+          "then": "end"
+        }
+      }
+    ]
+  },
+  "description": "Mencatat setiap konversi pengguna ke log aktivitas admin secara otomatis",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "entity",
+      "events": [
+        "create"
+      ],
+      "entity_name": "Conversion"
+    }
+  }
+}

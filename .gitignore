@@ -5,3 +5,7 @@ backend/data/
 .env.*
 !.env.example
 .pytest_cache/
+
+# app/ (Base44)
+app/node_modules
+app/dist

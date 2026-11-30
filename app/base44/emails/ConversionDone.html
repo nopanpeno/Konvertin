@@ -1,0 +1,43 @@
+<mjml>
+  <mj-head>
+    <mj-title>Konversi kamu selesai: {{tool_title}}</mj-title>
+    <mj-preview>{{file_name}} sudah siap diunduh dari dashboard Konvertin</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Schibsted Grotesk, Arial, sans-serif" />
+      <mj-section background-color="#ffffff" padding="0 36px" />
+      <mj-text color="#000000" font-size="15px" line-height="1.6" padding="0" />
+      <mj-button background-color="#2463eb" border-radius="4px" font-weight="700" inner-padding="14px 28px" align="left" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f6f7f9">
+    <mj-section background-color="#2463eb" padding="20px 36px">
+      <mj-column>
+        <mj-text color="#ffffff" font-size="15px" font-weight="700">
+          <img src="https://media.base44.com/images/public/6ad61b460a8f519d94382e4f/d1c7ac8c9_logo.png" alt="KonvertIN" width="120" style="vertical-align:middle" />
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section padding="40px 36px 12px">
+      <mj-column>
+        <mj-text font-size="26px" font-weight="800" line-height="1.2">Konversi kamu selesai</mj-text>
+        <mj-text color="#6b7280">Hasil konversimu sudah siap dan tersimpan di dashboard Konvertin.</mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#ffffff" border="1px solid #e5e7eb" padding="24px 36px">
+      <mj-column>
+        <mj-text><strong>Tool:</strong> {{tool_title}}</mj-text>
+        <mj-text><strong>File hasil:</strong> {{file_name}}</mj-text>
+        <mj-text><strong>Status:</strong> {{conversion_status == "failed" ? "Gagal" : "Berhasil"}}</mj-text>
+        {{if conversion_message}}
+        <mj-text><strong>Catatan:</strong> {{conversion_message}}</mj-text>
+        {{end}}
+      </mj-column>
+    </mj-section>
+    <mj-section padding="24px 36px 36px">
+      <mj-column>
+        <mj-button href="https://frisky-my-brand-base.base44.app/profil/riwayat" background-color="#2463eb" text-color="#ffffff">Buka riwayat konversi</mj-button>
+        <mj-text color="#6b7280" font-size="12px" padding-top="16px">Email ini dikirim otomatis oleh Konvertin setelah proses konversimu selesai.</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

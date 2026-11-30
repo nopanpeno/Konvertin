@@ -1,0 +1,5 @@
+import { useState } from 'react';
+export default function UserDangerZone({ detail, onAction }) {
+  const [email, setEmail] = useState('');
+  return <details className="border-2 border-destructive p-4"><summary className="text-sm font-bold text-destructive cursor-pointer">Tindakan sensitif</summary><p className="text-xs text-muted-foreground mt-4">Penghapusan akun tidak otomatis menghapus riwayat, transaksi, atau membatalkan langganan Stripe. Akun dengan langganan Stripe aktif harus diselesaikan terlebih dahulu.</p><form className="mt-4" onSubmit={event => { event.preventDefault(); onAction('delete', { confirm_email: email }); }}><label className="text-xs font-bold block">Ketik email akun untuk mengonfirmasi<input className="neu-input mt-2 text-sm" value={email} onChange={event => setEmail(event.target.value)} type="email" required autoComplete="off" /></label><button className="btn-neu ghost sm mt-4 text-destructive" type="submit" disabled={email !== detail.email}>Hapus akun</button></form></details>;
+}

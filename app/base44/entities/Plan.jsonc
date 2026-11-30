@@ -1,0 +1,86 @@
+{
+  "name": "Plan",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "enum": [
+        "free",
+        "basic",
+        "standard",
+        "premium",
+        "pro"
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "price_monthly": {
+      "type": "number",
+      "default": 0
+    },
+    "price_yearly": {
+      "type": "number",
+      "default": 0
+    },
+    "currency": {
+      "type": "string",
+      "default": "IDR"
+    },
+    "daily_quota": {
+      "type": "number",
+      "default": 30
+    },
+    "max_file_mb": {
+      "type": "number",
+      "default": 20
+    },
+    "max_batch": {
+      "type": "number",
+      "default": 10
+    },
+    "quality_label": {
+      "type": "string",
+      "description": "Kelas kualitas hasil konversi untuk paket ini, mis. 'Kualitas maksimal (hingga 100%)'"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "highlight": {
+      "type": "boolean",
+      "default": false,
+      "description": "Tandai paket sebagai rekomendasi di halaman paket"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "code",
+    "name",
+    "daily_quota",
+    "max_file_mb"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

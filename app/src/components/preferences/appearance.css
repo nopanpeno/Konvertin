@@ -1,0 +1,17 @@
+.appearance-controls { display: flex; align-items: center; gap: 8px; position: relative; }
+.appearance-controls .appearance-language { display: flex; align-items: center; gap: 7px; margin: 0; padding: 0 10px; min-height: 40px; color: hsl(var(--foreground)); background: hsl(var(--card)); border: 2px solid hsl(var(--ink)); box-shadow: 2px 2px 0 hsl(var(--ink)); }
+.appearance-controls .appearance-language select { width: auto; min-height: 36px; border: 0; box-shadow: none; padding: 0 16px 0 0; background: transparent; font: 750 .8rem var(--font-body); color: inherit; cursor: pointer; }
+.appearance-controls .appearance-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; min-width: 40px; padding: 8px; border: 2px solid hsl(var(--ink)); box-shadow: 2px 2px 0 hsl(var(--ink)); background: hsl(var(--secondary)); color: hsl(var(--foreground)); cursor: pointer; }
+.appearance-controls button:focus-visible, .appearance-controls select:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
+.appearance-controls :disabled { cursor: wait; opacity: .6; }
+.appearance-controls .appearance-error { position: absolute; right: 0; top: calc(100% + 10px); width: 240px; z-index: 5; padding: 10px; font-size: .8rem; border: 2px solid hsl(var(--destructive)); background: hsl(var(--card)); color: hsl(var(--destructive)); }
+.appearance-controls.is-settings { flex-wrap: wrap; gap: 18px; padding-block: 16px; }
+.appearance-controls.is-settings .appearance-language { flex: 1; min-width: 180px; }
+.appearance-controls.is-settings .appearance-language select { width: 100%; }
+.appearance-controls.is-settings .appearance-toggle { min-width: 150px; font-weight: 750; padding-inline: 16px; }
+.appearance-controls.is-settings .appearance-error { position: static; width: 100%; }
+.dark .konvertin-shell .site-logo img, .dark .auth-logo-float img { filter: brightness(0) invert(1); }
+.dark .notice.err { background: hsl(var(--destructive) / .2); color: hsl(var(--foreground)); }
+.dark .status-pill.failed, .dark .status-pill.refunded, .dark .status-pill.cancelled, .dark .status-pill.expired { background: hsl(var(--destructive) / .3); }
+.dark .konvertin-shell .site-footer, .dark .konvertin-shell .site-footer a, .dark .konvertin-shell .footer-brand p, .dark .konvertin-shell .footer-meta > span { color: hsl(var(--foreground)); }
+.dark .home-page .hero-eyebrow, .dark .home-page .mono, .dark .home-page .faq-contact, .dark .konvertin-shell .site-account-panel .panel-role { color: hsl(var(--navy)); }

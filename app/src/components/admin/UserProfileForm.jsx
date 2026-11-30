@@ -1,0 +1,5 @@
+import { useState } from 'react';
+export default function UserProfileForm({ detail, onAction }) {
+  const [name, setName] = useState(detail.display_name || detail.full_name || ''), [phone, setPhone] = useState(detail.phone || '');
+  return <form className="border border-border p-4" onSubmit={event => { event.preventDefault(); onAction('profile', { display_name: name, phone }); }}><h4 className="font-bold text-sm mb-3">Data profil</h4><label className="block text-xs font-bold mb-4">Nama tampilan<input className="neu-input mt-2 text-sm" value={name} onChange={event => setName(event.target.value)} required maxLength={100} /></label><label className="block text-xs font-bold">Telepon<input type="tel" className="neu-input mt-2 text-sm" value={phone} onChange={event => setPhone(event.target.value)} maxLength={40} /></label><button type="submit" className="btn-neu ghost sm mt-4">Simpan profil</button></form>;
+}
