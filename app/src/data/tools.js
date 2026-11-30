@@ -187,6 +187,22 @@ const BASE_TOOLS = [
     ],
   },
   {
+    slug: 'upscale-gambar', title: 'Upscale gambar', short: 'Perbesar gambar 2x atau 4x di browser',
+    cat: 'gambar', op: 'image-upscale', accept: '.jpg,.jpeg,.png,.webp,.heic,.heif', maxMB: 20, formats: IMG_FORMATS, tag: 'UPSCALE 2x/4x',
+    desc: 'Perbesar resolusi gambar 2x atau 4x dengan model AI langsung di browser. File tidak diunggah ke server.',
+    opts: [
+      { key: 'scale', type: 'seg', label: 'Skala', values: [{ v: 2, label: '2x' }, { v: 4, label: '4x' }], def: 2, hint: 'Skala 4x membatasi ukuran gambar masukan lebih kecil.' },
+      fFormat([{ v: 'png', label: 'PNG' }, { v: 'jpg', label: 'JPG' }, { v: 'webp', label: 'WEBP' }], 'png'),
+      fQuality({ hideIf: v => v.format === 'png' }),
+    ],
+    notes: [
+      'Cocok untuk gambar kecil yang mau dibesarkan. Hasilnya lebih halus daripada diperbesar biasa, tetapi tidak menambah detail yang memang tidak ada.',
+      'Hasil dibatasi 12 juta piksel. Skala 2x menerima gambar sampai sekitar 3 juta piksel, skala 4x sampai sekitar 0,75 juta piksel.',
+      'Mesin dan model sekitar 3 MB diunduh sekali, lalu disimpan browser. Prosesnya memakai kartu grafis lewat WebGL, jadi di perangkat lama bisa lambat.',
+      'Bagian transparan PNG dipertahankan. Ke JPG, bagian transparan jadi putih.',
+    ],
+  },
+  {
     slug: 'ubah-ukuran-gambar', title: 'Ubah ukuran gambar', short: 'Resize dengan rasio terkunci',
     cat: 'gambar', op: 'image-resize', accept: IMG_ACCEPT, maxMB: 20, formats: IMG_FORMATS, tag: 'JPG PNG WEBP',
     desc: 'Perkecil atau perbesar gambar dengan rasio terkunci. Isi lebar atau tinggi, sisi lain dihitung otomatis.',

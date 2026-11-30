@@ -8,6 +8,7 @@ import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { toBlobURL } from '@ffmpeg/util';
 import { runBrowserTool } from '@/lib/browserTools/dispatch';
 import { buildOdt, buildOdp } from './odf';
+import { imageUpscale } from './upscale';
 
 export const KIND_LABEL = {
   jpg: 'JPG', png: 'PNG', webp: 'WEBP', heic: 'HEIC', pdf: 'PDF',
@@ -1716,6 +1717,7 @@ export async function runTool(tool, it, o, ctx, queue) {
   switch (tool.op) {
     case 'image-convert': return imageConvert(it.file, it.kind, o, ctx);
     case 'image-resize': return imageResize(it.file, it.kind, o, ctx);
+    case 'image-upscale': return imageUpscale(it.file, it.kind, o, ctx);
     case 'image-compress': return imageCompress(it.file, it.kind, o, ctx);
     case 'pdf-merge': return pdfMerge(list, ctx);
     case 'pdf-split': return pdfSplit(it.file, o, ctx);
