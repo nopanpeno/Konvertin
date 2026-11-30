@@ -595,6 +595,48 @@ const BASE_TOOLS = [
     ],
   },
   {
+    slug: 'word-ke-odt', title: 'Word ke ODT', short: 'Ubah DOCX jadi ODT',
+    cat: 'dokumen', op: 'docx-odt', accept: '.docx', maxMB: 50, formats: 'DOCX', tag: 'DOCX → ODT',
+    desc: 'Ubah dokumen Word (DOCX) jadi file ODT (OpenDocument) langsung di browser. File tidak diunggah ke server.',
+    opts: [fHasil('ODT')],
+    notes: [
+      'Diproses di browser. File tidak diunggah ke server.',
+      'Teks dan judul disalin. Gambar dan tata letak rumit tidak disalin.',
+    ],
+    guide: {
+      intro: 'Pakai tool ini kalau dokumen harus dibuka di LibreOffice atau aplikasi lain yang pakai format ODT.',
+      steps: [
+        'Tarik file DOCX ke kotak.',
+        'Klik Konversi.',
+        'Unduh file ODT hasilnya.',
+      ],
+    },
+    faqs: [
+      { q: 'Format asli ikut?', a: 'Tidak penuh. Teks dan judul ikut, gaya huruf kompleks dan gambar tidak.' },
+    ],
+  },
+  {
+    slug: 'powerpoint-ke-odp', title: 'PowerPoint ke ODP', short: 'Ubah PPTX jadi ODP',
+    cat: 'presentasi', op: 'pptx-odp', accept: '.pptx', maxMB: 50, formats: 'PPTX', tag: 'PPTX → ODP',
+    desc: 'Ubah presentasi PowerPoint (PPTX) jadi ODP (OpenDocument) langsung di browser. File tidak diunggah ke server.',
+    opts: [fHasil('ODP')],
+    notes: [
+      'Diproses di browser. File tidak diunggah ke server.',
+      'Teks tiap slide disalin. Gambar dan animasi tidak disalin.',
+    ],
+    guide: {
+      intro: 'Pakai tool ini kalau presentasi harus dibuka di LibreOffice atau aplikasi lain yang pakai format ODP.',
+      steps: [
+        'Tarik file PPTX ke kotak.',
+        'Klik Konversi.',
+        'Unduh file ODP hasilnya.',
+      ],
+    },
+    faqs: [
+      { q: 'Desain slide ikut?', a: 'Tidak. Hanya teks tiap slide yang disalin ke slide baru yang polos.' },
+    ],
+  },
+  {
     slug: 'powerpoint-ke-txt', title: 'PowerPoint ke TXT', short: 'Ambil teks dari PPTX',
     cat: 'presentasi', op: 'pptx-to-txt', accept: '.pptx', maxMB: 50, formats: 'PPTX', tag: 'PPTX → TXT',
     desc: 'Ambil teks tiap slide PowerPoint jadi file TXT langsung di browser. File tidak diunggah ke server.',
