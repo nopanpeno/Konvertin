@@ -270,7 +270,7 @@
     ]
   },
   "excel-ke-pdf": {
-    "use": "Ubah lembar Excel jadi PDF untuk dibagikan atau dicetak. Tool ini membutuhkan backend.",
+    "use": "Ubah lembar Excel jadi PDF untuk dibagikan atau dicetak. Jalan di browser, file tidak diunggah.",
     "steps": [
       "Unggah file XLSX, maksimal 25 MB.",
       "Klik Konversi.",
@@ -279,7 +279,7 @@
     "faq": [
       {
         "q": "Kenapa lembar yang lebar terpotong?",
-        "a": "Lembar yang lebar dibagi ke beberapa halaman. Atur area cetak dan orientasi di Excel dulu supaya hasilnya rapi."
+        "a": "Hanya 6 kolom pertama dan 180 baris pertama tiap lembar yang masuk PDF. Untuk tabel lebih lengkap, atur area cetak di Excel lalu ekspor PDF dari sana."
       },
       {
         "q": "Apakah rumus ikut?",
