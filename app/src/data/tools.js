@@ -574,6 +574,48 @@ const BASE_TOOLS = [
     ],
   },
   {
+    slug: 'word-ke-markdown', title: 'Word ke Markdown', short: 'Ubah DOCX jadi Markdown',
+    cat: 'dokumen', op: 'docx-md', accept: '.docx', maxMB: 50, formats: 'DOCX', tag: 'DOCX → MD',
+    desc: 'Ubah dokumen Word (DOCX) jadi file Markdown langsung di browser. File tidak diunggah ke server.',
+    opts: [fHasil('MD')],
+    notes: [
+      'Diproses di browser. File tidak diunggah ke server.',
+      'Judul dan daftar dipertahankan sebagai Markdown. Gambar tidak disalin.',
+    ],
+    guide: {
+      intro: 'Pakai tool ini kalau isi Word mau dipindah ke catatan, blog, atau repo yang pakai Markdown.',
+      steps: [
+        'Tarik file DOCX ke kotak.',
+        'Klik Konversi.',
+        'Unduh file MD hasilnya.',
+      ],
+    },
+    faqs: [
+      { q: 'Tabel ikut?', a: 'Tabel diubah jadi bentuk tabel Markdown jika bisa. Tabel yang rumit mungkin perlu dirapikan manual.' },
+    ],
+  },
+  {
+    slug: 'powerpoint-ke-txt', title: 'PowerPoint ke TXT', short: 'Ambil teks dari PPTX',
+    cat: 'presentasi', op: 'pptx-to-txt', accept: '.pptx', maxMB: 50, formats: 'PPTX', tag: 'PPTX → TXT',
+    desc: 'Ambil teks tiap slide PowerPoint jadi file TXT langsung di browser. File tidak diunggah ke server.',
+    opts: [fHasil('TXT')],
+    notes: [
+      'Diproses di browser. File tidak diunggah ke server.',
+      'Teks tiap slide disusun berurutan. Gambar tidak disalin.',
+    ],
+    guide: {
+      intro: 'Pakai tool ini kalau butuh isi tulisan slide tanpa tampilannya, misalnya untuk diedit ulang atau dicari.',
+      steps: [
+        'Tarik file PPTX ke kotak.',
+        'Klik Konversi.',
+        'Unduh file TXT hasilnya.',
+      ],
+    },
+    faqs: [
+      { q: 'Catatan pembicara ikut?', a: 'Belum dijamin. Fokus tool ini pada teks slide.' },
+    ],
+  },
+  {
     slug: 'gabung-pdf', title: 'Gabung PDF', short: 'Satukan beberapa PDF jadi satu',
     cat: 'pdf', op: 'pdf-merge', batch: true, min: 2, accept: '.pdf', maxMB: 50, formats: 'PDF', tag: 'PDF',
     desc: 'Gabungkan beberapa file PDF jadi satu langsung di browser. File tidak diunggah ke server.',
