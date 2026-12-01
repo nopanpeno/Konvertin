@@ -29,6 +29,10 @@
       "label": "Data"
     },
     {
+      "id": "3d",
+      "label": "3D"
+    },
+    {
       "id": "subtitle",
       "label": "Subtitle"
     },
@@ -1642,6 +1646,45 @@
       "notes": [
         "Semua lembar kerja ikut.",
         "Gaya dan grafik tidak selalu ikut."
+      ]
+    },
+    {
+      "slug": "obj-ke-stl",
+      "cat": "3d",
+      "side": "browser",
+      "maxMB": 50,
+      "op": "obj-to-stl",
+      "name": "OBJ ke STL",
+      "short": "Model OBJ jadi STL biner",
+      "title": "OBJ ke STL Online",
+      "h1": "OBJ ke STL",
+      "desc": "Ubah model 3D OBJ jadi STL biner untuk dicetak atau dibuka di software 3D. Diproses di browser, file tidak diunggah ke server.",
+      "accept": ".obj",
+      "inputs": "OBJ",
+      "outExt": "stl",
+      "notes": [
+        "Hanya geometri yang diambil: vertex dan face. Warna, tekstur, dan material tidak ikut.",
+        "Face dengan lebih dari tiga sudut dipecah jadi segitiga.",
+        "Output STL biner. Normal dihitung ulang dari segitiga."
+      ]
+    },
+    {
+      "slug": "stl-ke-obj",
+      "cat": "3d",
+      "side": "browser",
+      "maxMB": 50,
+      "op": "stl-to-obj",
+      "name": "STL ke OBJ",
+      "short": "Model STL jadi OBJ",
+      "title": "STL ke OBJ Online",
+      "h1": "STL ke OBJ",
+      "desc": "Ubah model 3D STL (ASCII atau biner) jadi OBJ. Diproses di browser, file tidak diunggah ke server.",
+      "accept": ".stl",
+      "inputs": "STL",
+      "outExt": "obj",
+      "notes": [
+        "Mendukung STL ASCII dan STL biner.",
+        "Vertex yang sama digabung. Normal dari STL tidak ikut."
       ]
     }
   ]
