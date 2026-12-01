@@ -115,7 +115,7 @@
   function sniff(file) {
     var extension = extOf(file.name);
     // File teks dikenali dari ekstensi (tidak ada tanda tangan khusus).
-    var TEXT_EXTS = { csv: 1, txt: 1, tsv: 1, json: 1, jsonl: 1, ndjson: 1, xml: 1, html: 1, htm: 1, md: 1, markdown: 1, srt: 1, vtt: 1, ass: 1, ssa: 1, sbv: 1 };
+    var TEXT_EXTS = { csv: 1, txt: 1, tsv: 1, json: 1, jsonl: 1, ndjson: 1, xml: 1, html: 1, htm: 1, md: 1, markdown: 1, srt: 1, vtt: 1, ass: 1, ssa: 1, sbv: 1, yaml: 1, yml: 1, toml: 1, ini: 1, cfg: 1, env: 1 };
     if (TEXT_EXTS[extension]) return Promise.resolve(extension);
     return file.slice(0, 16).arrayBuffer().then(function (buf) {
       var b = new Uint8Array(buf);
@@ -135,12 +135,12 @@
         if (/^(heic|heix|hevc|hevx|heim|heis|mif1|msf1|heif)/.test(brand)) return "heic";
         return "m4a"; // M4A, MP4, isom, dll
       }
-      if (b[0] === 0x50 && b[1] === 0x4b) return "zip"; // docx, pptx, xlsx
+      if (b[0] === 0x50 && b[1] === 0x4b) return extension === "ods" ? "ods" : "zip"; // docx, pptx, xlsx, ods
       if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0) return "ole"; // terenkripsi atau format lama
       return "";
     });
   }
-  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT" };
+  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env" };
   function allowedKinds(accept) {
     var out = {};
     accept.split(",").forEach(function (e) {
@@ -1085,7 +1085,114 @@
   function mdInline(s) {
     return escHtml(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/`([^`]+)`/g, "<code>$1</code>");
   }
+  // ---- YAML dan TOML: pustaka dimuat saat dipakai. INI dan .env: parser kecil di sini ----
+  var tomlPromise = null;
+  function loadYaml() {
+    return window.jsyaml ? Promise.resolve(window.jsyaml) : loadScript(APP_ROOT + "vendor/js-yaml.min.js").then(function () { return window.jsyaml; });
+  }
+  function loadToml() {
+    if (!tomlPromise) {
+      tomlPromise = import(APP_ROOT + "vendor/smol-toml/index.js").catch(function () {
+        tomlPromise = null;
+        throw KError("Gagal memuat pembaca TOML. Coba muat ulang halaman.");
+      });
+    }
+    return tomlPromise;
+  }
+  // Nilai dalam kutip dipakai sampai kutip penutup, komentar sesudahnya dibuang. Nilai tanpa kutip dibersihkan dari komentar.
+  function unquoteVal(v, commentRe) {
+    var q = v.charAt(0), end = (q === '"' || q === "'") ? v.indexOf(q, 1) : -1;
+    if (end > 0) return v.slice(1, end);
+    return v.replace(commentRe, "");
+  }
+  // TOML tidak punya null. Cek dulu supaya nilai null tidak hilang diam-diam.
+  function hasNull(v) {
+    if (v === null) return true;
+    if (typeof v !== "object") return false;
+    return Object.keys(v).some(function (k) { return hasNull(v[k]); });
+  }
+  // Objek tanpa prototype: kunci seperti __proto__ aman dipakai.
+  function parseIni(text) {
+    var out = Object.create(null), cur = out;
+    text.replace(/^﻿/, "").split(/\r?\n/).forEach(function (raw) {
+      var line = raw.trim();
+      if (!line || line.charAt(0) === ";" || line.charAt(0) === "#") return;
+      var sec = /^\[([^\]]+)\]$/.exec(line);
+      if (sec) {
+        var name = sec[1].trim();
+        out[name] = out[name] || Object.create(null);
+        cur = out[name];
+        return;
+      }
+      var m = /^([^=:]+?)\s*[=:]\s*(.*)$/.exec(line);
+      if (m) cur[m[1].trim()] = unquoteVal(m[2].trim(), /\s+[;#].*$/);
+    });
+    return out;
+  }
+  function parseEnv(text) {
+    var out = Object.create(null);
+    text.replace(/^﻿/, "").split(/\r?\n/).forEach(function (raw) {
+      var line = raw.trim().replace(/^export\s+/, "");
+      var eq = line.indexOf("=");
+      if (!line || line.charAt(0) === "#" || eq < 1) return;
+      out[line.slice(0, eq).trim()] = unquoteVal(line.slice(eq + 1).trim(), /\s+#.*$/);
+    });
+    return out;
+  }
   var textOps = {
+    "json-to-yaml": function (item) {
+      return Promise.all([readJson(item), loadYaml()]).then(function (r) {
+        return textOut(item, "yaml", r[1].dump(r[0], { noRefs: true, lineWidth: -1 }), "text/yaml;charset=utf-8", "JSON jadi YAML. Urutan kunci sama dengan file asli.");
+      });
+    },
+    "yaml-to-json": function (item) {
+      return Promise.all([item.file.text(), loadYaml()]).then(function (r) {
+        needText(r[0], "File YAML ini kosong.");
+        var data;
+        try { data = r[1].load(r[0]); } catch (e) { throw KError("YAML ini tidak valid, atau berisi lebih dari satu dokumen (---)."); }
+        return textOut(item, "json", JSON.stringify(data === undefined ? null : data, null, 2), "application/json", "YAML jadi JSON. Tanggal jadi teks ISO.");
+      });
+    },
+    "json-to-toml": function (item) {
+      return Promise.all([readJson(item), loadToml()]).then(function (r) {
+        if (!r[0] || typeof r[0] !== "object" || Array.isArray(r[0])) {
+          throw KError('TOML butuh objek di akar, mis. {"nama":"Budi"}. Array langsung tidak bisa jadi TOML.');
+        }
+        if (hasNull(r[0])) throw KError("JSON ini berisi null. TOML tidak punya null, jadi hapus atau ganti nilai itu dulu.");
+        var text;
+        try { text = r[1].stringify(r[0]); } catch (e) { throw KError("JSON ini tidak bisa diubah jadi TOML."); }
+        return textOut(item, "toml", text, "application/toml;charset=utf-8", "JSON jadi TOML.");
+      });
+    },
+    "toml-to-json": function (item) {
+      return Promise.all([item.file.text(), loadToml()]).then(function (r) {
+        needText(r[0], "File TOML ini kosong.");
+        var data;
+        try { data = r[1].parse(r[0]); } catch (e) { throw KError("TOML ini tidak valid. Cek sintaksnya."); }
+        return textOut(item, "json", JSON.stringify(data, null, 2), "application/json", "TOML jadi JSON. Tanggal TOML jadi teks ISO.");
+      });
+    },
+    "ini-to-json": function (item) {
+      return item.file.text().then(function (t) {
+        var data = parseIni(needText(t, "File INI ini kosong."));
+        if (!Object.keys(data).length) throw KError("Tidak ada baris kunci=nilai di file INI ini.");
+        return textOut(item, "json", JSON.stringify(data, null, 2), "application/json", "INI jadi JSON. Semua nilai tetap teks.");
+      });
+    },
+    "env-to-json": function (item) {
+      return item.file.text().then(function (t) {
+        var data = parseEnv(needText(t, "File .env ini kosong."));
+        var n = Object.keys(data).length;
+        if (!n) throw KError("Tidak ada baris KEY=nilai di file ini.");
+        return textOut(item, "json", JSON.stringify(data, null, 2), "application/json", n + " variabel jadi JSON. Semua nilai tetap teks.");
+      });
+    },
+    "csv-to-yaml": function (item) {
+      return Promise.all([item.file.text(), loadYaml()]).then(function (r) {
+        var rows = rowsToObjects(parseDelim(needText(r[0].replace(/^﻿/, ""), "CSV ini kosong."), ","));
+        return textOut(item, "yaml", r[1].dump(rows, { noRefs: true, lineWidth: -1 }), "text/yaml;charset=utf-8", rows.length + " baris CSV jadi YAML. Baris pertama dipakai sebagai kunci.");
+      });
+    },
     "csv-to-json": function (item) {
       return item.file.text().then(function (t) {
         var rows = rowsToObjects(parseDelim(t, ","));
@@ -1425,6 +1532,43 @@
     });
   }
   var sheetOps = {
+    "json-to-xlsx": function (item, o, ctx) {
+      return loadXlsx().then(function () { return readObjectArray(item); }).then(function (data) {
+        var rows = data.map(function (obj) {
+          var out = {};
+          Object.keys(obj).forEach(function (k) {
+            var v = obj[k];
+            out[k] = v !== null && typeof v === "object" ? JSON.stringify(v) : v;
+          });
+          return out;
+        });
+        var wb = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(rows), "Sheet1");
+        var buf = window.XLSX.write(wb, { type: "array", bookType: "xlsx" });
+        ctx.progress(1);
+        return { blob: new Blob([buf], { type: XLSX_MIME }), name: baseName(item.file.name) + ".xlsx", note: rows.length + " objek JSON jadi satu lembar XLSX. Objek bertingkat ditulis sebagai teks." };
+      });
+    },
+    "ods-to-csv": function (item, o, ctx) {
+      return readSheets(item.file, "ODS").then(function (wb) {
+        var first = wb.SheetNames[0];
+        if (!first) throw KError("Workbook ini tidak berisi lembar kerja.");
+        var text = window.XLSX.utils.sheet_to_csv(wb.Sheets[first]);
+        ctx.progress(1);
+        return {
+          blob: new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }),
+          name: baseName(item.file.name) + ".csv",
+          note: "Lembar pertama (" + first + ") diekspor jadi CSV UTF-8."
+        };
+      });
+    },
+    "ods-to-xlsx": function (item, o, ctx) {
+      return readSheets(item.file, "ODS").then(function (wb) {
+        var buf = window.XLSX.write(wb, { type: "array", bookType: "xlsx" });
+        ctx.progress(1);
+        return { blob: new Blob([buf], { type: XLSX_MIME }), name: baseName(item.file.name) + ".xlsx", note: "Workbook ODS jadi XLSX, semua lembar kerja ikut." };
+      });
+    },
     "xlsx-to-json": function (item, o, ctx) {
       return readSheets(item.file, "XLSX").then(function (wb) {
         var first = wb.SheetNames[0];

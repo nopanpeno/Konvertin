@@ -1451,6 +1451,198 @@
         "Semua baris dicetak dengan gaya yang sama, tanpa baris judul khusus.",
         "Karakter di luar huruf Latin diganti tanda tanya (?)."
       ]
+    },
+    {
+      "slug": "json-ke-yaml",
+      "cat": "data",
+      "op": "json-to-yaml",
+      "side": "browser",
+      "name": "JSON ke YAML",
+      "short": "Ubah JSON jadi YAML",
+      "title": "JSON ke YAML Online",
+      "h1": "JSON ke YAML",
+      "desc": "Ubah JSON jadi YAML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".json",
+      "inputs": "JSON",
+      "outExt": "yaml",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Setiap JSON valid juga YAML, jadi isinya tidak berubah."
+      ]
+    },
+    {
+      "slug": "yaml-ke-json",
+      "cat": "data",
+      "op": "yaml-to-json",
+      "side": "browser",
+      "name": "YAML ke JSON",
+      "short": "Ubah YAML jadi JSON",
+      "title": "YAML ke JSON Online",
+      "h1": "YAML ke JSON",
+      "desc": "Ubah YAML jadi JSON langsung di browser. File tidak diunggah ke server.",
+      "accept": ".yaml,.yml",
+      "inputs": "YAML",
+      "outExt": "json",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "YAML dengan lebih dari satu dokumen (---) belum didukung.",
+        "Tanggal YAML jadi teks format ISO."
+      ]
+    },
+    {
+      "slug": "json-ke-toml",
+      "cat": "data",
+      "op": "json-to-toml",
+      "side": "browser",
+      "name": "JSON ke TOML",
+      "short": "Ubah JSON jadi TOML",
+      "title": "JSON ke TOML Online",
+      "h1": "JSON ke TOML",
+      "desc": "Ubah JSON jadi TOML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".json",
+      "inputs": "JSON",
+      "outExt": "toml",
+      "maxMB": 20,
+      "notes": [
+        "Akar JSON harus objek, bukan array.",
+        "TOML tidak punya null. Nilai null membuat konversi gagal."
+      ]
+    },
+    {
+      "slug": "toml-ke-json",
+      "cat": "data",
+      "op": "toml-to-json",
+      "side": "browser",
+      "name": "TOML ke JSON",
+      "short": "Ubah TOML jadi JSON",
+      "title": "TOML ke JSON Online",
+      "h1": "TOML ke JSON",
+      "desc": "Ubah TOML jadi JSON langsung di browser. File tidak diunggah ke server.",
+      "accept": ".toml",
+      "inputs": "TOML",
+      "outExt": "json",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Tanggal TOML jadi teks format ISO."
+      ]
+    },
+    {
+      "slug": "ini-ke-json",
+      "cat": "data",
+      "op": "ini-to-json",
+      "side": "browser",
+      "name": "INI ke JSON",
+      "short": "Ubah file INI jadi JSON",
+      "title": "INI ke JSON Online",
+      "h1": "INI ke JSON",
+      "desc": "Ubah file konfigurasi INI jadi JSON langsung di browser. File tidak diunggah ke server.",
+      "accept": ".ini,.cfg",
+      "inputs": "INI",
+      "outExt": "json",
+      "maxMB": 20,
+      "notes": [
+        "Bagian [nama] jadi objek. Kunci di luar bagian ada di akar.",
+        "Semua nilai tetap teks. Angka dan true/false tidak diubah."
+      ]
+    },
+    {
+      "slug": "env-ke-json",
+      "cat": "data",
+      "op": "env-to-json",
+      "side": "browser",
+      "name": ".env ke JSON",
+      "short": "Ubah variabel .env jadi JSON",
+      "title": ".env ke JSON Online",
+      "h1": ".env ke JSON",
+      "desc": "Ubah file .env jadi JSON langsung di browser. File tidak diunggah ke server.",
+      "accept": ".env",
+      "inputs": ".env",
+      "outExt": "json",
+      "maxMB": 20,
+      "notes": [
+        "Baris diawali # dianggap komentar.",
+        "Nilai dalam tanda kutip dipakai tanpa kutipnya.",
+        "Semua nilai tetap teks."
+      ]
+    },
+    {
+      "slug": "csv-ke-yaml",
+      "cat": "data",
+      "op": "csv-to-yaml",
+      "side": "browser",
+      "name": "CSV ke YAML",
+      "short": "Baris CSV jadi YAML",
+      "title": "CSV ke YAML Online",
+      "h1": "CSV ke YAML",
+      "desc": "Ubah CSV jadi YAML, baris pertama jadi kunci. Diproses di browser, file tidak diunggah.",
+      "accept": ".csv",
+      "inputs": "CSV",
+      "outExt": "yaml",
+      "maxMB": 20,
+      "notes": [
+        "Baris pertama CSV dipakai sebagai nama kunci.",
+        "Angka polos jadi angka. Angka dengan nol di depan, mis. 007, tetap teks."
+      ]
+    },
+    {
+      "slug": "json-ke-xlsx",
+      "cat": "spreadsheet",
+      "op": "json-to-xlsx",
+      "side": "browser",
+      "name": "JSON ke Excel",
+      "short": "Array JSON jadi lembar XLSX",
+      "title": "JSON ke Excel Online",
+      "h1": "JSON ke Excel",
+      "desc": "Ubah array JSON jadi lembar kerja XLSX langsung di browser. File tidak diunggah ke server.",
+      "accept": ".json",
+      "inputs": "JSON",
+      "outExt": "xlsx",
+      "maxMB": 20,
+      "notes": [
+        "Kunci dari semua objek jadi header kolom.",
+        "Objek bertingkat ditulis sebagai teks JSON di dalam sel."
+      ]
+    },
+    {
+      "slug": "ods-ke-csv",
+      "cat": "spreadsheet",
+      "op": "ods-to-csv",
+      "side": "browser",
+      "name": "ODS ke CSV",
+      "short": "Lembar pertama ODS jadi CSV",
+      "title": "ODS ke CSV Online",
+      "h1": "ODS ke CSV",
+      "desc": "Ekspor lembar pertama spreadsheet ODS ke CSV UTF-8 langsung di browser. File tidak diunggah ke server.",
+      "accept": ".ods",
+      "inputs": "ODS",
+      "outExt": "csv",
+      "maxMB": 20,
+      "notes": [
+        "Hanya lembar pertama yang diekspor.",
+        "Rumus, gaya, dan grafik tidak ikut."
+      ]
+    },
+    {
+      "slug": "ods-ke-excel",
+      "cat": "spreadsheet",
+      "op": "ods-to-xlsx",
+      "side": "browser",
+      "name": "ODS ke Excel",
+      "short": "Workbook ODS jadi XLSX",
+      "title": "ODS ke Excel Online",
+      "h1": "ODS ke Excel",
+      "desc": "Ubah spreadsheet ODS (LibreOffice) jadi XLSX langsung di browser. File tidak diunggah ke server.",
+      "accept": ".ods",
+      "inputs": "ODS",
+      "outExt": "xlsx",
+      "maxMB": 20,
+      "notes": [
+        "Semua lembar kerja ikut.",
+        "Gaya dan grafik tidak selalu ikut."
+      ]
     }
   ]
 }
