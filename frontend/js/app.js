@@ -755,6 +755,113 @@
       return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression: "DEFLATE" });
     });
   }
+  // ---- PDF teks: pdf.js dimuat dari vendor/ (modul ESM), tanpa server ----
+  var pdfjsPromise = null;
+  function loadPdfJs() {
+    if (!pdfjsPromise) {
+      pdfjsPromise = import(APP_ROOT + "vendor/pdf.min.mjs").then(function (m) {
+        m.GlobalWorkerOptions.workerSrc = APP_ROOT + "vendor/pdf.worker.min.mjs";
+        return m;
+      }).catch(function () {
+        pdfjsPromise = null;
+        throw KError("Gagal memuat pembaca PDF. Coba muat ulang halaman.");
+      });
+    }
+    return pdfjsPromise;
+  }
+  // Item teks dikelompokkan per baris berdasarkan posisi y, lalu diurutkan dari atas.
+  function itemsToLines(items) {
+    var rows = [];
+    items.forEach(function (it) {
+      if (!it.str) return;
+      var x = it.transform[4], y = it.transform[5], row = null;
+      for (var i = 0; i < rows.length; i++) { if (Math.abs(rows[i].y - y) < 3) { row = rows[i]; break; } }
+      if (!row) { row = { y: y, parts: [] }; rows.push(row); }
+      row.parts.push({ x: x, w: it.width || 0, s: it.str });
+    });
+    rows.sort(function (a, b) { return b.y - a.y; });
+    return rows.map(function (r) {
+      r.parts.sort(function (a, b) { return a.x - b.x; });
+      var line = "", end = null;
+      r.parts.forEach(function (p) {
+        if (end !== null && p.x - end > 2) line += " ";
+        line += p.s;
+        end = p.x + p.w;
+      });
+      return line.replace(/[ \t]+/g, " ").trim();
+    }).filter(function (l) { return l.length; });
+  }
+  // Teks per halaman. Halaman tanpa teks (hasil scan) jadi array kosong.
+  function pdfPageLines(file) {
+    return loadPdfJs().then(function (pdfjs) {
+      return file.arrayBuffer().then(function (buf) {
+        return pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise.catch(function (e) {
+          if (e && e.name === "PasswordException") throw KError("PDF ini dikunci password.");
+          throw KError("Gagal membaca PDF. Pastikan file tidak rusak.");
+        }).then(function (doc) {
+          var pages = [];
+          function next(n) {
+            if (n > doc.numPages) return Promise.resolve(pages);
+            return doc.getPage(n).then(function (page) { return page.getTextContent(); }).then(function (tc) {
+              pages.push(itemsToLines(tc.items));
+              return next(n + 1);
+            });
+          }
+          return next(1);
+        });
+      });
+    });
+  }
+  // ---- kompres DOCX/PPTX: gambar di word/media atau ppt/media diperkecil (meniru server) ----
+  // Gambar diperkecil dengan canvas. PNG yang tidak perlu diperkecil dibiarkan.
+  function shrinkImage(bytes, isPng, quality, maxSide) {
+    var mime = isPng ? "image/png" : "image/jpeg";
+    return createImageBitmap(new Blob([bytes], { type: mime })).then(function (bmp) {
+      var closeBmp = function () { if (bmp.close) bmp.close(); };
+      if (bmp.width * bmp.height > 60000000) { closeBmp(); return null; }
+      var s = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+      if (isPng && s === 1) { closeBmp(); return null; }
+      var w = Math.max(1, Math.round(bmp.width * s)), h = Math.max(1, Math.round(bmp.height * s));
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      var g = c.getContext("2d");
+      if (!isPng) { g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); }
+      g.drawImage(bmp, 0, 0, w, h);
+      closeBmp();
+      return new Promise(function (res) { c.toBlob(res, mime, isPng ? undefined : quality); }).then(function (b) {
+        return b ? b.arrayBuffer().then(function (ab) { return new Uint8Array(ab); }) : null;
+      });
+    }).catch(function () { return null; });
+  }
+  function ooxmlCompress(item, o, ctx, prefix, ext, mime) {
+    var base = baseName(item.file.name);
+    var level = (o.server && o.server.level) || "medium";
+    var lv = { light: [0.8, 2400], medium: [0.6, 1600], max: [0.4, 1024] }[level] || [0.6, 1600];
+    return readZip(item.file, ext.toUpperCase()).then(function (zip) {
+      var names = [];
+      zip.forEach(function (rel, f) {
+        var e = rel.split(".").pop().toLowerCase();
+        if (!f.dir && rel.indexOf(prefix) === 0 && (e === "jpg" || e === "jpeg" || e === "png")) names.push(rel);
+      });
+      return names.reduce(function (p, name, i) {
+        return p.then(function () {
+          ctx.progress(0.1 + 0.7 * i / (names.length || 1));
+          var isPng = /\.png$/i.test(name);
+          return zip.file(name).async("uint8array").then(function (bytes) {
+            return shrinkImage(bytes, isPng, lv[0], lv[1]).then(function (out) {
+              if (out && out.byteLength < bytes.byteLength) zip.file(name, out, { createFolders: false });
+            });
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        ctx.progress(0.9);
+        return zip.generateAsync({ type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 9 } });
+      });
+    }).then(function (bytes) {
+      ctx.progress(1);
+      return { blob: new Blob([bytes], { type: mime }), name: base + "-kompres." + ext, note: "Ukuran " + fmtSize(item.file.size) + " jadi " + fmtSize(bytes.byteLength) + ". Hanya gambar yang diperkecil." };
+    });
+  }
   var docOps = {
     "docx-odt": function (item, o, ctx) {
       var base = baseName(item.file.name);
@@ -799,6 +906,32 @@
         ctx.progress(1);
         return { blob: blob, name: base + ".docx", note: "Tiap baris jadi paragraf. Format tebal, gambar, dan tabel tidak ada di TXT." };
       });
+    },
+    "pdf-text": function (item, o, ctx) {
+      return pdfPageLines(item.file).then(function (pages) {
+        var text = pages.map(function (p) { return p.join("\n"); }).join("\n\n");
+        needText(text, "PDF ini tidak punya teks. Kemungkinan hasil scan, dan itu belum didukung karena butuh OCR.");
+        ctx.progress(1);
+        return textOut(item, "txt", text + "\n", "text/plain;charset=utf-8", pages.length + " halaman diambil. Gambar di dalam PDF tidak ikut.");
+      });
+    },
+    "pdf-word": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return pdfPageLines(item.file).then(function (pages) {
+        var lines = [];
+        pages.forEach(function (p, i) { if (i) lines.push(""); lines = lines.concat(p); });
+        needText(lines.join(""), "PDF ini tidak punya teks. Kemungkinan hasil scan, dan itu belum didukung karena butuh OCR.");
+        return buildDocx(lines).then(function (blob) {
+          ctx.progress(1);
+          return { blob: blob, name: base + ".docx", note: pages.length + " halaman diambil. Layout, gambar, dan tabel tidak ikut." };
+        });
+      });
+    },
+    "docx-compress": function (item, o, ctx) {
+      return ooxmlCompress(item, o, ctx, "word/media/", "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    },
+    "pptx-compress": function (item, o, ctx) {
+      return ooxmlCompress(item, o, ctx, "ppt/media/", "pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation");
     },
     "pptx-odp": function (item, o, ctx) {
       var base = baseName(item.file.name);
