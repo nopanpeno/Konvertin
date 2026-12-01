@@ -762,6 +762,14 @@
         return { blob: new Blob([md], { type: "text/markdown" }), name: base + ".md", note: paras.length + " paragraf diambil. Gambar, header, dan footer tidak disalin." };
       });
     },
+    "docx-txt": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return readZip(item.file, "DOCX").then(docxParas).then(function (paras) {
+        if (!paras.length) throw KError("Tidak ada teks yang bisa diambil dari dokumen ini.");
+        var txt = paras.map(function (p) { return (p.list ? "- " : "") + p.text; }).join("\n");
+        return textOut(item, "txt", txt + "\n", "text/plain;charset=utf-8", paras.length + " paragraf diambil. Gambar, header, dan footer tidak disalin.");
+      });
+    },
     "pptx-odp": function (item, o, ctx) {
       var base = baseName(item.file.name);
       return readZip(item.file, "PPTX").then(pptxSlides).then(function (slides) {
