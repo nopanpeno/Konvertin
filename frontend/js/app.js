@@ -1247,6 +1247,37 @@
     });
   }
   var sheetOps = {
+    "xlsx-to-json": function (item, o, ctx) {
+      return readSheets(item.file, "XLSX").then(function (wb) {
+        var first = wb.SheetNames[0];
+        if (!first) throw KError("Workbook ini tidak berisi lembar kerja.");
+        var rows = window.XLSX.utils.sheet_to_json(wb.Sheets[first], { defval: "" });
+        ctx.progress(1);
+        return {
+          blob: new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" }),
+          name: baseName(item.file.name) + ".json",
+          note: rows.length + " baris lembar pertama (" + first + ") jadi JSON. Baris pertama dipakai sebagai nama kunci."
+        };
+      });
+    },
+    "xlsx-to-html": function (item, o, ctx) {
+      return readSheets(item.file, "XLSX").then(function (wb) {
+        var names = wb.SheetNames;
+        if (!names.length) throw KError("Workbook ini tidak berisi lembar kerja.");
+        var parts = names.map(function (name, i) {
+          ctx.progress((i + 1) / names.length);
+          var rows = window.XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: "" });
+          rows = rows.map(function (r) { return (r || []).map(function (v) { return v == null ? "" : v; }); });
+          var body = rows.length ? htmlTable(rows) : "<p>(lembar kosong)</p>";
+          return "<h2>" + escHtml(name) + "</h2>\n" + body;
+        });
+        return {
+          blob: new Blob([htmlDoc(parts.join("\n"))], { type: "text/html;charset=utf-8" }),
+          name: baseName(item.file.name) + ".html",
+          note: names.length + " lembar kerja jadi tabel HTML. Maksimal 500 baris per lembar."
+        };
+      });
+    },
     "xlsx-to-csv": function (item, o, ctx) {
       return readSheets(item.file, "XLSX").then(function (wb) {
         var first = wb.SheetNames[0];
