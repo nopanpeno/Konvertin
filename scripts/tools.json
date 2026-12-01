@@ -401,13 +401,13 @@
       "short": "XLSX jadi PDF",
       "title": "Excel ke PDF Online (XLSX ke PDF)",
       "h1": "Excel ke PDF",
-      "desc": "Ubah XLSX jadi PDF langsung di browser. Tiap lembar jadi satu halaman. File tidak diunggah ke server.",
+      "desc": "Ubah XLSX jadi PDF langsung di browser. Tiap lembar mulai di halaman baru. File tidak diunggah ke server.",
       "accept": ".xlsx",
       "inputs": "XLSX",
       "outExt": "pdf",
       "maxMB": 25,
       "notes": [
-        "Hanya 6 kolom pertama dan 180 baris pertama tiap lembar yang masuk PDF.",
+        "Maksimal 6 kolom pertama dan 2000 baris per lembar.",
         "Karakter di luar huruf Latin diganti tanda tanya (?)."
       ]
     },
@@ -1433,6 +1433,26 @@
       "notes": [
         "Tiap lembar jadi satu tabel dengan judul nama lembar.",
         "Maksimal 500 baris per lembar. Rumus tidak ikut, hanya nilai tampilan."
+      ]
+    },
+    {
+      "slug": "csv-ke-pdf",
+      "cat": "spreadsheet",
+      "op": "csv-to-pdf",
+      "side": "browser",
+      "name": "CSV ke PDF",
+      "short": "Ubah CSV jadi tabel PDF",
+      "title": "CSV ke PDF Online: Tabel CSV Jadi PDF",
+      "h1": "CSV ke PDF",
+      "desc": "Ubah CSV jadi PDF tabel langsung di browser. Pemisah koma, titik koma, tab, atau pipa dideteksi otomatis. File tidak diunggah.",
+      "accept": ".csv",
+      "inputs": "CSV",
+      "outExt": "pdf",
+      "maxMB": 25,
+      "notes": [
+        "Maksimal 6 kolom pertama dan 2000 baris.",
+        "Semua baris dicetak dengan gaya yang sama, tanpa baris judul khusus.",
+        "Karakter di luar huruf Latin diganti tanda tanya (?)."
       ]
     }
   ]
