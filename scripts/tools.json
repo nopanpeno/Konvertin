@@ -432,19 +432,21 @@
     {
       "slug": "word-ke-txt",
       "cat": "dokumen",
-      "op": "server",
-      "side": "server",
-      "job": "docx_to_txt",
+      "op": "docx-txt",
+      "side": "browser",
       "name": "Word ke TXT",
       "short": "Ambil teks dari DOCX",
       "title": "Word ke TXT Online",
       "h1": "Word ke TXT",
-      "desc": "Ambil teks dari DOCX jadi file TXT. File diproses di server dan dihapus otomatis maksimal 1 jam.",
+      "desc": "Ambil teks dari DOCX jadi file TXT langsung di browser. File tidak diunggah ke server.",
       "accept": ".docx",
       "inputs": "DOCX",
       "outExt": "txt",
       "maxMB": 25,
-      "notes": []
+      "notes": [
+        "Gambar, tabel, header, dan footer tidak ikut.",
+        "Format tebal atau miring hilang. Hanya teks yang tersimpan."
+      ]
     },
     {
       "slug": "kompres-pdf",
