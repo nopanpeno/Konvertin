@@ -737,6 +737,24 @@
       '<office:master-styles><style:master-page style:name="Default" style:page-layout-name="PM1"/></office:master-styles>\n</office:document-styles>';
     return odfPack("application/vnd.oasis.opendocument.presentation", content, styles);
   }
+  // TXT ke DOCX: tiap baris jadi paragraf. Paket OOXML minimal, dibuat dengan JSZip.
+  function buildDocx(lines) {
+    var paras = lines.map(function (ln) {
+      var t = ln.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+      return t ? '<w:p><w:r><w:t xml:space="preserve">' + escXml(t) + "</w:t></w:r></w:p>" : "<w:p/>";
+    }).join("");
+    var XH = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    var files = {
+      "[Content_Types].xml": XH + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+      "_rels/.rels": XH + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+      "word/document.xml": XH + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + paras + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>'
+    };
+    return loadJSZip().then(function () {
+      var zip = new window.JSZip();
+      Object.keys(files).forEach(function (k) { zip.file(k, files[k]); });
+      return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression: "DEFLATE" });
+    });
+  }
   var docOps = {
     "docx-odt": function (item, o, ctx) {
       var base = baseName(item.file.name);
@@ -768,6 +786,18 @@
         if (!paras.length) throw KError("Tidak ada teks yang bisa diambil dari dokumen ini.");
         var txt = paras.map(function (p) { return (p.list ? "- " : "") + p.text; }).join("\n");
         return textOut(item, "txt", txt + "\n", "text/plain;charset=utf-8", paras.length + " paragraf diambil. Gambar, header, dan footer tidak disalin.");
+      });
+    },
+    "txt-to-docx": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return item.file.text().then(function (text) {
+        needText(text, "File teks ini kosong.");
+        var lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+        if (lines.length && lines[lines.length - 1] === "") lines.pop();
+        return buildDocx(lines);
+      }).then(function (blob) {
+        ctx.progress(1);
+        return { blob: blob, name: base + ".docx", note: "Tiap baris jadi paragraf. Format tebal, gambar, dan tabel tidak ada di TXT." };
       });
     },
     "pptx-odp": function (item, o, ctx) {
