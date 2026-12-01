@@ -279,7 +279,7 @@
     "faq": [
       {
         "q": "Kenapa lembar yang lebar terpotong?",
-        "a": "Hanya 6 kolom pertama dan 180 baris pertama tiap lembar yang masuk PDF. Untuk tabel lebih lengkap, atur area cetak di Excel lalu ekspor PDF dari sana."
+        "a": "Hanya 6 kolom pertama dan 2000 baris pertama tiap lembar yang masuk PDF. Untuk tabel lebih lengkap, atur area cetak di Excel lalu ekspor PDF dari sana."
       },
       {
         "q": "Apakah rumus ikut?",

@@ -1202,6 +1202,8 @@
       throw KError("Gagal membaca CSV. Pastikan formatnya teks CSV UTF-8.");
     });
   }
+  // Batas baris per lembar untuk PDF (sisanya tidak dicetak).
+  var PDF_MAX_ROWS = 2000;
   // Teks yang aman untuk Helvetica PDF (WinAnsi); karakter lain jadi "?".
   function pdfSafe(v) {
     return String(v == null ? "" : v).replace(/[\r\n\t]+/g, " ").replace(/[^\x20-\x7E\xA0-\xFF]/g, "?").trim();
@@ -1218,16 +1220,22 @@
         var A4 = [595.28, 841.89], M = 42, black = P.rgb(0, 0, 0);
         names.forEach(function (name, i) {
           ctx.progress(0.15 + 0.75 * i / names.length);
-          var rows = window.XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: "" });
-          var page = out.addPage(A4), y = A4[1] - M;
-          page.drawText(pdfSafe(name).slice(0, 80), { x: M, y: y, size: 15, font: fonts[1], color: black });
-          y -= 26;
+          var rows = window.XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: "" }).slice(0, PDF_MAX_ROWS);
           if (!rows.length) rows.push(["(lembar kosong)"]);
           var widest = 1;
-          for (var k = 0; k < Math.min(rows.length, 180); k++) widest = Math.max(widest, (rows[k] || []).length);
+          for (var k = 0; k < rows.length; k++) widest = Math.max(widest, (rows[k] || []).length);
           var cols = Math.min(6, widest);
           var colW = (A4[0] - 2 * M) / cols, maxChars = Math.floor(colW / 5.5);
-          for (var r = 0; r < Math.min(rows.length, 180); r++) {
+          var page = null, y = 0;
+          var newPage = function () {
+            page = out.addPage(A4);
+            y = A4[1] - M;
+            page.drawText(pdfSafe(name).slice(0, 80), { x: M, y: y, size: 15, font: fonts[1], color: black });
+            y -= 26;
+          };
+          newPage();
+          for (var r = 0; r < rows.length; r++) {
+            if (y < M + 16) newPage();
             var cells = (rows[r] || []).slice(0, cols).map(pdfSafe);
             if (!cells.some(Boolean)) { y -= 10; continue; }
             for (var c = 0; c < cells.length; c++) {
@@ -1235,13 +1243,12 @@
               page.drawText(cells[c].slice(0, maxChars), { x: M + c * colW, y: y, size: 10, font: fonts[0], color: black });
             }
             y -= 16;
-            if (y < M) break;
           }
         });
         ctx.progress(0.95);
         return pdfBlob(out).then(function (blob) {
           ctx.progress(1);
-          return { blob: blob, name: outName + ".pdf", note: "Tiap lembar kerja jadi satu halaman PDF. Format warna, grafik, dan merge sel tidak tersalin." };
+          return { blob: blob, name: outName + ".pdf", note: "Tiap lembar kerja mulai di halaman baru dan bisa berlanjut ke banyak halaman. Format warna, grafik, dan merge sel tidak tersalin." };
         });
       });
     });
@@ -1308,6 +1315,13 @@
     "xlsx-to-pdf": function (item, o, ctx) {
       return readSheets(item.file, "XLSX").then(function (wb) {
         return sheetsToPdf(wb, baseName(item.file.name), ctx);
+      });
+    },
+    "csv-to-pdf": function (item, o, ctx) {
+      return readCsvBook(item.file).then(function (wb) {
+        var title = baseName(item.file.name), sheets = {};
+        sheets[title] = wb.Sheets["Sheet1"];
+        return sheetsToPdf({ SheetNames: [title], Sheets: sheets }, title, ctx);
       });
     }
   };
