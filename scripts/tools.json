@@ -1396,6 +1396,44 @@
         "Cocokkan hash dengan nilai dari situs resmi untuk memastikan file asli.",
         "Hash hanya dihitung dari isi file, nama file tidak ikut dihitung."
       ]
+    },
+    {
+      "slug": "excel-ke-json",
+      "cat": "spreadsheet",
+      "op": "xlsx-to-json",
+      "side": "browser",
+      "name": "Excel ke JSON",
+      "short": "Lembar pertama XLSX jadi JSON",
+      "title": "Excel ke JSON Online",
+      "h1": "Excel ke JSON",
+      "desc": "Ubah lembar pertama XLSX jadi array JSON langsung di browser. File tidak diunggah ke server.",
+      "accept": ".xlsx",
+      "inputs": "XLSX",
+      "outExt": "json",
+      "maxMB": 25,
+      "notes": [
+        "Baris pertama lembar dipakai sebagai nama kunci JSON.",
+        "Sel kosong jadi string kosong, bukan null."
+      ]
+    },
+    {
+      "slug": "excel-ke-html",
+      "cat": "spreadsheet",
+      "op": "xlsx-to-html",
+      "side": "browser",
+      "name": "Excel ke HTML",
+      "short": "Semua lembar XLSX jadi tabel HTML",
+      "title": "Excel ke HTML Online",
+      "h1": "Excel ke HTML",
+      "desc": "Ubah semua lembar XLSX jadi tabel HTML yang bisa dibuka di browser atau ditempel ke situs. File tidak diunggah.",
+      "accept": ".xlsx",
+      "inputs": "XLSX",
+      "outExt": "html",
+      "maxMB": 25,
+      "notes": [
+        "Tiap lembar jadi satu tabel dengan judul nama lembar.",
+        "Maksimal 500 baris per lembar. Rumus tidak ikut, hanya nilai tampilan."
+      ]
     }
   ]
 }
