@@ -230,6 +230,409 @@
       ]
     },
     {
+      "slug": "bmp-ke-png",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "BMP ke PNG",
+      "short": "Ubah BMP jadi PNG",
+      "title": "BMP ke PNG Online",
+      "h1": "BMP ke PNG",
+      "desc": "Ubah BMP jadi PNG di browser. File tidak diunggah.",
+      "accept": ".bmp",
+      "inputs": "BMP",
+      "formats": [
+        "png"
+      ],
+      "defaultFormat": "png",
+      "quality": false,
+      "notes": [
+        "BMP tidak terkompres, jadi file asli biasanya besar."
+      ]
+    },
+    {
+      "slug": "bmp-ke-jpg",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "BMP ke JPG",
+      "short": "Ubah BMP jadi JPG",
+      "title": "BMP ke JPG Online",
+      "h1": "BMP ke JPG",
+      "desc": "Ubah BMP jadi JPG di browser. File tidak diunggah.",
+      "accept": ".bmp",
+      "inputs": "BMP",
+      "formats": [
+        "jpg"
+      ],
+      "defaultFormat": "jpg",
+      "quality": true,
+      "notes": [
+        "BMP tidak terkompres, jadi file asli biasanya besar.",
+        "JPG memakai kompresi lossy, kualitas bisa diatur."
+      ]
+    },
+    {
+      "slug": "bmp-ke-webp",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "BMP ke WEBP",
+      "short": "Ubah BMP jadi WEBP",
+      "title": "BMP ke WEBP Online",
+      "h1": "BMP ke WEBP",
+      "desc": "Ubah BMP jadi WEBP di browser. File tidak diunggah.",
+      "accept": ".bmp",
+      "inputs": "BMP",
+      "formats": [
+        "webp"
+      ],
+      "defaultFormat": "webp",
+      "quality": true,
+      "notes": [
+        "BMP tidak terkompres, jadi file asli biasanya besar."
+      ]
+    },
+    {
+      "slug": "gif-ke-png",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "GIF ke PNG",
+      "short": "Ubah GIF jadi PNG",
+      "title": "GIF ke PNG Online",
+      "h1": "GIF ke PNG",
+      "desc": "Ubah GIF jadi PNG di browser. File tidak diunggah.",
+      "accept": ".gif",
+      "inputs": "GIF",
+      "formats": [
+        "png"
+      ],
+      "defaultFormat": "png",
+      "quality": false,
+      "notes": [
+        "Hanya frame pertama GIF animasi yang diambil."
+      ]
+    },
+    {
+      "slug": "gif-ke-jpg",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "GIF ke JPG",
+      "short": "Ubah GIF jadi JPG",
+      "title": "GIF ke JPG Online",
+      "h1": "GIF ke JPG",
+      "desc": "Ubah GIF jadi JPG di browser. File tidak diunggah.",
+      "accept": ".gif",
+      "inputs": "GIF",
+      "formats": [
+        "jpg"
+      ],
+      "defaultFormat": "jpg",
+      "quality": true,
+      "notes": [
+        "Hanya frame pertama GIF animasi yang diambil.",
+        "Bagian transparan jadi putih di JPG."
+      ]
+    },
+    {
+      "slug": "gif-ke-webp",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "GIF ke WEBP",
+      "short": "Ubah GIF jadi WEBP",
+      "title": "GIF ke WEBP Online",
+      "h1": "GIF ke WEBP",
+      "desc": "Ubah GIF jadi WEBP di browser. File tidak diunggah.",
+      "accept": ".gif",
+      "inputs": "GIF",
+      "formats": [
+        "webp"
+      ],
+      "defaultFormat": "webp",
+      "quality": true,
+      "notes": [
+        "Hanya frame pertama GIF animasi yang diambil."
+      ]
+    },
+    {
+      "slug": "svg-ke-png",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "SVG ke PNG",
+      "short": "Ubah SVG jadi PNG",
+      "title": "SVG ke PNG Online",
+      "h1": "SVG ke PNG",
+      "desc": "Ubah SVG jadi PNG di browser. File tidak diunggah.",
+      "accept": ".svg",
+      "inputs": "SVG",
+      "formats": [
+        "png"
+      ],
+      "defaultFormat": "png",
+      "quality": false,
+      "notes": [
+        "SVG digambar ulang di browser. Font di SVG bisa beda dari aslinya.",
+        "Ukuran hasil ikut ukuran di SVG, maks 8192 piksel per sisi."
+      ]
+    },
+    {
+      "slug": "svg-ke-jpg",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "SVG ke JPG",
+      "short": "Ubah SVG jadi JPG",
+      "title": "SVG ke JPG Online",
+      "h1": "SVG ke JPG",
+      "desc": "Ubah SVG jadi JPG di browser. File tidak diunggah.",
+      "accept": ".svg",
+      "inputs": "SVG",
+      "formats": [
+        "jpg"
+      ],
+      "defaultFormat": "jpg",
+      "quality": true,
+      "notes": [
+        "SVG digambar ulang di browser. Font di SVG bisa beda dari aslinya.",
+        "Ukuran hasil ikut ukuran di SVG, maks 8192 piksel per sisi.",
+        "Bagian transparan jadi putih di JPG."
+      ]
+    },
+    {
+      "slug": "svg-ke-webp",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "SVG ke WEBP",
+      "short": "Ubah SVG jadi WEBP",
+      "title": "SVG ke WEBP Online",
+      "h1": "SVG ke WEBP",
+      "desc": "Ubah SVG jadi WEBP di browser. File tidak diunggah.",
+      "accept": ".svg",
+      "inputs": "SVG",
+      "formats": [
+        "webp"
+      ],
+      "defaultFormat": "webp",
+      "quality": true,
+      "notes": [
+        "SVG digambar ulang di browser. Font di SVG bisa beda dari aslinya.",
+        "Ukuran hasil ikut ukuran di SVG, maks 8192 piksel per sisi."
+      ]
+    },
+    {
+      "slug": "avif-ke-png",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "AVIF ke PNG",
+      "short": "Ubah AVIF jadi PNG",
+      "title": "AVIF ke PNG Online",
+      "h1": "AVIF ke PNG",
+      "desc": "Ubah AVIF jadi PNG di browser. File tidak diunggah.",
+      "accept": ".avif",
+      "inputs": "AVIF",
+      "formats": [
+        "png"
+      ],
+      "defaultFormat": "png",
+      "quality": false,
+      "notes": [
+        "Browser lama mungkin belum bisa membaca AVIF."
+      ]
+    },
+    {
+      "slug": "avif-ke-jpg",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "AVIF ke JPG",
+      "short": "Ubah AVIF jadi JPG",
+      "title": "AVIF ke JPG Online",
+      "h1": "AVIF ke JPG",
+      "desc": "Ubah AVIF jadi JPG di browser. File tidak diunggah.",
+      "accept": ".avif",
+      "inputs": "AVIF",
+      "formats": [
+        "jpg"
+      ],
+      "defaultFormat": "jpg",
+      "quality": true,
+      "notes": [
+        "Browser lama mungkin belum bisa membaca AVIF.",
+        "Bagian transparan jadi putih di JPG."
+      ]
+    },
+    {
+      "slug": "avif-ke-webp",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "AVIF ke WEBP",
+      "short": "Ubah AVIF jadi WEBP",
+      "title": "AVIF ke WEBP Online",
+      "h1": "AVIF ke WEBP",
+      "desc": "Ubah AVIF jadi WEBP di browser. File tidak diunggah.",
+      "accept": ".avif",
+      "inputs": "AVIF",
+      "formats": [
+        "webp"
+      ],
+      "defaultFormat": "webp",
+      "quality": true,
+      "notes": [
+        "Browser lama mungkin belum bisa membaca AVIF."
+      ]
+    },
+    {
+      "slug": "ico-ke-png",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "ICO ke PNG",
+      "short": "Ubah ICO jadi PNG",
+      "title": "ICO ke PNG Online",
+      "h1": "ICO ke PNG",
+      "desc": "Ubah ICO jadi PNG di browser. File tidak diunggah.",
+      "accept": ".ico",
+      "inputs": "ICO",
+      "formats": [
+        "png"
+      ],
+      "defaultFormat": "png",
+      "quality": false,
+      "notes": [
+        "ICO dengan banyak ukuran: hasil memakai ukuran terbesar."
+      ]
+    },
+    {
+      "slug": "ico-ke-jpg",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "ICO ke JPG",
+      "short": "Ubah ICO jadi JPG",
+      "title": "ICO ke JPG Online",
+      "h1": "ICO ke JPG",
+      "desc": "Ubah ICO jadi JPG di browser. File tidak diunggah.",
+      "accept": ".ico",
+      "inputs": "ICO",
+      "formats": [
+        "jpg"
+      ],
+      "defaultFormat": "jpg",
+      "quality": true,
+      "notes": [
+        "ICO dengan banyak ukuran: hasil memakai ukuran terbesar.",
+        "Bagian transparan jadi putih di JPG."
+      ]
+    },
+    {
+      "slug": "ico-ke-webp",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "ICO ke WEBP",
+      "short": "Ubah ICO jadi WEBP",
+      "title": "ICO ke WEBP Online",
+      "h1": "ICO ke WEBP",
+      "desc": "Ubah ICO jadi WEBP di browser. File tidak diunggah.",
+      "accept": ".ico",
+      "inputs": "ICO",
+      "formats": [
+        "webp"
+      ],
+      "defaultFormat": "webp",
+      "quality": true,
+      "notes": [
+        "ICO dengan banyak ukuran: hasil memakai ukuran terbesar."
+      ]
+    },
+    {
+      "slug": "heic-ke-png",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "HEIC ke PNG",
+      "short": "Ubah HEIC jadi PNG",
+      "title": "HEIC ke PNG Online",
+      "h1": "HEIC ke PNG",
+      "desc": "Ubah HEIC jadi PNG di browser. File tidak diunggah.",
+      "accept": ".heic,.heif",
+      "inputs": "HEIC, HEIF",
+      "formats": [
+        "png"
+      ],
+      "defaultFormat": "png",
+      "quality": false,
+      "notes": [
+        "Foto HEIC besar bisa butuh beberapa detik per file di HP."
+      ]
+    },
+    {
+      "slug": "heic-ke-webp",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "HEIC ke WEBP",
+      "short": "Ubah HEIC jadi WEBP",
+      "title": "HEIC ke WEBP Online",
+      "h1": "HEIC ke WEBP",
+      "desc": "Ubah HEIC jadi WEBP di browser. File tidak diunggah.",
+      "accept": ".heic,.heif",
+      "inputs": "HEIC, HEIF",
+      "formats": [
+        "webp"
+      ],
+      "defaultFormat": "webp",
+      "quality": true,
+      "notes": [
+        "Foto HEIC besar bisa butuh beberapa detik per file di HP."
+      ]
+    },
+    {
+      "slug": "png-ke-webp",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "PNG ke WEBP",
+      "short": "Ubah PNG jadi WEBP",
+      "title": "PNG ke WEBP Online",
+      "h1": "PNG ke WEBP",
+      "desc": "Ubah PNG jadi WEBP di browser. File tidak diunggah.",
+      "accept": ".png",
+      "inputs": "PNG",
+      "formats": [
+        "webp"
+      ],
+      "defaultFormat": "webp",
+      "quality": true,
+      "notes": []
+    },
+    {
+      "slug": "webp-ke-png",
+      "cat": "gambar",
+      "op": "image-convert",
+      "side": "browser",
+      "name": "WEBP ke PNG",
+      "short": "Ubah WEBP jadi PNG",
+      "title": "WEBP ke PNG Online",
+      "h1": "WEBP ke PNG",
+      "desc": "Ubah WEBP jadi PNG di browser. File tidak diunggah.",
+      "accept": ".webp",
+      "inputs": "WEBP",
+      "formats": [
+        "png"
+      ],
+      "defaultFormat": "png",
+      "quality": false,
+      "notes": []
+    },
+    {
       "slug": "kompres-gambar",
       "cat": "kompres",
       "op": "image-compress",
