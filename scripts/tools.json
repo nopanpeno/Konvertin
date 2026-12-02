@@ -33,6 +33,10 @@
       "label": "3D"
     },
     {
+      "id": "geo",
+      "label": "Peta"
+    },
+    {
       "id": "subtitle",
       "label": "Subtitle"
     },
@@ -2308,6 +2312,214 @@
       "notes": [
         "Mendukung STL ASCII dan STL biner.",
         "Vertex yang sama digabung. Normal dari STL tidak ikut."
+      ]
+    },
+    {
+      "slug": "gpx-ke-kml",
+      "cat": "geo",
+      "op": "geo-to-kml",
+      "side": "browser",
+      "name": "GPX ke KML",
+      "short": "Ubah GPX jadi KML",
+      "title": "GPX ke KML Online",
+      "h1": "GPX ke KML",
+      "desc": "Ubah data peta GPX jadi KML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".gpx",
+      "inputs": "GPX",
+      "outExt": "kml",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Waktu per titik track tidak ikut tersimpan."
+      ]
+    },
+    {
+      "slug": "gpx-ke-geojson",
+      "cat": "geo",
+      "op": "geo-to-geojson",
+      "side": "browser",
+      "name": "GPX ke GeoJSON",
+      "short": "Ubah GPX jadi GeoJSON",
+      "title": "GPX ke GeoJSON Online",
+      "h1": "GPX ke GeoJSON",
+      "desc": "Ubah data peta GPX jadi GeoJSON langsung di browser. File tidak diunggah ke server.",
+      "accept": ".gpx",
+      "inputs": "GPX",
+      "outExt": "geojson",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Waktu per titik track tidak ikut tersimpan."
+      ]
+    },
+    {
+      "slug": "gpx-ke-csv",
+      "cat": "geo",
+      "op": "geo-to-csv",
+      "side": "browser",
+      "name": "GPX ke CSV",
+      "short": "Ubah GPX jadi CSV",
+      "title": "GPX ke CSV Online",
+      "h1": "GPX ke CSV",
+      "desc": "Ubah data peta GPX jadi CSV langsung di browser. File tidak diunggah ke server.",
+      "accept": ".gpx",
+      "inputs": "GPX",
+      "outExt": "csv",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Waktu per titik track tidak ikut tersimpan.",
+        "Setiap titik jadi satu baris. Jalur dan poligon jadi banyak baris."
+      ]
+    },
+    {
+      "slug": "kml-ke-gpx",
+      "cat": "geo",
+      "op": "geo-to-gpx",
+      "side": "browser",
+      "name": "KML ke GPX",
+      "short": "Ubah KML jadi GPX",
+      "title": "KML ke GPX Online",
+      "h1": "KML ke GPX",
+      "desc": "Ubah data peta KML jadi GPX langsung di browser. File tidak diunggah ke server.",
+      "accept": ".kml",
+      "inputs": "KML",
+      "outExt": "gpx",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "GPX tidak menyimpan poligon. Poligon dilewati."
+      ]
+    },
+    {
+      "slug": "kml-ke-geojson",
+      "cat": "geo",
+      "op": "geo-to-geojson",
+      "side": "browser",
+      "name": "KML ke GeoJSON",
+      "short": "Ubah KML jadi GeoJSON",
+      "title": "KML ke GeoJSON Online",
+      "h1": "KML ke GeoJSON",
+      "desc": "Ubah data peta KML jadi GeoJSON langsung di browser. File tidak diunggah ke server.",
+      "accept": ".kml",
+      "inputs": "KML",
+      "outExt": "geojson",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server."
+      ]
+    },
+    {
+      "slug": "kml-ke-csv",
+      "cat": "geo",
+      "op": "geo-to-csv",
+      "side": "browser",
+      "name": "KML ke CSV",
+      "short": "Ubah KML jadi CSV",
+      "title": "KML ke CSV Online",
+      "h1": "KML ke CSV",
+      "desc": "Ubah data peta KML jadi CSV langsung di browser. File tidak diunggah ke server.",
+      "accept": ".kml",
+      "inputs": "KML",
+      "outExt": "csv",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Setiap titik jadi satu baris. Jalur dan poligon jadi banyak baris."
+      ]
+    },
+    {
+      "slug": "geojson-ke-gpx",
+      "cat": "geo",
+      "op": "geo-to-gpx",
+      "side": "browser",
+      "name": "GeoJSON ke GPX",
+      "short": "Ubah GeoJSON jadi GPX",
+      "title": "GeoJSON ke GPX Online",
+      "h1": "GeoJSON ke GPX",
+      "desc": "Ubah data peta GeoJSON jadi GPX langsung di browser. File tidak diunggah ke server.",
+      "accept": ".geojson,.json",
+      "inputs": "GeoJSON, JSON",
+      "outExt": "gpx",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "GPX tidak menyimpan poligon. Poligon dilewati."
+      ]
+    },
+    {
+      "slug": "geojson-ke-kml",
+      "cat": "geo",
+      "op": "geo-to-kml",
+      "side": "browser",
+      "name": "GeoJSON ke KML",
+      "short": "Ubah GeoJSON jadi KML",
+      "title": "GeoJSON ke KML Online",
+      "h1": "GeoJSON ke KML",
+      "desc": "Ubah data peta GeoJSON jadi KML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".geojson,.json",
+      "inputs": "GeoJSON, JSON",
+      "outExt": "kml",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server."
+      ]
+    },
+    {
+      "slug": "geojson-ke-csv",
+      "cat": "geo",
+      "op": "geo-to-csv",
+      "side": "browser",
+      "name": "GeoJSON ke CSV",
+      "short": "Ubah GeoJSON jadi CSV",
+      "title": "GeoJSON ke CSV Online",
+      "h1": "GeoJSON ke CSV",
+      "desc": "Ubah data peta GeoJSON jadi CSV langsung di browser. File tidak diunggah ke server.",
+      "accept": ".geojson,.json",
+      "inputs": "GeoJSON, JSON",
+      "outExt": "csv",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Setiap titik jadi satu baris. Jalur dan poligon jadi banyak baris."
+      ]
+    },
+    {
+      "slug": "csv-ke-geojson",
+      "cat": "geo",
+      "op": "geo-to-geojson",
+      "side": "browser",
+      "name": "CSV ke GeoJSON",
+      "short": "Ubah CSV jadi GeoJSON",
+      "title": "CSV ke GeoJSON Online",
+      "h1": "CSV ke GeoJSON",
+      "desc": "Ubah data peta CSV jadi GeoJSON langsung di browser. File tidak diunggah ke server.",
+      "accept": ".csv",
+      "inputs": "CSV",
+      "outExt": "geojson",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "CSV harus punya kolom lat dan lon. Kolom lain jadi data tambahan."
+      ]
+    },
+    {
+      "slug": "csv-ke-gpx",
+      "cat": "geo",
+      "op": "geo-to-gpx",
+      "side": "browser",
+      "name": "CSV ke GPX",
+      "short": "Ubah CSV jadi GPX",
+      "title": "CSV ke GPX Online",
+      "h1": "CSV ke GPX",
+      "desc": "Ubah data peta CSV jadi GPX langsung di browser. File tidak diunggah ke server.",
+      "accept": ".csv",
+      "inputs": "CSV",
+      "outExt": "gpx",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "CSV harus punya kolom lat dan lon. Kolom lain jadi data tambahan."
       ]
     },
     {
