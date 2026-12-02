@@ -119,11 +119,16 @@
     if (TEXT_EXTS[extension]) return Promise.resolve(extension);
     // STL bisa biner, jadi dikenali dari ekstensi. Parser yang memastikan isinya benar.
     if (extension === "stl") return Promise.resolve("stl");
+    // SVG itu teks XML. Dikenali dari ekstensi. Decoder yang memastikan isinya benar.
+    if (extension === "svg") return Promise.resolve("svg");
     return file.slice(0, 16).arrayBuffer().then(function (buf) {
       var b = new Uint8Array(buf);
       function at(i, str) { for (var k = 0; k < str.length; k++) if (b[i + k] !== str.charCodeAt(k)) return false; return true; }
       if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpg";
       if (b[0] === 0x89 && at(1, "PNG")) return "png";
+      if (at(0, "BM")) return "bmp";
+      if (at(0, "GIF8")) return "gif";
+      if (b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0) return "ico";
       if (at(0, "RIFF") && at(8, "WEBP")) return "webp";
       if (at(0, "RIFF") && at(8, "WAVE")) return "wav";
       if (at(0, "%PDF")) return "pdf";
@@ -134,6 +139,7 @@
       }
       if (at(4, "ftyp")) {
         var brand = String.fromCharCode(b[8], b[9], b[10], b[11]);
+        if (brand === "avif" || brand === "avis") return "avif";
         if (/^(heic|heix|hevc|hevx|heim|heis|mif1|msf1|heif)/.test(brand)) return "heic";
         return "m4a"; // M4A, MP4, isom, dll
       }
@@ -142,7 +148,7 @@
       return "";
     });
   }
-  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF" };
+  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF" };
   function allowedKinds(accept) {
     var out = {};
     accept.split(",").forEach(function (e) {
@@ -166,7 +172,35 @@
     }).then(function (r) { return Array.isArray(r) ? r[0] : r; })
       .catch(function () { throw KError(t("heicFail")); });
   }
+  // SVG tidak selalu bisa lewat createImageBitmap, jadi digambar lewat <img>.
+  function decodeSvg(file) {
+    return file.text().then(function (src) {
+      var url = URL.createObjectURL(new Blob([src], { type: "image/svg+xml" }));
+      return new Promise(function (res, rej) {
+        var img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          var w = img.naturalWidth, h = img.naturalHeight;
+          if (!w || !h) {
+            var vb = /viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(src);
+            w = vb ? Math.round(+vb[1]) : 1024;
+            h = vb ? Math.round(+vb[2]) : 1024;
+          }
+          var k = Math.min(1, 8192 / Math.max(w, h));
+          w = Math.max(1, Math.round(w * k));
+          h = Math.max(1, Math.round(h * k));
+          var c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          res(c);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); rej(KError(t("imgDecode"))); };
+        img.src = url;
+      });
+    });
+  }
   function decodeImage(file, kind) {
+    if (kind === "svg") return decodeSvg(file);
     var p = kind === "heic" ? heicToBlob(file, "image/png", 1) : Promise.resolve(file);
     return p.then(function (blob) {
       return createImageBitmap(blob);
