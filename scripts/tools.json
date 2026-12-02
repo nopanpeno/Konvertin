@@ -1621,6 +1621,226 @@
       ]
     },
     {
+      "slug": "srt-ke-ass",
+      "cat": "subtitle",
+      "op": "sub-to-ass",
+      "side": "browser",
+      "name": "SRT ke ASS",
+      "short": "Subtitle SRT jadi ASS",
+      "title": "SRT ke ASS Online",
+      "h1": "SRT ke ASS",
+      "desc": "Ubah subtitle SRT jadi ASS langsung di browser. File tidak diunggah ke server.",
+      "accept": ".srt",
+      "inputs": "SRT",
+      "outExt": "ass",
+      "maxMB": 20,
+      "notes": [
+        "Gaya tampilan dibuat standar (Arial 40, bawah tengah). Atur ulang di editor subtitle jika perlu."
+      ]
+    },
+    {
+      "slug": "srt-ke-ssa",
+      "cat": "subtitle",
+      "op": "sub-to-ssa",
+      "side": "browser",
+      "name": "SRT ke SSA",
+      "short": "Subtitle SRT jadi SSA",
+      "title": "SRT ke SSA Online",
+      "h1": "SRT ke SSA",
+      "desc": "Ubah subtitle SRT jadi SSA langsung di browser. File tidak diunggah ke server.",
+      "accept": ".srt",
+      "inputs": "SRT",
+      "outExt": "ssa",
+      "maxMB": 20,
+      "notes": [
+        "SSA itu format lama. Untuk hasil modern, pilih ASS."
+      ]
+    },
+    {
+      "slug": "srt-ke-sbv",
+      "cat": "subtitle",
+      "op": "sub-to-sbv",
+      "side": "browser",
+      "name": "SRT ke SBV",
+      "short": "Subtitle SRT jadi SBV",
+      "title": "SRT ke SBV Online",
+      "h1": "SRT ke SBV",
+      "desc": "Ubah subtitle SRT jadi SBV langsung di browser. File tidak diunggah ke server.",
+      "accept": ".srt",
+      "inputs": "SRT",
+      "outExt": "sbv",
+      "maxMB": 20,
+      "notes": [
+        "SBV dipakai di YouTube. Gaya dan posisi tidak ikut tersimpan."
+      ]
+    },
+    {
+      "slug": "vtt-ke-ass",
+      "cat": "subtitle",
+      "op": "sub-to-ass",
+      "side": "browser",
+      "name": "VTT ke ASS",
+      "short": "Subtitle VTT jadi ASS",
+      "title": "VTT ke ASS Online",
+      "h1": "VTT ke ASS",
+      "desc": "Ubah subtitle VTT jadi ASS langsung di browser. File tidak diunggah ke server.",
+      "accept": ".vtt",
+      "inputs": "VTT",
+      "outExt": "ass",
+      "maxMB": 20,
+      "notes": [
+        "Gaya tampilan dibuat standar (Arial 40, bawah tengah). Atur ulang di editor subtitle jika perlu."
+      ]
+    },
+    {
+      "slug": "vtt-ke-ssa",
+      "cat": "subtitle",
+      "op": "sub-to-ssa",
+      "side": "browser",
+      "name": "VTT ke SSA",
+      "short": "Subtitle VTT jadi SSA",
+      "title": "VTT ke SSA Online",
+      "h1": "VTT ke SSA",
+      "desc": "Ubah subtitle VTT jadi SSA langsung di browser. File tidak diunggah ke server.",
+      "accept": ".vtt",
+      "inputs": "VTT",
+      "outExt": "ssa",
+      "maxMB": 20,
+      "notes": [
+        "SSA itu format lama. Untuk hasil modern, pilih ASS."
+      ]
+    },
+    {
+      "slug": "vtt-ke-sbv",
+      "cat": "subtitle",
+      "op": "sub-to-sbv",
+      "side": "browser",
+      "name": "VTT ke SBV",
+      "short": "Subtitle VTT jadi SBV",
+      "title": "VTT ke SBV Online",
+      "h1": "VTT ke SBV",
+      "desc": "Ubah subtitle VTT jadi SBV langsung di browser. File tidak diunggah ke server.",
+      "accept": ".vtt",
+      "inputs": "VTT",
+      "outExt": "sbv",
+      "maxMB": 20,
+      "notes": [
+        "SBV dipakai di YouTube. Gaya dan posisi tidak ikut tersimpan."
+      ]
+    },
+    {
+      "slug": "ass-ke-ssa",
+      "cat": "subtitle",
+      "op": "sub-to-ssa",
+      "side": "browser",
+      "name": "ASS ke SSA",
+      "short": "Subtitle ASS jadi SSA",
+      "title": "ASS ke SSA Online",
+      "h1": "ASS ke SSA",
+      "desc": "Ubah subtitle ASS jadi SSA langsung di browser. File tidak diunggah ke server.",
+      "accept": ".ass",
+      "inputs": "ASS",
+      "outExt": "ssa",
+      "maxMB": 20,
+      "notes": [
+        "Gaya dan posisi ASS/SSA dibuang. Hanya teks dan waktu yang diambil.",
+        "SSA itu format lama. Untuk hasil modern, pilih ASS."
+      ]
+    },
+    {
+      "slug": "ass-ke-sbv",
+      "cat": "subtitle",
+      "op": "sub-to-sbv",
+      "side": "browser",
+      "name": "ASS ke SBV",
+      "short": "Subtitle ASS jadi SBV",
+      "title": "ASS ke SBV Online",
+      "h1": "ASS ke SBV",
+      "desc": "Ubah subtitle ASS jadi SBV langsung di browser. File tidak diunggah ke server.",
+      "accept": ".ass",
+      "inputs": "ASS",
+      "outExt": "sbv",
+      "maxMB": 20,
+      "notes": [
+        "Gaya dan posisi ASS/SSA dibuang. Hanya teks dan waktu yang diambil.",
+        "SBV dipakai di YouTube. Gaya dan posisi tidak ikut tersimpan."
+      ]
+    },
+    {
+      "slug": "ssa-ke-ass",
+      "cat": "subtitle",
+      "op": "sub-to-ass",
+      "side": "browser",
+      "name": "SSA ke ASS",
+      "short": "Subtitle SSA jadi ASS",
+      "title": "SSA ke ASS Online",
+      "h1": "SSA ke ASS",
+      "desc": "Ubah subtitle SSA jadi ASS langsung di browser. File tidak diunggah ke server.",
+      "accept": ".ssa",
+      "inputs": "SSA",
+      "outExt": "ass",
+      "maxMB": 20,
+      "notes": [
+        "Gaya dan posisi ASS/SSA dibuang. Hanya teks dan waktu yang diambil.",
+        "Gaya tampilan dibuat standar (Arial 40, bawah tengah). Atur ulang di editor subtitle jika perlu."
+      ]
+    },
+    {
+      "slug": "ssa-ke-sbv",
+      "cat": "subtitle",
+      "op": "sub-to-sbv",
+      "side": "browser",
+      "name": "SSA ke SBV",
+      "short": "Subtitle SSA jadi SBV",
+      "title": "SSA ke SBV Online",
+      "h1": "SSA ke SBV",
+      "desc": "Ubah subtitle SSA jadi SBV langsung di browser. File tidak diunggah ke server.",
+      "accept": ".ssa",
+      "inputs": "SSA",
+      "outExt": "sbv",
+      "maxMB": 20,
+      "notes": [
+        "Gaya dan posisi ASS/SSA dibuang. Hanya teks dan waktu yang diambil.",
+        "SBV dipakai di YouTube. Gaya dan posisi tidak ikut tersimpan."
+      ]
+    },
+    {
+      "slug": "sbv-ke-ass",
+      "cat": "subtitle",
+      "op": "sub-to-ass",
+      "side": "browser",
+      "name": "SBV ke ASS",
+      "short": "Subtitle SBV jadi ASS",
+      "title": "SBV ke ASS Online",
+      "h1": "SBV ke ASS",
+      "desc": "Ubah subtitle SBV jadi ASS langsung di browser. File tidak diunggah ke server.",
+      "accept": ".sbv",
+      "inputs": "SBV",
+      "outExt": "ass",
+      "maxMB": 20,
+      "notes": [
+        "Gaya tampilan dibuat standar (Arial 40, bawah tengah). Atur ulang di editor subtitle jika perlu."
+      ]
+    },
+    {
+      "slug": "sbv-ke-ssa",
+      "cat": "subtitle",
+      "op": "sub-to-ssa",
+      "side": "browser",
+      "name": "SBV ke SSA",
+      "short": "Subtitle SBV jadi SSA",
+      "title": "SBV ke SSA Online",
+      "h1": "SBV ke SSA",
+      "desc": "Ubah subtitle SBV jadi SSA langsung di browser. File tidak diunggah ke server.",
+      "accept": ".sbv",
+      "inputs": "SBV",
+      "outExt": "ssa",
+      "maxMB": 20,
+      "notes": [
+        "SSA itu format lama. Untuk hasil modern, pilih ASS."
+      ]
+    },
+    {
       "slug": "csv-ke-json",
       "cat": "spreadsheet",
       "op": "csv-to-json",
