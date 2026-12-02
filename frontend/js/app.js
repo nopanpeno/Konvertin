@@ -115,7 +115,7 @@
   function sniff(file) {
     var extension = extOf(file.name);
     // File teks dikenali dari ekstensi (tidak ada tanda tangan khusus).
-    var TEXT_EXTS = { csv: 1, txt: 1, tsv: 1, json: 1, jsonl: 1, ndjson: 1, xml: 1, html: 1, htm: 1, md: 1, markdown: 1, srt: 1, vtt: 1, ass: 1, ssa: 1, sbv: 1, yaml: 1, yml: 1, toml: 1, ini: 1, cfg: 1, env: 1, obj: 1 };
+    var TEXT_EXTS = { csv: 1, txt: 1, tsv: 1, json: 1, jsonl: 1, ndjson: 1, xml: 1, html: 1, htm: 1, md: 1, markdown: 1, srt: 1, vtt: 1, ass: 1, ssa: 1, sbv: 1, yaml: 1, yml: 1, toml: 1, ini: 1, cfg: 1, env: 1, obj: 1, rtf: 1 };
     if (TEXT_EXTS[extension]) return Promise.resolve(extension);
     // STL bisa biner, jadi dikenali dari ekstensi. Parser yang memastikan isinya benar.
     if (extension === "stl") return Promise.resolve("stl");
@@ -137,12 +137,12 @@
         if (/^(heic|heix|hevc|hevx|heim|heis|mif1|msf1|heif)/.test(brand)) return "heic";
         return "m4a"; // M4A, MP4, isom, dll
       }
-      if (b[0] === 0x50 && b[1] === 0x4b) return extension === "ods" ? "ods" : "zip"; // docx, pptx, xlsx, ods
+      if (b[0] === 0x50 && b[1] === 0x4b) return extension === "ods" || extension === "odt" || extension === "odp" ? extension : "zip"; // docx, pptx, xlsx, ods, ODF
       if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0) return "ole"; // terenkripsi atau format lama
       return "";
     });
   }
-  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL" };
+  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF" };
   function allowedKinds(accept) {
     var out = {};
     accept.split(",").forEach(function (e) {
@@ -864,7 +864,227 @@
       return { blob: new Blob([bytes], { type: mime }), name: base + "-kompres." + ext, note: "Ukuran " + fmtSize(item.file.size) + " jadi " + fmtSize(bytes.byteLength) + ". Hanya gambar yang diperkecil." };
     });
   }
+  // ---- ODT, ODP, RTF, dan Markdown: teks dan judul ----
+  function odfText(node) {
+    var s = "";
+    node.childNodes.forEach(function (c) {
+      if (c.nodeType === 3) { s += c.nodeValue; return; }
+      if (c.nodeType !== 1 || c.namespaceURI === NS_DRAW) return; // kotak gambar dilewati
+      if (c.namespaceURI === NS_TEXT && c.localName === "s") s += " ".repeat(parseInt(c.getAttributeNS(NS_TEXT, "c"), 10) || 1);
+      else if (c.namespaceURI === NS_TEXT && c.localName === "tab") s += "\t";
+      else if (c.namespaceURI === NS_TEXT && c.localName === "line-break") s += "\n";
+      else s += odfText(c);
+    });
+    return s;
+  }
+  function odfXml(zip) {
+    var f = zip.file("content.xml");
+    if (!f) throw KError("Ini bukan file ODF yang valid. content.xml tidak ditemukan.");
+    return f.async("string").then(function (xml) {
+      var doc = new DOMParser().parseFromString(xml, "application/xml");
+      if (doc.querySelector("parsererror")) throw KError("Isi dokumen ODF rusak.");
+      return doc;
+    });
+  }
+  function odfParas(zip) {
+    return odfXml(zip).then(function (doc) {
+      var out = [], els = doc.getElementsByTagNameNS(NS_TEXT, "*");
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i], isH = el.localName === "h";
+        if (el.localName !== "p" && !isH) continue;
+        var text = odfText(el).replace(/\s+$/, "");
+        if (text) out.push({ text: text, level: isH ? (parseInt(el.getAttributeNS(NS_TEXT, "outline-level"), 10) || 1) : 0 });
+      }
+      return out;
+    });
+  }
+  // Catatan pembicara ada di dalam halaman, tapi tidak ikut.
+  function inNotes(el, page) {
+    for (var p = el.parentNode; p && p !== page; p = p.parentNode) {
+      if (p.namespaceURI === NS_PRES && p.localName === "notes") return true;
+    }
+    return false;
+  }
+  function odpSlides(zip) {
+    return odfXml(zip).then(function (doc) {
+      var pages = doc.getElementsByTagNameNS(NS_DRAW, "page"), slides = [];
+      for (var i = 0; i < pages.length; i++) {
+        var page = pages[i], lines = [], els = page.getElementsByTagNameNS(NS_TEXT, "*");
+        for (var j = 0; j < els.length; j++) {
+          var el = els[j];
+          if ((el.localName !== "p" && el.localName !== "h") || inNotes(el, page)) continue;
+          var t = odfText(el).replace(/\s+$/, "");
+          if (t) lines.push(t);
+        }
+        slides.push(lines);
+      }
+      return slides;
+    });
+  }
+  // RTF: buang tabel font, warna, dan gambar. Kode Unicode dan \'hh dibaca.
+  var RTF_SKIP = { fonttbl: 1, colortbl: 1, stylesheet: 1, info: 1, pict: 1, object: 1, header: 1, footer: 1, headerl: 1, headerr: 1, footerl: 1, footerr: 1, fldinst: 1, themedata: 1, colorschememapping: 1, listtable: 1, listoverridetable: 1, rsidtbl: 1, generator: 1, xmlnstbl: 1, filetbl: 1 };
+  var CP1252_HI = [0x20AC, 0, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0, 0x017D, 0, 0, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0, 0x017E, 0x0178];
+  function cp1252(b) { return b >= 0x80 && b < 0xA0 ? (CP1252_HI[b - 0x80] || b) : b; }
+  function rtfToText(src) {
+    if (!/^\s*\{\\rtf/.test(src)) throw KError("Ini bukan file RTF yang valid.");
+    var out = "", stack = [], skip = false, uc = 1, fallback = 0, first = false, i = 0;
+    function emit(ch) {
+      if (fallback > 0) { fallback--; return; } // karakter cadangan setelah \uN dibuang
+      if (!skip) out += ch;
+    }
+    while (i < src.length) {
+      var c = src.charAt(i);
+      if (c === "{") { stack.push({ skip: skip, uc: uc }); first = true; i++; continue; }
+      if (c === "}") { var st = stack.pop(); if (st) { skip = st.skip; uc = st.uc; } first = false; i++; continue; }
+      if (c === "\r" || c === "\n") { i++; continue; }
+      if (c !== "\\") { emit(c); first = false; i++; continue; }
+      var wasFirst = first, nx = src.charAt(i + 1);
+      first = false;
+      if (/[a-zA-Z]/.test(nx)) {
+        var m = /^\\([a-zA-Z]+)(-?\d+)? ?/.exec(src.substr(i, 64));
+        var word = m[1], arg = m[2] === undefined ? null : parseInt(m[2], 10);
+        i += m[0].length;
+        if (wasFirst && RTF_SKIP[word]) skip = true;
+        if (word === "par" || word === "line") emit("\n");
+        else if (word === "tab") emit("\t");
+        else if (word === "uc") uc = arg === null ? 1 : arg;
+        else if (word === "u" && arg !== null) { emit(String.fromCharCode(arg < 0 ? arg + 65536 : arg)); fallback = uc; }
+      } else if (nx === "'") {
+        emit(String.fromCharCode(cp1252(parseInt(src.substr(i + 2, 2), 16)))); i += 4;
+      } else if (nx === "*") { skip = true; i += 2; }
+      else if (nx === "\\" || nx === "{" || nx === "}") { emit(nx); i += 2; }
+      else if (nx === "\n" || nx === "\r") { emit("\n"); i += 2; }
+      else if (nx === "~") { emit("\u00A0"); i += 2; }
+      else if (nx === "_") { emit("\u2011"); i += 2; }
+      else { i += 2; } // \- dan control symbol lain
+    }
+    return out;
+  }
+  function rtfLines(t) {
+    var lines = rtfToText(needText(t, "File RTF ini kosong.")).split("\n").map(function (s) { return s.replace(/\s+$/, ""); });
+    while (lines.length && !lines[lines.length - 1]) lines.pop(); // baris kosong di akhir dibuang
+    return lines;
+  }
+  function rtfEscape(s) {
+    var out = "";
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i), code = s.charCodeAt(i);
+      if (ch === "\\" || ch === "{" || ch === "}") out += "\\" + ch;
+      else if (ch === "\t") out += "\\tab ";
+      else if (code === 13) continue;
+      else if (code < 128) out += ch;
+      else out += "\\u" + (code > 32767 ? code - 65536 : code) + "?"; // UTF-16, '?' jadi cadangan
+    }
+    return out;
+  }
+  function buildRtf(paras) {
+    var body = paras.map(function (p) {
+      var t = rtfEscape(p.text);
+      return p.bold && t ? "\\b " + t + "\\b0" : t;
+    }).join("\\par\n");
+    return "{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Arial;}}\\f0\\fs22\n" + body + "\n}";
+  }
+  // Markdown: judul dan daftar dipakai. Format lain jadi teks biasa.
+  function mdPlainText(s) { return s.replace(/\*\*(.+?)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1").trim(); }
+  function mdToParas(src) {
+    return needText(src, "File Markdown ini kosong.").replace(/\r/g, "").split("\n").map(function (ln) {
+      var h = /^(#{1,6})\s+(.*)$/.exec(ln);
+      if (h) return { text: mdPlainText(h[2]), level: h[1].length, bold: true };
+      var li = /^\s*[-*+]\s+(.*)$/.exec(ln);
+      if (li) return { text: "• " + mdPlainText(li[1]), level: 0 };
+      return { text: mdPlainText(ln), level: 0 };
+    });
+  }
   var docOps = {
+    "odt-to-txt": function (item, o, ctx) {
+      return readZip(item.file, "ODT").then(odfParas).then(function (paras) {
+        if (!paras.length) throw KError("Tidak ada teks yang bisa diambil dari dokumen ini.");
+        return textOut(item, "txt", paras.map(function (p) { return p.text; }).join("\n") + "\n", "text/plain;charset=utf-8", paras.length + " paragraf diambil. Gambar tidak disalin. Tabel jadi baris teks.");
+      });
+    },
+    "odt-to-html": function (item, o, ctx) {
+      return readZip(item.file, "ODT").then(odfParas).then(function (paras) {
+        if (!paras.length) throw KError("Tidak ada teks yang bisa diambil dari dokumen ini.");
+        var body = paras.map(function (p) {
+          var t = escHtml(p.text);
+          return p.level ? "<h" + Math.min(p.level, 6) + ">" + t + "</h" + Math.min(p.level, 6) + ">" : "<p>" + t + "</p>";
+        }).join("\n");
+        return textOut(item, "html", htmlDoc(body) + "\n", "text/html;charset=utf-8", "Judul ODT jadi h1 sampai h6 sesuai level. Gambar dan tata letak tidak disalin.");
+      });
+    },
+    "odt-to-docx": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return readZip(item.file, "ODT").then(odfParas).then(function (paras) {
+        if (!paras.length) throw KError("Tidak ada teks yang bisa diambil dari dokumen ini.");
+        ctx.progress(0.7);
+        return buildDocx(paras.map(function (p) { return p.text; }));
+      }).then(function (blob) {
+        ctx.progress(1);
+        return { blob: blob, name: base + ".docx", note: "Teks disalin. Judul jadi paragraf biasa. Gambar dan tata letak tidak disalin." };
+      });
+    },
+    "odp-to-txt": function (item, o, ctx) {
+      return readZip(item.file, "ODP").then(odpSlides).then(function (slides) {
+        var parts = [];
+        slides.forEach(function (lines, i) {
+          if (lines.length) parts.push("Slide " + (i + 1) + "\n" + lines.join("\n"));
+        });
+        if (!parts.length) throw KError("Tidak ada teks yang bisa diambil dari presentasi ini.");
+        return textOut(item, "txt", parts.join("\n\n") + "\n", "text/plain;charset=utf-8", slides.length + " slide dicek. Gambar, grafik, dan catatan pembicara tidak ikut.");
+      });
+    },
+    "txt-to-odt": function (item, o, ctx) {
+      return item.file.text().then(function (t) {
+        var lines = needText(t, "File teks ini kosong.").replace(/\r/g, "").replace(/\n$/, "").split("\n");
+        return loadJSZip().then(function () { return buildOdt(lines.map(function (l) { return { text: l }; })); });
+      }).then(function (blob) {
+        ctx.progress(1);
+        return { blob: blob, name: baseName(item.file.name) + ".odt", note: "Setiap baris jadi paragraf. Format teks asli tidak disalin." };
+      });
+    },
+    "md-to-odt": function (item, o, ctx) {
+      return item.file.text().then(function (t) {
+        return loadJSZip().then(function () { return buildOdt(mdToParas(t)); });
+      }).then(function (blob) {
+        ctx.progress(1);
+        return { blob: blob, name: baseName(item.file.name) + ".odt", note: "Judul dan daftar dipakai. Tautan, tabel, dan gambar jadi teks biasa." };
+      });
+    },
+    "rtf-to-txt": function (item, o, ctx) {
+      return item.file.text().then(function (t) {
+        var lines = rtfLines(t);
+        return textOut(item, "txt", lines.join("\n").replace(/\n+$/, "") + "\n", "text/plain;charset=utf-8", "Teks RTF diambil. Gambar dan format huruf tidak ikut.");
+      });
+    },
+    "rtf-to-html": function (item, o, ctx) {
+      return item.file.text().then(function (t) {
+        var paras = rtfLines(t).filter(function (l) { return l; });
+        if (!paras.length) throw KError("Tidak ada teks yang bisa diambil dari file RTF ini.");
+        return textOut(item, "html", htmlDoc(paras.map(function (l) { return "<p>" + escHtml(l) + "</p>"; }).join("\n")) + "\n", "text/html;charset=utf-8", "Setiap paragraf jadi p. Format huruf tidak ikut.");
+      });
+    },
+    "rtf-to-docx": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return item.file.text().then(function (t) {
+        var lines = rtfLines(t);
+        ctx.progress(0.7);
+        return buildDocx(lines);
+      }).then(function (blob) {
+        ctx.progress(1);
+        return { blob: blob, name: base + ".docx", note: "Teks disalin. Format huruf dan gambar tidak ikut." };
+      });
+    },
+    "txt-to-rtf": function (item, o, ctx) {
+      return item.file.text().then(function (t) {
+        var lines = needText(t, "File teks ini kosong.").replace(/\r/g, "").replace(/\n$/, "").split("\n");
+        return textOut(item, "rtf", buildRtf(lines.map(function (l) { return { text: l }; })), "application/rtf", "Setiap baris jadi paragraf. Karakter non-ASCII ditulis sebagai kode Unicode RTF.");
+      });
+    },
+    "md-to-rtf": function (item, o, ctx) {
+      return item.file.text().then(function (t) {
+        return textOut(item, "rtf", buildRtf(mdToParas(t)), "application/rtf", "Judul jadi tebal. Tautan, tabel, dan gambar jadi teks biasa.");
+      });
+    },
     "docx-odt": function (item, o, ctx) {
       var base = baseName(item.file.name);
       return readZip(item.file, "DOCX").then(docxParas).then(function (paras) {

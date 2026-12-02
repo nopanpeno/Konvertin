@@ -1686,6 +1686,214 @@
         "Mendukung STL ASCII dan STL biner.",
         "Vertex yang sama digabung. Normal dari STL tidak ikut."
       ]
+    },
+    {
+      "slug": "odt-ke-txt",
+      "cat": "dokumen",
+      "side": "browser",
+      "maxMB": 25,
+      "op": "odt-to-txt",
+      "name": "ODT ke TXT",
+      "short": "Ambil teks dari dokumen ODT",
+      "title": "ODT ke TXT Online",
+      "h1": "ODT ke TXT",
+      "desc": "Ambil teks dari dokumen ODT (LibreOffice, OpenOffice) jadi file TXT. Diproses di browser, file tidak diunggah ke server.",
+      "accept": ".odt",
+      "inputs": "ODT",
+      "outExt": "txt",
+      "notes": [
+        "Gambar tidak disalin.",
+        "Tabel jadi baris teks biasa."
+      ]
+    },
+    {
+      "slug": "odt-ke-html",
+      "cat": "dokumen",
+      "side": "browser",
+      "maxMB": 25,
+      "op": "odt-to-html",
+      "name": "ODT ke HTML",
+      "short": "Ubah dokumen ODT jadi HTML",
+      "title": "ODT ke HTML Online",
+      "h1": "ODT ke HTML",
+      "desc": "Ubah dokumen ODT jadi HTML dengan judul dan paragraf. Diproses di browser, file tidak diunggah ke server.",
+      "accept": ".odt",
+      "inputs": "ODT",
+      "outExt": "html",
+      "notes": [
+        "Judul ODT jadi h1 sampai h6 sesuai level.",
+        "Gambar dan tata letak tidak disalin."
+      ]
+    },
+    {
+      "slug": "odt-ke-docx",
+      "cat": "dokumen",
+      "side": "browser",
+      "maxMB": 25,
+      "op": "odt-to-docx",
+      "name": "ODT ke Word",
+      "short": "Ubah dokumen ODT jadi Word",
+      "title": "ODT ke Word Online",
+      "h1": "ODT ke Word",
+      "desc": "Ubah dokumen ODT jadi file Word (DOCX). Diproses di browser, file tidak diunggah ke server.",
+      "accept": ".odt",
+      "inputs": "ODT",
+      "outExt": "docx",
+      "notes": [
+        "Judul jadi paragraf biasa, tidak tebal.",
+        "Gambar dan tata letak tidak disalin."
+      ]
+    },
+    {
+      "slug": "odp-ke-txt",
+      "cat": "dokumen",
+      "side": "browser",
+      "maxMB": 25,
+      "op": "odp-to-txt",
+      "name": "ODP ke TXT",
+      "short": "Ambil teks dari slide ODP",
+      "title": "ODP ke TXT Online",
+      "h1": "ODP ke TXT",
+      "desc": "Ambil teks dari presentasi ODP jadi file TXT, dipisah per slide. Diproses di browser, file tidak diunggah ke server.",
+      "accept": ".odp",
+      "inputs": "ODP",
+      "outExt": "txt",
+      "notes": [
+        "Teks tiap slide diberi nomor.",
+        "Gambar, grafik, dan catatan pembicara tidak ikut."
+      ]
+    },
+    {
+      "slug": "txt-ke-odt",
+      "cat": "dokumen",
+      "side": "browser",
+      "maxMB": 25,
+      "op": "txt-to-odt",
+      "name": "TXT ke ODT",
+      "short": "Ubah teks biasa jadi ODT",
+      "title": "TXT ke ODT Online",
+      "h1": "TXT ke ODT",
+      "desc": "Ubah file teks biasa jadi dokumen ODT. Diproses di browser, file tidak diunggah ke server.",
+      "accept": ".txt",
+      "inputs": "TXT",
+      "outExt": "odt",
+      "notes": [
+        "Setiap baris jadi paragraf.",
+        "Format teks asli tidak disalin."
+      ]
+    },
+    {
+      "slug": "md-ke-odt",
+      "cat": "dokumen",
+      "side": "browser",
+      "maxMB": 25,
+      "op": "md-to-odt",
+      "name": "Markdown ke ODT",
+      "short": "Ubah Markdown jadi ODT",
+      "title": "Markdown ke ODT Online",
+      "h1": "Markdown ke ODT",
+      "desc": "Ubah file Markdown jadi dokumen ODT dengan judul dan daftar. Diproses di browser, file tidak diunggah ke server.",
+      "accept": ".md,.markdown",
+      "inputs": "Markdown",
+      "outExt": "odt",
+      "notes": [
+        "Judul # sampai ###### jadi judul ODT.",
+        "Tautan, tabel, dan gambar jadi teks biasa."
+      ]
+    },
+    {
+      "slug": "rtf-ke-txt",
+      "cat": "dokumen",
+      "side": "browser",
+      "maxMB": 25,
+      "op": "rtf-to-txt",
+      "name": "RTF ke TXT",
+      "short": "Ambil teks dari file RTF",
+      "title": "RTF ke TXT Online",
+      "h1": "RTF ke TXT",
+      "desc": "Ambil teks dari file RTF jadi TXT. Diproses di browser, file tidak diunggah ke server.",
+      "accept": ".rtf",
+      "inputs": "RTF",
+      "outExt": "txt",
+      "notes": [
+        "Gambar dan format huruf tidak ikut.",
+        "Karakter Unicode dibaca dengan benar."
+      ]
+    },
+    {
+      "slug": "rtf-ke-html",
+      "cat": "dokumen",
+      "side": "browser",
+      "maxMB": 25,
+      "op": "rtf-to-html",
+      "name": "RTF ke HTML",
+      "short": "Ubah file RTF jadi HTML",
+      "title": "RTF ke HTML Online",
+      "h1": "RTF ke HTML",
+      "desc": "Ubah file RTF jadi HTML, setiap paragraf jadi p. Diproses di browser, file tidak diunggah ke server.",
+      "accept": ".rtf",
+      "inputs": "RTF",
+      "outExt": "html",
+      "notes": [
+        "Format huruf tidak ikut.",
+        "Gambar tidak ikut."
+      ]
+    },
+    {
+      "slug": "rtf-ke-docx",
+      "cat": "dokumen",
+      "side": "browser",
+      "maxMB": 25,
+      "op": "rtf-to-docx",
+      "name": "RTF ke Word",
+      "short": "Ubah file RTF jadi Word",
+      "title": "RTF ke Word Online",
+      "h1": "RTF ke Word",
+      "desc": "Ubah file RTF jadi file Word (DOCX). Diproses di browser, file tidak diunggah ke server.",
+      "accept": ".rtf",
+      "inputs": "RTF",
+      "outExt": "docx",
+      "notes": [
+        "Teks disalin.",
+        "Format huruf dan gambar tidak ikut."
+      ]
+    },
+    {
+      "slug": "txt-ke-rtf",
+      "cat": "dokumen",
+      "side": "browser",
+      "maxMB": 25,
+      "op": "txt-to-rtf",
+      "name": "TXT ke RTF",
+      "short": "Ubah teks biasa jadi RTF",
+      "title": "TXT ke RTF Online",
+      "h1": "TXT ke RTF",
+      "desc": "Ubah file teks biasa jadi RTF. Diproses di browser, file tidak diunggah ke server.",
+      "accept": ".txt",
+      "inputs": "TXT",
+      "outExt": "rtf",
+      "notes": [
+        "Setiap baris jadi paragraf.",
+        "Karakter non-ASCII ditulis sebagai kode Unicode RTF."
+      ]
+    },
+    {
+      "slug": "md-ke-rtf",
+      "cat": "dokumen",
+      "side": "browser",
+      "maxMB": 25,
+      "op": "md-to-rtf",
+      "name": "Markdown ke RTF",
+      "short": "Ubah Markdown jadi RTF",
+      "title": "Markdown ke RTF Online",
+      "h1": "Markdown ke RTF",
+      "desc": "Ubah file Markdown jadi RTF. Judul jadi tebal. Diproses di browser, file tidak diunggah ke server.",
+      "accept": ".md,.markdown",
+      "inputs": "Markdown",
+      "outExt": "rtf",
+      "notes": [
+        "Tautan, tabel, dan gambar jadi teks biasa."
+      ]
     }
   ]
 }
