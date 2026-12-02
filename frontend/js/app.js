@@ -134,9 +134,9 @@
       if (at(0, "%PDF")) return "pdf";
       if (at(0, "OggS")) return "ogg";
       if (at(0, "fLaC")) return "flac";
-      if (at(0, "ID3") || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0 && (b[1] & 0x06) !== 0)) {
-        return (b[1] === 0xf1 || b[1] === 0xf9) ? "aac" : "mp3";
-      }
+      // AAC ADTS: sync 0xFFF1 atau 0xFFF9 (layer 00, jadi bukan MP3)
+      if (b[0] === 0xff && (b[1] === 0xf1 || b[1] === 0xf9)) return "aac";
+      if (at(0, "ID3") || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0 && (b[1] & 0x06) !== 0)) return "mp3";
       if (at(4, "ftyp")) {
         var brand = String.fromCharCode(b[8], b[9], b[10], b[11]);
         if (brand === "avif" || brand === "avis") return "avif";
@@ -640,6 +640,7 @@
     mp3: { codec: "libmp3lame", mime: "audio/mpeg", br: true },
     wav: { codec: "pcm_s16le", mime: "audio/wav", br: false },
     m4a: { codec: "aac", mime: "audio/mp4", br: true },
+    aac: { codec: "aac", mime: "audio/aac", br: true },
     ogg: { codec: "libvorbis", mime: "audio/ogg", br: true },
     flac: { codec: "flac", mime: "audio/flac", br: false }
   };

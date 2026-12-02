@@ -746,6 +746,588 @@
       ]
     },
     {
+      "slug": "mp3-ke-wav",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MP3 ke WAV",
+      "short": "Ubah MP3 jadi WAV",
+      "title": "MP3 ke WAV Online",
+      "h1": "MP3 ke WAV",
+      "desc": "Ubah MP3 jadi WAV di browser. File tidak diunggah.",
+      "accept": ".mp3",
+      "inputs": "MP3",
+      "formats": [
+        "wav"
+      ],
+      "defaultFormat": "wav",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "WAV tidak terkompres, jadi ukuran hasil naik banyak."
+      ]
+    },
+    {
+      "slug": "mp3-ke-m4a",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MP3 ke M4A",
+      "short": "Ubah MP3 jadi M4A",
+      "title": "MP3 ke M4A Online",
+      "h1": "MP3 ke M4A",
+      "desc": "Ubah MP3 jadi M4A di browser. File tidak diunggah.",
+      "accept": ".mp3",
+      "inputs": "MP3",
+      "formats": [
+        "m4a"
+      ],
+      "defaultFormat": "m4a",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil M4A memakai bitrate yang dipilih.",
+        "Konversi antar format terkompresi menurunkan kualitas sedikit."
+      ]
+    },
+    {
+      "slug": "mp3-ke-ogg",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MP3 ke OGG",
+      "short": "Ubah MP3 jadi OGG",
+      "title": "MP3 ke OGG Online",
+      "h1": "MP3 ke OGG",
+      "desc": "Ubah MP3 jadi OGG di browser. File tidak diunggah.",
+      "accept": ".mp3",
+      "inputs": "MP3",
+      "formats": [
+        "ogg"
+      ],
+      "defaultFormat": "ogg",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OGG memakai bitrate yang dipilih.",
+        "Konversi antar format terkompresi menurunkan kualitas sedikit."
+      ]
+    },
+    {
+      "slug": "mp3-ke-flac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MP3 ke FLAC",
+      "short": "Ubah MP3 jadi FLAC",
+      "title": "MP3 ke FLAC Online",
+      "h1": "MP3 ke FLAC",
+      "desc": "Ubah MP3 jadi FLAC di browser. File tidak diunggah.",
+      "accept": ".mp3",
+      "inputs": "MP3",
+      "formats": [
+        "flac"
+      ],
+      "defaultFormat": "flac",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "FLAC lossless, ukuran hasil lebih besar dari format lossy."
+      ]
+    },
+    {
+      "slug": "mp3-ke-aac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MP3 ke AAC",
+      "short": "Ubah MP3 jadi AAC",
+      "title": "MP3 ke AAC Online",
+      "h1": "MP3 ke AAC",
+      "desc": "Ubah MP3 jadi AAC di browser. File tidak diunggah.",
+      "accept": ".mp3",
+      "inputs": "MP3",
+      "formats": [
+        "aac"
+      ],
+      "defaultFormat": "aac",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil AAC memakai bitrate yang dipilih.",
+        "Konversi antar format terkompresi menurunkan kualitas sedikit."
+      ]
+    },
+    {
+      "slug": "wav-ke-m4a",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "WAV ke M4A",
+      "short": "Ubah WAV jadi M4A",
+      "title": "WAV ke M4A Online",
+      "h1": "WAV ke M4A",
+      "desc": "Ubah WAV jadi M4A di browser. File tidak diunggah.",
+      "accept": ".wav",
+      "inputs": "WAV",
+      "formats": [
+        "m4a"
+      ],
+      "defaultFormat": "m4a",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil M4A memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "wav-ke-ogg",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "WAV ke OGG",
+      "short": "Ubah WAV jadi OGG",
+      "title": "WAV ke OGG Online",
+      "h1": "WAV ke OGG",
+      "desc": "Ubah WAV jadi OGG di browser. File tidak diunggah.",
+      "accept": ".wav",
+      "inputs": "WAV",
+      "formats": [
+        "ogg"
+      ],
+      "defaultFormat": "ogg",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OGG memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "wav-ke-flac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "WAV ke FLAC",
+      "short": "Ubah WAV jadi FLAC",
+      "title": "WAV ke FLAC Online",
+      "h1": "WAV ke FLAC",
+      "desc": "Ubah WAV jadi FLAC di browser. File tidak diunggah.",
+      "accept": ".wav",
+      "inputs": "WAV",
+      "formats": [
+        "flac"
+      ],
+      "defaultFormat": "flac",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "FLAC lossless, ukuran hasil lebih besar dari format lossy."
+      ]
+    },
+    {
+      "slug": "wav-ke-aac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "WAV ke AAC",
+      "short": "Ubah WAV jadi AAC",
+      "title": "WAV ke AAC Online",
+      "h1": "WAV ke AAC",
+      "desc": "Ubah WAV jadi AAC di browser. File tidak diunggah.",
+      "accept": ".wav",
+      "inputs": "WAV",
+      "formats": [
+        "aac"
+      ],
+      "defaultFormat": "aac",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil AAC memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "m4a-ke-wav",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "M4A ke WAV",
+      "short": "Ubah M4A jadi WAV",
+      "title": "M4A ke WAV Online",
+      "h1": "M4A ke WAV",
+      "desc": "Ubah M4A jadi WAV di browser. File tidak diunggah.",
+      "accept": ".m4a",
+      "inputs": "M4A",
+      "formats": [
+        "wav"
+      ],
+      "defaultFormat": "wav",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "WAV tidak terkompres, jadi ukuran hasil naik banyak."
+      ]
+    },
+    {
+      "slug": "m4a-ke-ogg",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "M4A ke OGG",
+      "short": "Ubah M4A jadi OGG",
+      "title": "M4A ke OGG Online",
+      "h1": "M4A ke OGG",
+      "desc": "Ubah M4A jadi OGG di browser. File tidak diunggah.",
+      "accept": ".m4a",
+      "inputs": "M4A",
+      "formats": [
+        "ogg"
+      ],
+      "defaultFormat": "ogg",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OGG memakai bitrate yang dipilih.",
+        "Konversi antar format terkompresi menurunkan kualitas sedikit."
+      ]
+    },
+    {
+      "slug": "m4a-ke-flac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "M4A ke FLAC",
+      "short": "Ubah M4A jadi FLAC",
+      "title": "M4A ke FLAC Online",
+      "h1": "M4A ke FLAC",
+      "desc": "Ubah M4A jadi FLAC di browser. File tidak diunggah.",
+      "accept": ".m4a",
+      "inputs": "M4A",
+      "formats": [
+        "flac"
+      ],
+      "defaultFormat": "flac",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "FLAC lossless, ukuran hasil lebih besar dari format lossy."
+      ]
+    },
+    {
+      "slug": "m4a-ke-aac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "M4A ke AAC",
+      "short": "Ubah M4A jadi AAC",
+      "title": "M4A ke AAC Online",
+      "h1": "M4A ke AAC",
+      "desc": "Ubah M4A jadi AAC di browser. File tidak diunggah.",
+      "accept": ".m4a",
+      "inputs": "M4A",
+      "formats": [
+        "aac"
+      ],
+      "defaultFormat": "aac",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil AAC memakai bitrate yang dipilih.",
+        "Konversi antar format terkompresi menurunkan kualitas sedikit."
+      ]
+    },
+    {
+      "slug": "ogg-ke-mp3",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "OGG ke MP3",
+      "short": "Ubah OGG jadi MP3",
+      "title": "OGG ke MP3 Online",
+      "h1": "OGG ke MP3",
+      "desc": "Ubah OGG jadi MP3 di browser. File tidak diunggah.",
+      "accept": ".ogg",
+      "inputs": "OGG",
+      "formats": [
+        "mp3"
+      ],
+      "defaultFormat": "mp3",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil MP3 memakai bitrate yang dipilih.",
+        "Konversi antar format terkompresi menurunkan kualitas sedikit."
+      ]
+    },
+    {
+      "slug": "ogg-ke-wav",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "OGG ke WAV",
+      "short": "Ubah OGG jadi WAV",
+      "title": "OGG ke WAV Online",
+      "h1": "OGG ke WAV",
+      "desc": "Ubah OGG jadi WAV di browser. File tidak diunggah.",
+      "accept": ".ogg",
+      "inputs": "OGG",
+      "formats": [
+        "wav"
+      ],
+      "defaultFormat": "wav",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "WAV tidak terkompres, jadi ukuran hasil naik banyak."
+      ]
+    },
+    {
+      "slug": "ogg-ke-m4a",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "OGG ke M4A",
+      "short": "Ubah OGG jadi M4A",
+      "title": "OGG ke M4A Online",
+      "h1": "OGG ke M4A",
+      "desc": "Ubah OGG jadi M4A di browser. File tidak diunggah.",
+      "accept": ".ogg",
+      "inputs": "OGG",
+      "formats": [
+        "m4a"
+      ],
+      "defaultFormat": "m4a",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil M4A memakai bitrate yang dipilih.",
+        "Konversi antar format terkompresi menurunkan kualitas sedikit."
+      ]
+    },
+    {
+      "slug": "ogg-ke-flac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "OGG ke FLAC",
+      "short": "Ubah OGG jadi FLAC",
+      "title": "OGG ke FLAC Online",
+      "h1": "OGG ke FLAC",
+      "desc": "Ubah OGG jadi FLAC di browser. File tidak diunggah.",
+      "accept": ".ogg",
+      "inputs": "OGG",
+      "formats": [
+        "flac"
+      ],
+      "defaultFormat": "flac",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "FLAC lossless, ukuran hasil lebih besar dari format lossy."
+      ]
+    },
+    {
+      "slug": "ogg-ke-aac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "OGG ke AAC",
+      "short": "Ubah OGG jadi AAC",
+      "title": "OGG ke AAC Online",
+      "h1": "OGG ke AAC",
+      "desc": "Ubah OGG jadi AAC di browser. File tidak diunggah.",
+      "accept": ".ogg",
+      "inputs": "OGG",
+      "formats": [
+        "aac"
+      ],
+      "defaultFormat": "aac",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil AAC memakai bitrate yang dipilih.",
+        "Konversi antar format terkompresi menurunkan kualitas sedikit."
+      ]
+    },
+    {
+      "slug": "flac-ke-wav",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "FLAC ke WAV",
+      "short": "Ubah FLAC jadi WAV",
+      "title": "FLAC ke WAV Online",
+      "h1": "FLAC ke WAV",
+      "desc": "Ubah FLAC jadi WAV di browser. File tidak diunggah.",
+      "accept": ".flac",
+      "inputs": "FLAC",
+      "formats": [
+        "wav"
+      ],
+      "defaultFormat": "wav",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "WAV tidak terkompres, jadi ukuran hasil naik banyak."
+      ]
+    },
+    {
+      "slug": "flac-ke-m4a",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "FLAC ke M4A",
+      "short": "Ubah FLAC jadi M4A",
+      "title": "FLAC ke M4A Online",
+      "h1": "FLAC ke M4A",
+      "desc": "Ubah FLAC jadi M4A di browser. File tidak diunggah.",
+      "accept": ".flac",
+      "inputs": "FLAC",
+      "formats": [
+        "m4a"
+      ],
+      "defaultFormat": "m4a",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil M4A memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "flac-ke-ogg",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "FLAC ke OGG",
+      "short": "Ubah FLAC jadi OGG",
+      "title": "FLAC ke OGG Online",
+      "h1": "FLAC ke OGG",
+      "desc": "Ubah FLAC jadi OGG di browser. File tidak diunggah.",
+      "accept": ".flac",
+      "inputs": "FLAC",
+      "formats": [
+        "ogg"
+      ],
+      "defaultFormat": "ogg",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OGG memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "flac-ke-aac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "FLAC ke AAC",
+      "short": "Ubah FLAC jadi AAC",
+      "title": "FLAC ke AAC Online",
+      "h1": "FLAC ke AAC",
+      "desc": "Ubah FLAC jadi AAC di browser. File tidak diunggah.",
+      "accept": ".flac",
+      "inputs": "FLAC",
+      "formats": [
+        "aac"
+      ],
+      "defaultFormat": "aac",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil AAC memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "aac-ke-wav",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AAC ke WAV",
+      "short": "Ubah AAC jadi WAV",
+      "title": "AAC ke WAV Online",
+      "h1": "AAC ke WAV",
+      "desc": "Ubah AAC jadi WAV di browser. File tidak diunggah.",
+      "accept": ".aac",
+      "inputs": "AAC",
+      "formats": [
+        "wav"
+      ],
+      "defaultFormat": "wav",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "WAV tidak terkompres, jadi ukuran hasil naik banyak."
+      ]
+    },
+    {
+      "slug": "aac-ke-m4a",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AAC ke M4A",
+      "short": "Ubah AAC jadi M4A",
+      "title": "AAC ke M4A Online",
+      "h1": "AAC ke M4A",
+      "desc": "Ubah AAC jadi M4A di browser. File tidak diunggah.",
+      "accept": ".aac",
+      "inputs": "AAC",
+      "formats": [
+        "m4a"
+      ],
+      "defaultFormat": "m4a",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil M4A memakai bitrate yang dipilih.",
+        "Konversi antar format terkompresi menurunkan kualitas sedikit."
+      ]
+    },
+    {
+      "slug": "aac-ke-ogg",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AAC ke OGG",
+      "short": "Ubah AAC jadi OGG",
+      "title": "AAC ke OGG Online",
+      "h1": "AAC ke OGG",
+      "desc": "Ubah AAC jadi OGG di browser. File tidak diunggah.",
+      "accept": ".aac",
+      "inputs": "AAC",
+      "formats": [
+        "ogg"
+      ],
+      "defaultFormat": "ogg",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OGG memakai bitrate yang dipilih.",
+        "Konversi antar format terkompresi menurunkan kualitas sedikit."
+      ]
+    },
+    {
+      "slug": "aac-ke-flac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AAC ke FLAC",
+      "short": "Ubah AAC jadi FLAC",
+      "title": "AAC ke FLAC Online",
+      "h1": "AAC ke FLAC",
+      "desc": "Ubah AAC jadi FLAC di browser. File tidak diunggah.",
+      "accept": ".aac",
+      "inputs": "AAC",
+      "formats": [
+        "flac"
+      ],
+      "defaultFormat": "flac",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "FLAC lossless, ukuran hasil lebih besar dari format lossy."
+      ]
+    },
+    {
       "slug": "pdf-ke-word",
       "cat": "dokumen",
       "op": "pdf-word",
@@ -921,6 +1503,28 @@
         "Yang diperkecil hanya gambar JPG dan PNG di dalam slide. Teks, animasi, dan tata letak tidak berubah.",
         "Video dan audio di dalam presentasi tidak disentuh, jadi PPTX yang besarnya karena video tidak banyak berkurang.",
         "Level maksimal membatasi sisi terpanjang gambar sekitar 1024 px. Kalau hasil malah lebih besar, file asli yang dikembalikan."
+      ]
+    },
+    {
+      "slug": "kompres-mp3",
+      "cat": "kompres",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "Kompres MP3",
+      "short": "Kecilkan MP3 dengan bitrate",
+      "title": "Kompres MP3 Online: Kecilkan Ukuran File MP3",
+      "h1": "Kompres MP3",
+      "desc": "Kecilkan ukuran MP3 dengan menurunkan bitrate. Jalan di browser, file tidak diunggah.",
+      "accept": ".mp3",
+      "inputs": "MP3",
+      "formats": [
+        "mp3"
+      ],
+      "defaultFormat": "mp3",
+      "bitrate": true,
+      "notes": [
+        "Pilih bitrate lebih rendah untuk file lebih kecil.",
+        "Batas gratis: 50 MB atau 10 menit per file."
       ]
     },
     {
