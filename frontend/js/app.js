@@ -115,7 +115,7 @@
   function sniff(file) {
     var extension = extOf(file.name);
     // File teks dikenali dari ekstensi (tidak ada tanda tangan khusus).
-    var TEXT_EXTS = { csv: 1, txt: 1, tsv: 1, json: 1, jsonl: 1, ndjson: 1, xml: 1, html: 1, htm: 1, md: 1, markdown: 1, srt: 1, vtt: 1, ass: 1, ssa: 1, sbv: 1, yaml: 1, yml: 1, toml: 1, ini: 1, cfg: 1, env: 1, obj: 1, rtf: 1 };
+    var TEXT_EXTS = { csv: 1, txt: 1, tsv: 1, json: 1, jsonl: 1, ndjson: 1, xml: 1, html: 1, htm: 1, md: 1, markdown: 1, srt: 1, vtt: 1, ass: 1, ssa: 1, sbv: 1, yaml: 1, yml: 1, toml: 1, ini: 1, cfg: 1, env: 1, obj: 1, rtf: 1, gpx: 1, kml: 1, geojson: 1 };
     if (TEXT_EXTS[extension]) return Promise.resolve(extension);
     // STL bisa biner, jadi dikenali dari ekstensi. Parser yang memastikan isinya benar.
     if (extension === "stl") return Promise.resolve("stl");
@@ -148,7 +148,7 @@
       return "";
     });
   }
-  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF" };
+  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON" };
   function allowedKinds(accept) {
     var out = {};
     accept.split(",").forEach(function (e) {
@@ -1393,6 +1393,195 @@
     var txt = cues.map(function (c) { return sbvTime(c.start) + "," + sbvTime(c.end) + "\n" + c.text; }).join("\n\n") + "\n";
     return textOut(item, "sbv", txt, "text/plain", cues.length + " cue dikonversi jadi SBV.");
   }
+  // ---- data peta (GPX, KML, GeoJSON, CSV). Dibaca ke daftar fitur, lalu ditulis ulang ----
+  // Fitur: { g: "Point" | "LineString" | "Polygon", c: koordinat [lon, lat, ele?], p: properti }
+  function geoNum(v) { var n = typeof v === "number" ? v : parseFloat(v); return isFinite(n) ? n : null; }
+  function validLatLon(lat, lon) {
+    return typeof lat === "number" && typeof lon === "number" && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+  }
+  function xmlRoot(text, label) {
+    var doc = new DOMParser().parseFromString(String(text).replace(/^﻿/, ""), "text/xml");
+    if (doc.getElementsByTagName("parsererror").length) throw KError("File " + label + " rusak atau bukan XML.");
+    return doc;
+  }
+  function kidEls(el, name) {
+    var out = [];
+    for (var i = 0; i < el.children.length; i++) if (el.children[i].localName === name) out.push(el.children[i]);
+    return out;
+  }
+  function kidText(el, name) { var k = kidEls(el, name)[0]; return k ? k.textContent.trim() : ""; }
+  function gpxPoint(el) {
+    var lat = geoNum(el.getAttribute("lat")), lon = geoNum(el.getAttribute("lon"));
+    if (!validLatLon(lat, lon)) return null;
+    var c = [lon, lat], ele = geoNum(kidText(el, "ele"));
+    if (ele !== null) c.push(ele);
+    return c;
+  }
+  function gpxFeatures(text) {
+    var root = xmlRoot(text, "GPX").documentElement, out = [];
+    kidEls(root, "wpt").forEach(function (w) {
+      var c = gpxPoint(w);
+      if (c) out.push({ g: "Point", c: c, p: { name: kidText(w, "name"), description: kidText(w, "desc") } });
+    });
+    kidEls(root, "trk").forEach(function (tr) {
+      var p = { name: kidText(tr, "name"), description: kidText(tr, "desc") };
+      kidEls(tr, "trkseg").forEach(function (seg) {
+        var line = kidEls(seg, "trkpt").map(gpxPoint).filter(Boolean);
+        if (line.length > 1) out.push({ g: "LineString", c: line, p: p });
+      });
+    });
+    kidEls(root, "rte").forEach(function (rt) {
+      var line = kidEls(rt, "rtept").map(gpxPoint).filter(Boolean);
+      if (line.length > 1) out.push({ g: "LineString", c: line, p: { name: kidText(rt, "name"), description: kidText(rt, "desc") } });
+    });
+    return out;
+  }
+  function kmlCoords(el) {
+    var co = el.getElementsByTagName("coordinates")[0];
+    if (!co) return [];
+    return co.textContent.trim().split(/\s+/).map(function (s) {
+      var a = s.split(","), lon = geoNum(a[0]), lat = geoNum(a[1]);
+      if (!validLatLon(lat, lon)) return null;
+      var c = [lon, lat], ele = a.length > 2 ? geoNum(a[2]) : null;
+      if (ele !== null) c.push(ele);
+      return c;
+    }).filter(Boolean);
+  }
+  function kmlFeatures(text) {
+    var pms = xmlRoot(text, "KML").getElementsByTagName("Placemark"), out = [];
+    for (var i = 0; i < pms.length; i++) {
+      var pm = pms[i], p = { name: kidText(pm, "name"), description: kidText(pm, "description") };
+      var all = pm.getElementsByTagName("*");
+      for (var j = 0; j < all.length; j++) {
+        var ln = all[j].localName;
+        if (ln === "Point") { var pt = kmlCoords(all[j]); if (pt.length) out.push({ g: "Point", c: pt[0], p: p }); }
+        else if (ln === "LineString") { var ls = kmlCoords(all[j]); if (ls.length > 1) out.push({ g: "LineString", c: ls, p: p }); }
+        else if (ln === "Polygon") { var ring = kmlCoords(all[j]); if (ring.length > 2) out.push({ g: "Polygon", c: [ring], p: p }); }
+      }
+    }
+    return out;
+  }
+  function geoJsonFeatures(text) {
+    var data;
+    try { data = JSON.parse(text); } catch (e) { throw KError("File GeoJSON tidak valid. Cek isi JSON-nya."); }
+    var out = [];
+    function geom(g, p) {
+      if (!g || !g.type) return;
+      var c = g.coordinates;
+      if (g.type === "Point") { if (c && validLatLon(c[1], c[0])) out.push({ g: "Point", c: c, p: p }); }
+      else if (g.type === "MultiPoint") (c || []).forEach(function (x) { geom({ type: "Point", coordinates: x }, p); });
+      else if (g.type === "LineString") { if (c && c.length > 1) out.push({ g: "LineString", c: c, p: p }); }
+      else if (g.type === "MultiLineString") (c || []).forEach(function (x) { geom({ type: "LineString", coordinates: x }, p); });
+      else if (g.type === "Polygon") { if (c && c[0] && c[0].length > 2) out.push({ g: "Polygon", c: [c[0]], p: p }); }
+      else if (g.type === "MultiPolygon") (c || []).forEach(function (x) { geom({ type: "Polygon", coordinates: x }, p); });
+      else if (g.type === "GeometryCollection") (g.geometries || []).forEach(function (x) { geom(x, p); });
+    }
+    function feat(f) { if (f && f.type === "Feature") geom(f.geometry, f.properties || {}); }
+    if (data && data.type === "FeatureCollection") (data.features || []).forEach(feat);
+    else if (data && data.type === "Feature") feat(data);
+    else if (data && data.type) geom(data, {});
+    else throw KError("File GeoJSON tidak valid.");
+    return out;
+  }
+  function csvFeatures(text) {
+    var data = rowsToObjects(parseDelim(text, ","));
+    if (!data.length) throw KError("Tidak ada baris data di CSV.");
+    var keys = Object.keys(data[0]);
+    var find = function (names) {
+      for (var i = 0; i < keys.length; i++) if (names.indexOf(keys[i].trim().toLowerCase()) !== -1) return keys[i];
+      return null;
+    };
+    var latK = find(["lat", "latitude", "lintang"]), lonK = find(["lon", "lng", "long", "longitude", "bujur"]);
+    if (!latK || !lonK) throw KError("CSV butuh kolom lat dan lon (atau latitude dan longitude).");
+    var out = [];
+    data.forEach(function (row) {
+      var lat = geoNum(row[latK]), lon = geoNum(row[lonK]);
+      if (!validLatLon(lat, lon)) return;
+      var p = {};
+      keys.forEach(function (k) { if (k !== latK && k !== lonK) p[k] = row[k]; });
+      out.push({ g: "Point", c: [lon, lat], p: p });
+    });
+    if (!out.length) throw KError("Tidak ada baris dengan lat dan lon yang valid.");
+    return out;
+  }
+  function geoFeaturesFrom(kind, text) {
+    if (kind === "gpx") return gpxFeatures(text);
+    if (kind === "kml") return kmlFeatures(text);
+    if (kind === "csv") return csvFeatures(text);
+    return geoJsonFeatures(text); // geojson dan json
+  }
+  function pName(p) { return p.name != null ? String(p.name) : p.nama != null ? String(p.nama) : ""; }
+  function pDesc(p) {
+    var v = p.description != null ? p.description : p.desc != null ? p.desc : p.deskripsi;
+    return v != null ? String(v) : "";
+  }
+  function geoToGeoJson(item, feats) {
+    var features = feats.map(function (f) {
+      var geometry = f.g === "Point" ? { type: "Point", coordinates: f.c }
+        : f.g === "LineString" ? { type: "LineString", coordinates: f.c }
+        : { type: "Polygon", coordinates: f.c };
+      return { type: "Feature", properties: f.p, geometry: geometry };
+    });
+    var txt = JSON.stringify({ type: "FeatureCollection", features: features }, null, 2) + "\n";
+    return textOut(item, "geojson", txt, "application/geo+json", feats.length + " fitur dikonversi jadi GeoJSON.");
+  }
+  function geoToGpx(item, feats) {
+    var wpts = [], trks = [], skipped = 0;
+    var pts = function (cs, tag) {
+      return cs.map(function (c) {
+        return "<" + tag + ' lat="' + c[1] + '" lon="' + c[0] + '">' + (c[2] != null ? "<ele>" + c[2] + "</ele>" : "") + "</" + tag + ">";
+      }).join("");
+    };
+    feats.forEach(function (f) {
+      var nm = pName(f.p) ? "<name>" + escXml(pName(f.p)) + "</name>" : "";
+      var ds = pDesc(f.p) ? "<desc>" + escXml(pDesc(f.p)) + "</desc>" : "";
+      if (f.g === "Point") wpts.push('  <wpt lat="' + f.c[1] + '" lon="' + f.c[0] + '">' + (f.c[2] != null ? "<ele>" + f.c[2] + "</ele>" : "") + nm + ds + "</wpt>");
+      else if (f.g === "LineString") trks.push("  <trk>" + nm + ds + "<trkseg>" + pts(f.c, "trkpt") + "</trkseg></trk>");
+      else skipped++;
+    });
+    if (!wpts.length && !trks.length) throw KError("Tidak ada titik atau jalur yang bisa dikonversi ke GPX.");
+    var txt = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Konvertin" xmlns="http://www.topografix.com/GPX/1/1">\n' +
+      wpts.concat(trks).join("\n") + (wpts.length || trks.length ? "\n" : "") + "</gpx>\n";
+    var note = wpts.length + " titik dan " + trks.length + " jalur dikonversi jadi GPX." + (skipped ? " Poligon tidak ada di GPX, " + skipped + " dilewati." : "");
+    return textOut(item, "gpx", txt, "application/gpx+xml", note);
+  }
+  function geoToKml(item, feats) {
+    var coords = function (cs) { return cs.map(function (c) { return c.join(","); }).join(" "); };
+    var pms = feats.map(function (f) {
+      var geom = f.g === "Point" ? "<Point><coordinates>" + coords([f.c]) + "</coordinates></Point>"
+        : f.g === "LineString" ? "<LineString><coordinates>" + coords(f.c) + "</coordinates></LineString>"
+        : "<Polygon><outerBoundaryIs><LinearRing><coordinates>" + coords(f.c[0]) + "</coordinates></LinearRing></outerBoundaryIs></Polygon>";
+      var nm = pName(f.p) ? "<name>" + escXml(pName(f.p)) + "</name>" : "";
+      var ds = pDesc(f.p) ? "<description>" + escXml(pDesc(f.p)) + "</description>" : "";
+      return "    <Placemark>" + nm + ds + geom + "</Placemark>";
+    });
+    var txt = '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n  <Document>\n' + pms.join("\n") + "\n  </Document>\n</kml>\n";
+    return textOut(item, "kml", txt, "application/vnd.google-earth.kml+xml", feats.length + " fitur dikonversi jadi KML.");
+  }
+  function geoToCsv(item, feats) {
+    var skip = { name: 1, nama: 1, description: 1, desc: 1, deskripsi: 1 }, extra = [], seen = {};
+    feats.forEach(function (f) {
+      Object.keys(f.p || {}).forEach(function (k) { if (!skip[k] && !seen[k]) { seen[k] = 1; extra.push(k); } });
+    });
+    var rows = [["name", "description", "lat", "lon", "ele"].concat(extra)];
+    feats.forEach(function (f) {
+      var pts = f.g === "Point" ? [f.c] : f.g === "LineString" ? f.c : f.c[0];
+      pts.forEach(function (c) {
+        var vals = extra.map(function (k) { var v = f.p[k]; return v == null ? "" : typeof v === "object" ? JSON.stringify(v) : v; });
+        rows.push([pName(f.p), pDesc(f.p), c[1], c[0], c[2] != null ? c[2] : ""].concat(vals));
+      });
+    });
+    return textOut(item, "csv", csvString(rows, ",") + "\n", "text/csv;charset=utf-8", "Setiap titik jadi satu baris. Jalur dan poligon jadi banyak baris.");
+  }
+  function geoOp(writer) {
+    return function (item) {
+      return item.file.text().then(function (t) {
+        var feats = geoFeaturesFrom(item.kind, needText(t, "File ini kosong."));
+        if (!feats.length) throw KError("Tidak ada titik atau jalur yang bisa dikonversi.");
+        return writer(item, feats);
+      });
+    };
+  }
   function mdInline(s) {
     return escHtml(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/`([^`]+)`/g, "<code>$1</code>");
   }
@@ -1652,6 +1841,10 @@
     "sub-to-ass": function (item) { return item.file.text().then(function (t) { return cuesToAss(item, parseAnyCues(item.kind, t), "ass"); }); },
     "sub-to-ssa": function (item) { return item.file.text().then(function (t) { return cuesToAss(item, parseAnyCues(item.kind, t), "ssa"); }); },
     "sub-to-sbv": function (item) { return item.file.text().then(function (t) { return cuesToSbv(item, parseAnyCues(item.kind, t)); }); },
+    "geo-to-geojson": geoOp(geoToGeoJson),
+    "geo-to-gpx": geoOp(geoToGpx),
+    "geo-to-kml": geoOp(geoToKml),
+    "geo-to-csv": geoOp(geoToCsv),
     "txt-to-html": function (item) {
       return item.file.text().then(function (t) {
         needText(t, "File teks ini kosong.");
