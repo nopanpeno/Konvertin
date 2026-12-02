@@ -1304,6 +1304,61 @@
     var txt = "WEBVTT\n\n" + cues.map(function (c) { return c.start.replace(",", ".") + " --> " + c.end.replace(",", ".") + "\n" + c.text; }).join("\n\n") + "\n";
     return textOut(item, "vtt", txt, "text/vtt", cues.length + " cue dikonversi jadi WebVTT.");
   }
+  // Subtitle SRT dan VTT: waktu apa pun dibaca ke format SRT (HH:MM:SS,mmm)
+  function toSrtTime(s) {
+    var m = /^(?:(\d+):)?(\d{1,2}):(\d{2})[,.](\d{1,3})$/.exec(String(s).trim());
+    if (!m) return "";
+    return ("00" + (m[1] || "0")).slice(-2) + ":" + ("0" + m[2]).slice(-2) + ":" + m[3] + "," + (m[4] + "00").slice(0, 3);
+  }
+  function parseTimedCues(text) {
+    var cues = [];
+    String(text).replace(/^﻿/, "").split(/\r?\n[ \t]*\r?\n+/).forEach(function (block) {
+      var lines = block.split(/\r?\n/), i = -1;
+      for (var k = 0; k < lines.length; k++) if (lines[k].indexOf("-->") !== -1) { i = k; break; }
+      if (i < 0) return;
+      var m = /^\s*(\S+)\s+-->\s+(\S+)/.exec(lines[i]);
+      if (!m) return;
+      var s = toSrtTime(m[1]), e = toSrtTime(m[2]);
+      var txt = lines.slice(i + 1).join("\n").replace(/<[^>]+>/g, "").trim();
+      if (s && e && txt) cues.push({ start: s, end: e, text: txt });
+    });
+    return cues;
+  }
+  function parseAnyCues(kind, text) {
+    if (kind === "ass" || kind === "ssa") return parseAssCues(text);
+    if (kind === "sbv") return parseSbvCues(text);
+    return parseTimedCues(text); // srt dan vtt
+  }
+  // Waktu SRT (HH:MM:SS,mmm) jadi waktu ASS/SSA (H:MM:SS.cc)
+  function srtToAssTime(t) {
+    var m = /^(\d+):(\d{2}):(\d{2})[,.](\d{3})$/.exec(t);
+    return m ? (+m[1]) + ":" + m[2] + ":" + m[3] + "." + ("0" + Math.floor(+m[4] / 10)).slice(-2) : "0:00:00.00";
+  }
+  function assText(s) {
+    return s.replace(/[{}]/g, function (c) { return c === "{" ? "(" : ")"; }).replace(/\r?\n/g, "\\N");
+  }
+  function cuesToAss(item, cues, ext) {
+    if (!cues.length) throw KError("Tidak ada cue subtitle yang bisa dikonversi.");
+    var ssa = ext === "ssa";
+    var styles = ssa
+      ? "[V4 Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, TertiaryColour, BackColour, Bold, Italic, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, AlphaLevel, Encoding\nStyle: Default,Arial,20,16777215,65535,65535,-2147483640,0,0,1,2,2,2,10,10,10,0,1"
+      : "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Arial,40,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,1,2,20,20,30,1";
+    var events = ssa
+      ? "[Events]\nFormat: Marked, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+      : "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text";
+    var lines = cues.map(function (c) {
+      var lead = ssa ? "Marked=0" : "0", pad = ssa ? "0000,0000,0000" : "0,0,0";
+      return "Dialogue: " + lead + "," + srtToAssTime(c.start) + "," + srtToAssTime(c.end) + ",Default,," + pad + ",," + assText(c.text);
+    });
+    var txt = "[Script Info]\nScriptType: " + (ssa ? "v4.00" : "v4.00+") + "\nPlayResX: 1280\nPlayResY: 720\n\n" + styles + "\n\n" + events + "\n" + lines.join("\n") + "\n";
+    return textOut(item, ext, txt, "text/plain", cues.length + " cue dikonversi jadi " + (ssa ? "SSA" : "ASS") + ".");
+  }
+  function cuesToSbv(item, cues) {
+    if (!cues.length) throw KError("Tidak ada cue subtitle yang bisa dikonversi.");
+    var sbvTime = function (t) { return t.replace(/^0(\d:)/, "$1").replace(",", "."); };
+    var txt = cues.map(function (c) { return sbvTime(c.start) + "," + sbvTime(c.end) + "\n" + c.text; }).join("\n\n") + "\n";
+    return textOut(item, "sbv", txt, "text/plain", cues.length + " cue dikonversi jadi SBV.");
+  }
   function mdInline(s) {
     return escHtml(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/`([^`]+)`/g, "<code>$1</code>");
   }
@@ -1560,6 +1615,9 @@
     "ass-to-vtt": function (item) { return item.file.text().then(function (t) { return cuesToVtt(item, parseAssCues(t)); }); },
     "sbv-to-srt": function (item) { return item.file.text().then(function (t) { return cuesToSrt(item, parseSbvCues(t)); }); },
     "sbv-to-vtt": function (item) { return item.file.text().then(function (t) { return cuesToVtt(item, parseSbvCues(t)); }); },
+    "sub-to-ass": function (item) { return item.file.text().then(function (t) { return cuesToAss(item, parseAnyCues(item.kind, t), "ass"); }); },
+    "sub-to-ssa": function (item) { return item.file.text().then(function (t) { return cuesToAss(item, parseAnyCues(item.kind, t), "ssa"); }); },
+    "sub-to-sbv": function (item) { return item.file.text().then(function (t) { return cuesToSbv(item, parseAnyCues(item.kind, t)); }); },
     "txt-to-html": function (item) {
       return item.file.text().then(function (t) {
         needText(t, "File teks ini kosong.");
