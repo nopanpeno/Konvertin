@@ -124,6 +124,7 @@
     return file.slice(0, 16).arrayBuffer().then(function (buf) {
       var b = new Uint8Array(buf);
       function at(i, str) { for (var k = 0; k < str.length; k++) if (b[i + k] !== str.charCodeAt(k)) return false; return true; }
+      if (b[0] === 0x1f && b[1] === 0x8b) return "gz";
       if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpg";
       if (b[0] === 0x89 && at(1, "PNG")) return "png";
       if (at(0, "BM")) return "bmp";
@@ -148,7 +149,7 @@
       return "";
     });
   }
-  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON" };
+  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP" };
   function allowedKinds(accept) {
     var out = {};
     accept.split(",").forEach(function (e) {
@@ -776,9 +777,13 @@
   }
   // TXT ke DOCX: tiap baris jadi paragraf. Paket OOXML minimal, dibuat dengan JSZip.
   function buildDocx(lines) {
+    // Baris: string biasa, atau { text, bold: true } untuk paragraf tebal (judul Markdown).
     var paras = lines.map(function (ln) {
-      var t = ln.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
-      return t ? '<w:p><w:r><w:t xml:space="preserve">' + escXml(t) + "</w:t></w:r></w:p>" : "<w:p/>";
+      var bold = typeof ln === "object";
+      var t = (bold ? ln.text : ln).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+      if (!t) return "<w:p/>";
+      var rpr = bold ? "<w:rPr><w:b/></w:rPr>" : "";
+      return '<w:p><w:r>' + rpr + '<w:t xml:space="preserve">' + escXml(t) + "</w:t></w:r></w:p>";
     }).join("");
     var XH = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
     var files = {
@@ -1020,7 +1025,7 @@
     return "{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Arial;}}\\f0\\fs22\n" + body + "\n}";
   }
   // Markdown: judul dan daftar dipakai. Format lain jadi teks biasa.
-  function mdPlainText(s) { return s.replace(/\*\*(.+?)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1").trim(); }
+  function mdPlainText(s) { return s.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*([^*\s][^*]*?)\*/g, "$1").replace(/`([^`]+)`/g, "$1").trim(); }
   function mdToParas(src) {
     return needText(src, "File Markdown ini kosong.").replace(/\r/g, "").split("\n").map(function (ln) {
       var h = /^(#{1,6})\s+(.*)$/.exec(ln);
@@ -1130,6 +1135,78 @@
         ctx.progress(1);
         return { blob: blob, name: base + ".odt", note: "Teks dan judul disalin. Gambar, tabel bergaya, dan tata letak tidak disalin." };
       });
+    },
+    "docx-html": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return readZip(item.file, "DOCX").then(docxParas).then(function (paras) {
+        if (!paras.length) throw KError("Tidak ada teks yang bisa diambil dari dokumen ini.");
+        var html = [], inList = false;
+        paras.forEach(function (p) {
+          if (p.list && !inList) { html.push("<ul>"); inList = true; }
+          if (!p.list && inList) { html.push("</ul>"); inList = false; }
+          var t = escHtml(p.text);
+          html.push(p.level ? "<h" + p.level + ">" + t + "</h" + p.level + ">" : p.list ? "<li>" + t + "</li>" : "<p>" + t + "</p>");
+        });
+        if (inList) html.push("</ul>");
+        ctx.progress(1);
+        return { blob: new Blob([htmlDoc(html.join("\n"))], { type: "text/html" }), name: base + ".html", note: paras.length + " paragraf diambil. Gambar, header, dan footer tidak disalin." };
+      });
+    },
+    "html-docx": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return item.file.text().then(function (t) {
+        needText(t, "File HTML ini kosong.");
+        var doc = new DOMParser().parseFromString(t, "text/html");
+        doc.querySelectorAll("script,style,noscript,template").forEach(function (el) { el.remove(); });
+        var BLOCK = /^(address|article|aside|blockquote|dd|div|dl|dt|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|table|td|th|tr|ul)$/;
+        var lines = [], cur = "";
+        function flush() { var s = cur.replace(/\s+/g, " ").trim(); if (s) lines.push(s); cur = ""; }
+        function walk(node) {
+          for (var c = node.firstChild; c; c = c.nextSibling) {
+            if (c.nodeType === 3) { cur += c.nodeValue; continue; }
+            if (c.nodeType !== 1) continue;
+            var tag = c.tagName.toLowerCase();
+            if (tag === "br") { flush(); continue; }
+            var block = BLOCK.test(tag);
+            if (block) flush();
+            if (tag === "li") cur += "• ";
+            walk(c);
+            if (block) flush();
+          }
+        }
+        walk(doc.body);
+        flush();
+        if (!lines.length) throw KError("Tidak ada teks di HTML ini.");
+        ctx.progress(1);
+        return buildDocx(lines).then(function (blob) {
+          return { blob: blob, name: base + ".docx", note: "Tiap blok (paragraf, judul, item daftar, sel tabel) jadi satu paragraf. Format tebal, miring, gambar, dan tautan tidak ikut." };
+        });
+      });
+    },
+    "md-docx": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return item.file.text().then(function (t) {
+        var lines = mdToParas(t).map(function (p) { return p.bold ? { text: p.text, bold: true } : p.text; });
+        ctx.progress(1);
+        return buildDocx(lines).then(function (blob) {
+          return { blob: blob, name: base + ".docx", note: "Judul Markdown jadi teks tebal. Miring, tautan, dan tabel tidak ikut." };
+        });
+      });
+    },
+    "gz-compress": function (item, o, ctx) {
+      if (typeof CompressionStream === "undefined") throw KError("Browser ini belum mendukung kompresi GZIP.");
+      return new Response(item.file.stream().pipeThrough(new CompressionStream("gzip"))).blob().then(function (blob) {
+        ctx.progress(1);
+        return { blob: blob, name: item.file.name + ".gz", note: "File dikompres dengan GZIP. Buka dengan 7-Zip, Keka, atau perintah gunzip." };
+      });
+    },
+    "gz-decompress": function (item, o, ctx) {
+      if (typeof DecompressionStream === "undefined") throw KError("Browser ini belum mendukung GZIP.");
+      var name = /\.gz$/i.test(item.file.name) ? item.file.name.replace(/\.gz$/i, "") : item.file.name + ".out";
+      return new Response(item.file.stream().pipeThrough(new DecompressionStream("gzip"))).blob().then(function (blob) {
+        ctx.progress(1);
+        return { blob: blob, name: name, note: "GZIP dibuka. Kalau aslinya .tar.gz, hasilnya file .tar." };
+      }, function () { throw KError("Gagal membuka GZIP. File mungkin rusak."); });
     },
     "docx-md": function (item, o, ctx) {
       var base = baseName(item.file.name);
@@ -2194,6 +2271,19 @@
           blob: new Blob([htmlDoc(parts.join("\n"))], { type: "text/html;charset=utf-8" }),
           name: baseName(item.file.name) + ".html",
           note: names.length + " lembar kerja jadi tabel HTML. Maksimal 500 baris per lembar."
+        };
+      });
+    },
+    "xlsx-to-tsv": function (item, o, ctx) {
+      return readSheets(item.file, "XLSX").then(function (wb) {
+        var first = wb.SheetNames[0];
+        if (!first) throw KError("Workbook ini tidak berisi lembar kerja.");
+        var text = window.XLSX.utils.sheet_to_csv(wb.Sheets[first], { FS: "\t" });
+        ctx.progress(1);
+        return {
+          blob: new Blob(["﻿" + text], { type: "text/tab-separated-values;charset=utf-8" }),
+          name: baseName(item.file.name) + ".tsv",
+          note: "Lembar pertama (" + first + ") diekspor jadi TSV UTF-8."
         };
       });
     },

@@ -2548,6 +2548,44 @@
       ]
     },
     {
+      "side": "browser",
+      "maxMB": 50,
+      "slug": "kompres-gz",
+      "cat": "arsip",
+      "op": "gz-compress",
+      "name": "Kompres ke GZIP",
+      "short": "Kompres file jadi .gz",
+      "title": "Kompres ke GZIP (.gz) Online",
+      "h1": "Kompres ke GZIP",
+      "desc": "Kompres file teks atau data jadi GZIP (.gz) langsung di browser. File tidak diunggah ke server.",
+      "accept": ".txt,.csv,.json,.xml,.md,.html,.yaml,.toml,.ini,.srt,.vtt,.svg,.gpx,.kml,.geojson",
+      "inputs": "Teks, data, SVG, GPX, KML",
+      "outExt": "gz",
+      "notes": [
+        "Cocok untuk teks dan data. Gambar dan video sudah terkompres.",
+        "Buka hasilnya dengan 7-Zip, Keka, atau gunzip."
+      ]
+    },
+    {
+      "side": "browser",
+      "maxMB": 50,
+      "slug": "buka-gz",
+      "cat": "arsip",
+      "op": "gz-decompress",
+      "name": "Buka GZIP",
+      "short": "Buka file .gz jadi aslinya",
+      "title": "Buka GZIP (.gz) Online",
+      "h1": "Buka GZIP",
+      "desc": "Buka file GZIP (.gz) dan ambil isi aslinya langsung di browser. File tidak diunggah ke server.",
+      "accept": ".gz",
+      "inputs": "GZIP (.gz)",
+      "outExt": "",
+      "notes": [
+        "Kalau aslinya .tar.gz, hasilnya file .tar.",
+        "Hasil dengan nama file asli tanpa .gz."
+      ]
+    },
+    {
       "slug": "info-gambar",
       "cat": "metadata",
       "op": "image-info",
@@ -2877,6 +2915,25 @@
       "notes": [
         "Semua lembar kerja ikut.",
         "Gaya dan grafik tidak selalu ikut."
+      ]
+    },
+    {
+      "side": "browser",
+      "maxMB": 25,
+      "slug": "excel-ke-tsv",
+      "cat": "spreadsheet",
+      "op": "xlsx-to-tsv",
+      "name": "Excel ke TSV",
+      "short": "Ubah Excel jadi TSV",
+      "title": "Excel ke TSV Online",
+      "h1": "Excel ke TSV",
+      "desc": "Ubah lembar pertama Excel jadi TSV (tab) langsung di browser. File tidak diunggah ke server.",
+      "accept": ".xlsx",
+      "inputs": "XLSX",
+      "outExt": "tsv",
+      "notes": [
+        "Hanya lembar pertama yang diekspor.",
+        "Hasil TSV pakai UTF-8 dengan pemisah tab."
       ]
     },
     {
@@ -3332,6 +3389,82 @@
       "outExt": "rtf",
       "notes": [
         "Tautan, tabel, dan gambar jadi teks biasa."
+      ]
+    },
+    {
+      "side": "browser",
+      "maxMB": 25,
+      "slug": "word-ke-html",
+      "cat": "dokumen",
+      "op": "docx-html",
+      "name": "Word ke HTML",
+      "short": "Ubah DOCX jadi HTML",
+      "title": "Word ke HTML Online",
+      "h1": "Word ke HTML",
+      "desc": "Ubah dokumen Word (DOCX) jadi HTML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".docx",
+      "inputs": "DOCX",
+      "outExt": "html",
+      "notes": [
+        "Judul dan daftar dikenali dari gaya Word.",
+        "Gambar, header, dan footer tidak ikut."
+      ]
+    },
+    {
+      "side": "browser",
+      "maxMB": 10,
+      "slug": "html-ke-word",
+      "cat": "dokumen",
+      "op": "html-docx",
+      "name": "HTML ke Word",
+      "short": "Ubah HTML jadi DOCX",
+      "title": "HTML ke Word Online",
+      "h1": "HTML ke Word",
+      "desc": "Ubah file HTML jadi dokumen Word (DOCX) langsung di browser. File tidak diunggah ke server.",
+      "accept": ".html,.htm",
+      "inputs": "HTML",
+      "outExt": "docx",
+      "notes": [
+        "Tiap blok jadi satu paragraf.",
+        "Format tebal, miring, gambar, dan tautan tidak ikut."
+      ]
+    },
+    {
+      "side": "browser",
+      "maxMB": 10,
+      "slug": "md-ke-word",
+      "cat": "dokumen",
+      "op": "md-docx",
+      "name": "Markdown ke Word",
+      "short": "Ubah Markdown jadi DOCX",
+      "title": "Markdown ke Word Online",
+      "h1": "Markdown ke Word",
+      "desc": "Ubah file Markdown jadi dokumen Word (DOCX) langsung di browser. File tidak diunggah ke server.",
+      "accept": ".md,.markdown",
+      "inputs": "Markdown",
+      "outExt": "docx",
+      "notes": [
+        "Judul Markdown jadi teks tebal.",
+        "Miring, tautan, dan tabel tidak ikut."
+      ]
+    },
+    {
+      "side": "browser",
+      "maxMB": 10,
+      "slug": "markdown-ke-word",
+      "cat": "dokumen",
+      "op": "md-docx",
+      "name": "Markdown ke Word",
+      "short": "Ubah Markdown jadi DOCX",
+      "title": "Markdown ke Word Online",
+      "h1": "Markdown ke Word",
+      "desc": "Ubah file Markdown jadi dokumen Word (DOCX) langsung di browser. File tidak diunggah ke server.",
+      "accept": ".md,.markdown",
+      "inputs": "Markdown",
+      "outExt": "docx",
+      "notes": [
+        "Judul Markdown jadi teks tebal.",
+        "Miring, tautan, dan tabel tidak ikut."
       ]
     }
   ]
