@@ -115,8 +115,10 @@
   function sniff(file) {
     var extension = extOf(file.name);
     // File teks dikenali dari ekstensi (tidak ada tanda tangan khusus).
-    var TEXT_EXTS = { csv: 1, txt: 1, tsv: 1, json: 1, jsonl: 1, ndjson: 1, xml: 1, html: 1, htm: 1, md: 1, markdown: 1, srt: 1, vtt: 1, ass: 1, ssa: 1, sbv: 1, yaml: 1, yml: 1, toml: 1, ini: 1, cfg: 1, env: 1 };
+    var TEXT_EXTS = { csv: 1, txt: 1, tsv: 1, json: 1, jsonl: 1, ndjson: 1, xml: 1, html: 1, htm: 1, md: 1, markdown: 1, srt: 1, vtt: 1, ass: 1, ssa: 1, sbv: 1, yaml: 1, yml: 1, toml: 1, ini: 1, cfg: 1, env: 1, obj: 1 };
     if (TEXT_EXTS[extension]) return Promise.resolve(extension);
+    // STL bisa biner, jadi dikenali dari ekstensi. Parser yang memastikan isinya benar.
+    if (extension === "stl") return Promise.resolve("stl");
     return file.slice(0, 16).arrayBuffer().then(function (buf) {
       var b = new Uint8Array(buf);
       function at(i, str) { for (var k = 0; k < str.length; k++) if (b[i + k] !== str.charCodeAt(k)) return false; return true; }
@@ -140,7 +142,7 @@
       return "";
     });
   }
-  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env" };
+  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL" };
   function allowedKinds(accept) {
     var out = {};
     accept.split(",").forEach(function (e) {
@@ -1417,7 +1419,96 @@
   function hexOf(buf) {
     return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
   }
+  // ---- OBJ dan STL: geometri saja (vertex dan segitiga) ----
+  function parseObj(text) {
+    var verts = [], faces = [];
+    text.split(/\r?\n/).forEach(function (raw) {
+      var p = raw.trim().split(/\s+/);
+      if (p[0] === "v" && p.length >= 4) {
+        verts.push([+p[1], +p[2], +p[3]]);
+      } else if (p[0] === "f" && p.length >= 4) {
+        var idx = p.slice(1).map(function (s) {
+          var n = parseInt(s.split("/")[0], 10);
+          return n < 0 ? verts.length + n : n - 1; // indeks negatif dihitung dari vertex yang sudah ada
+        });
+        for (var i = 1; i < idx.length - 1; i++) faces.push([idx[0], idx[i], idx[i + 1]]); // face dipecah jadi segitiga
+      }
+    });
+    if (verts.some(function (v) { return !isFinite(v[0]) || !isFinite(v[1]) || !isFinite(v[2]); })) {
+      throw KError("OBJ ini berisi koordinat yang tidak valid.");
+    }
+    if (faces.some(function (f) { return f.some(function (k) { return !(k >= 0 && k < verts.length); }); })) {
+      throw KError("Ada face di OBJ yang merujuk vertex yang tidak ada.");
+    }
+    return { verts: verts, faces: faces };
+  }
+  function parseStl(buf) {
+    var dv = new DataView(buf), tris = [];
+    var binary = buf.byteLength >= 84 && buf.byteLength === 84 + 50 * dv.getUint32(80, true);
+    if (binary) {
+      var n = dv.getUint32(80, true);
+      for (var i = 0; i < n; i++) {
+        var off = 84 + 50 * i, tri = [];
+        for (var v = 0; v < 3; v++) {
+          var b = off + 12 + 12 * v; // lewati normal 12 byte
+          tri.push([dv.getFloat32(b, true), dv.getFloat32(b + 4, true), dv.getFloat32(b + 8, true)]);
+        }
+        tris.push(tri);
+      }
+    } else {
+      var text = new TextDecoder("utf-8").decode(buf), re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g, cur = [], m;
+      while ((m = re.exec(text))) {
+        cur.push([+m[1], +m[2], +m[3]]);
+        if (cur.length === 3) { tris.push(cur); cur = []; }
+      }
+    }
+    return tris;
+  }
   var fileOps = {
+    "obj-to-stl": function (item, o, ctx) {
+      return item.file.text().then(function (t) {
+        var m = parseObj(needText(t, "File OBJ ini kosong."));
+        var n = m.faces.length;
+        if (!n) throw KError("Tidak ada face di OBJ ini. Pastikan file berisi baris f.");
+        var buf = new ArrayBuffer(84 + 50 * n), dv = new DataView(buf);
+        "Konvertin OBJ ke STL".split("").forEach(function (ch, i) { dv.setUint8(i, ch.charCodeAt(0)); });
+        dv.setUint32(80, n, true);
+        m.faces.forEach(function (f, k) {
+          var a = m.verts[f[0]], b = m.verts[f[1]], c = m.verts[f[2]];
+          var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+          var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+          var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+          var len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+          var vals = [nx / len, ny / len, nz / len, a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]];
+          var off = 84 + 50 * k;
+          vals.forEach(function (x, j) { dv.setFloat32(off + 4 * j, x, true); });
+          dv.setUint16(off + 48, 0, true);
+        });
+        ctx.progress(1);
+        return { blob: new Blob([buf], { type: "model/stl" }), name: baseName(item.file.name) + ".stl", note: n + " segitiga jadi STL biner. Warna dan tekstur tidak ikut." };
+      });
+    },
+    "stl-to-obj": function (item, o, ctx) {
+      return item.file.arrayBuffer().then(function (buf) {
+        var tris = parseStl(buf);
+        if (!tris.length) throw KError("Tidak ada segitiga di STL ini. Pastikan file tidak rusak.");
+        var keys = new Map(), verts = [];
+        var faces = tris.map(function (tri) {
+          return tri.map(function (p) {
+            if (!isFinite(p[0]) || !isFinite(p[1]) || !isFinite(p[2])) throw KError("STL ini berisi koordinat yang tidak valid.");
+            var q = p.map(function (x) { return +x.toPrecision(7); }); // 7 digit cukup untuk float 32-bit
+            var k = q.join(" ");
+            if (!keys.has(k)) { keys.set(k, verts.length + 1); verts.push(q); }
+            return keys.get(k);
+          });
+        });
+        var text = "# Dibuat Konvertin dari STL\n" +
+          verts.map(function (p) { return "v " + p.join(" "); }).join("\n") + "\n" +
+          faces.map(function (f) { return "f " + f.join(" "); }).join("\n") + "\n";
+        ctx.progress(1);
+        return textOut(item, "obj", text, "model/obj;charset=utf-8", faces.length + " segitiga jadi OBJ. Vertex yang sama digabung. Normal STL tidak ikut.");
+      });
+    },
     "file-hash": function (item, o, ctx) {
       ctx.progress(0.2);
       return item.file.arrayBuffer().then(function (buf) {
