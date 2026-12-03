@@ -17,6 +17,10 @@
       "label": "Dokumen"
     },
     {
+      "id": "ebook",
+      "label": "E-book"
+    },
+    {
       "id": "spreadsheet",
       "label": "Spreadsheet"
     },
@@ -3547,6 +3551,120 @@
         "Isi TAR dikemas ulang jadi ZIP, karena satu file hasil tidak bisa menampung banyak file.",
         "Untuk .tar.gz, buka dulu dengan Buka GZIP, lalu buka hasilnya di sini.",
         "Hanya file biasa dan folder yang dibuka. Tautan simbolik dilewati."
+      ]
+    },
+    {
+      "side": "browser",
+      "cat": "ebook",
+      "slug": "epub-ke-txt",
+      "op": "epub-to-txt",
+      "name": "EPUB ke TXT",
+      "short": "Ambil teks dari EPUB",
+      "title": "EPUB ke TXT Online",
+      "h1": "EPUB ke TXT",
+      "desc": "Ambil teks buku EPUB jadi file TXT langsung di browser. File tidak diunggah ke server.",
+      "accept": ".epub",
+      "inputs": "EPUB",
+      "outExt": "txt",
+      "maxMB": 25,
+      "notes": [
+        "Judul dan paragraf diambil. Gambar dan format tebal tidak ikut.",
+        "EPUB yang dikunci DRM tidak bisa dibaca."
+      ]
+    },
+    {
+      "side": "browser",
+      "cat": "ebook",
+      "slug": "epub-ke-html",
+      "op": "epub-to-html",
+      "name": "EPUB ke HTML",
+      "short": "Ubah EPUB jadi halaman HTML",
+      "title": "EPUB ke HTML Online",
+      "h1": "EPUB ke HTML",
+      "desc": "Ubah buku EPUB jadi halaman HTML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".epub",
+      "inputs": "EPUB",
+      "outExt": "html",
+      "maxMB": 25,
+      "notes": [
+        "Judul dan paragraf diambil. Gambar dan gaya asli tidak ikut.",
+        "EPUB yang dikunci DRM tidak bisa dibaca."
+      ]
+    },
+    {
+      "side": "browser",
+      "cat": "ebook",
+      "slug": "epub-ke-docx",
+      "op": "epub-to-docx",
+      "name": "EPUB ke Word",
+      "short": "Ubah EPUB jadi DOCX",
+      "title": "EPUB ke Word Online",
+      "h1": "EPUB ke Word",
+      "desc": "Ubah buku EPUB jadi dokumen Word (DOCX) langsung di browser. File tidak diunggah ke server.",
+      "accept": ".epub",
+      "inputs": "EPUB",
+      "outExt": "docx",
+      "maxMB": 25,
+      "notes": [
+        "Judul jadi teks tebal. Gambar dan gaya asli tidak ikut.",
+        "EPUB yang dikunci DRM tidak bisa dibaca."
+      ]
+    },
+    {
+      "side": "browser",
+      "cat": "ebook",
+      "slug": "fb2-ke-txt",
+      "op": "fb2-to-txt",
+      "name": "FB2 ke TXT",
+      "short": "Ambil teks dari FB2",
+      "title": "FB2 ke TXT Online",
+      "h1": "FB2 ke TXT",
+      "desc": "Ambil teks buku FB2 jadi file TXT langsung di browser. File tidak diunggah ke server.",
+      "accept": ".fb2",
+      "inputs": "FB2",
+      "outExt": "txt",
+      "maxMB": 25,
+      "notes": [
+        "Judul, bagian, dan paragraf diambil. Gambar dan catatan kaki tidak ikut.",
+        "Encoding dibaca dari deklarasi di file, misalnya windows-1251."
+      ]
+    },
+    {
+      "side": "browser",
+      "cat": "ebook",
+      "slug": "fb2-ke-html",
+      "op": "fb2-to-html",
+      "name": "FB2 ke HTML",
+      "short": "Ubah FB2 jadi halaman HTML",
+      "title": "FB2 ke HTML Online",
+      "h1": "FB2 ke HTML",
+      "desc": "Ubah buku FB2 jadi halaman HTML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".fb2",
+      "inputs": "FB2",
+      "outExt": "html",
+      "maxMB": 25,
+      "notes": [
+        "Judul dan paragraf diambil. Gambar dan gaya asli tidak ikut.",
+        "Bagian yang bersarang jadi judul bertingkat."
+      ]
+    },
+    {
+      "side": "browser",
+      "cat": "ebook",
+      "slug": "fb2-ke-docx",
+      "op": "fb2-to-docx",
+      "name": "FB2 ke Word",
+      "short": "Ubah FB2 jadi DOCX",
+      "title": "FB2 ke Word Online",
+      "h1": "FB2 ke Word",
+      "desc": "Ubah buku FB2 jadi dokumen Word (DOCX) langsung di browser. File tidak diunggah ke server.",
+      "accept": ".fb2",
+      "inputs": "FB2",
+      "outExt": "docx",
+      "maxMB": 25,
+      "notes": [
+        "Judul jadi teks tebal. Gambar dan gaya asli tidak ikut.",
+        "Encoding dibaca dari deklarasi di file, misalnya windows-1251."
       ]
     }
   ]
