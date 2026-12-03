@@ -121,6 +121,8 @@
     if (extension === "stl") return Promise.resolve("stl");
     // SVG itu teks XML. Dikenali dari ekstensi. Decoder yang memastikan isinya benar.
     if (extension === "svg") return Promise.resolve("svg");
+    // TAR tidak punya tanda di awal file. Dikenali dari ekstensi, parser yang memastikan checksum header.
+    if (extension === "tar") return Promise.resolve("tar");
     return file.slice(0, 16).arrayBuffer().then(function (buf) {
       var b = new Uint8Array(buf);
       function at(i, str) { for (var k = 0; k < str.length; k++) if (b[i + k] !== str.charCodeAt(k)) return false; return true; }
@@ -149,7 +151,7 @@
       return "";
     });
   }
-  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP" };
+  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP", tar: "TAR" };
   function allowedKinds(accept) {
     var out = {};
     accept.split(",").forEach(function (e) {
@@ -525,9 +527,96 @@
     }
   };
 
+  // ---------- TAR (tanpa kompresi). Dibaca dan ditulis di browser, tanpa pustaka tambahan ----------
+  function safeTarName(n) {
+    return n.replace(/\\/g, "/").split("/").filter(function (p) { return p && p !== "." && p !== ".."; }).join("/");
+  }
+  // Baca arsip TAR (ustar, GNU, PAX). Setiap header dicek checksum-nya.
+  function tarRead(b) {
+    var dec = new TextDecoder("utf-8"), out = [], pos = 0, longName = "";
+    function str(off, len) { var e = off; while (e < off + len && b[e]) e++; return dec.decode(b.subarray(off, e)); }
+    function num(off, len) { var v = parseInt(str(off, len).replace(/\s/g, "") || "0", 8); return isNaN(v) ? -1 : v; }
+    while (pos + 512 <= b.length && b[pos] !== 0) {
+      var hdr = pos, sum = 0;
+      for (var i = 0; i < 512; i++) sum += (i >= 148 && i < 156) ? 32 : b[hdr + i];
+      if (sum !== num(hdr + 148, 8)) throw KError("TAR ini rusak: checksum header tidak cocok.");
+      var size = num(hdr + 124, 12), type = b[hdr + 156];
+      if (size < 0) throw KError("TAR ini memakai format ukuran yang belum didukung.");
+      var start = hdr + 512;
+      if (start + size > b.length) throw KError("TAR ini terpotong. File mungkin tidak lengkap.");
+      var data = b.subarray(start, start + size);
+      pos = start + Math.ceil(size / 512) * 512;
+      if (type === 76) { longName = dec.decode(data).replace(/\0[\s\S]*$/, ""); continue; } // nama panjang (GNU)
+      if (type === 120) { var m = /(?:^|\n)\d+ path=([^\n]*)/.exec(dec.decode(data)); if (m) longName = m[1]; continue; } // nama panjang (PAX)
+      if (type === 103) continue; // PAX global, dilewati
+      var name = longName;
+      longName = "";
+      if (!name) {
+        name = str(hdr, 100);
+        if (str(hdr + 257, 5) === "ustar") { var pre = str(hdr + 345, 155); if (pre) name = pre + "/" + name; }
+      }
+      if (type === 0 || type === 48) out.push({ name: name, data: data });
+      else if (type === 53) out.push({ name: name, dir: true });
+    }
+    return out;
+  }
+  // Tulis arsip TAR (ustar) dari daftar { name, data, mtime }. Nama maksimal 100 byte.
+  function tarWrite(files) {
+    var enc = new TextEncoder(), parts = [], total = 0;
+    function oct(n, len) { return n.toString(8).padStart(len - 1, "0") + "\0"; }
+    files.forEach(function (f) {
+      var nb = enc.encode(f.name);
+      if (nb.length > 100) throw KError("Nama file terlalu panjang untuk TAR: " + f.name.slice(0, 40) + "...");
+      var h = new Uint8Array(512), dsz = f.data.length;
+      h.set(nb, 0);
+      h.set(enc.encode(oct(420, 8)), 100);                        // mode 0644
+      h.set(enc.encode(oct(0, 8)), 108);                          // uid
+      h.set(enc.encode(oct(0, 8)), 116);                          // gid
+      h.set(enc.encode(oct(dsz, 12)), 124);                       // ukuran
+      h.set(enc.encode(oct(Math.floor(f.mtime || 0), 12)), 136);  // waktu ubah
+      h.fill(32, 148, 156);                                       // checksum sementara: spasi
+      h[156] = 48;                                                // tipe: file biasa
+      h.set(enc.encode("ustar\0"), 257);
+      h.set(enc.encode("00"), 263);
+      h.set(enc.encode(oct(0, 8)), 329);
+      h.set(enc.encode(oct(0, 8)), 337);
+      var sum = 0;
+      for (var i = 0; i < 512; i++) sum += h[i];
+      h.set(enc.encode(sum.toString(8).padStart(6, "0") + "\0 "), 148);
+      parts.push(h); total += 512;
+      var padded = new Uint8Array(Math.ceil(dsz / 512) * 512);
+      padded.set(f.data);
+      parts.push(padded); total += padded.length;
+    });
+    parts.push(new Uint8Array(1024)); total += 1024; // dua blok kosong = akhir arsip
+    var out = new Uint8Array(total), p = 0;
+    parts.forEach(function (u) { out.set(u, p); p += u.length; });
+    return new Blob([out], { type: "application/x-tar" });
+  }
+
   // Tool batch: semua file masuk, satu file keluar. Urutan daftar = urutan hasil.
   var A4 = { w: 595.28, h: 841.89, m: 24 };
   var batchOps = {
+    "to-tar": function (queue, o, ctx) {
+      var used = {}, files = [];
+      return queue.reduce(function (p, it, k) {
+        return p.then(function () {
+          var base = it.file.name || ("file-" + (k + 1)), n = base, m = 1;
+          while (used[n]) {
+            m++;
+            n = base.replace(/(\.[^.]*)?$/, function (ext) { return "-" + m + (ext || ""); });
+          }
+          used[n] = true;
+          return it.file.arrayBuffer().then(function (buf) {
+            files.push({ name: n, data: new Uint8Array(buf), mtime: Math.floor(it.file.lastModified / 1000) });
+            ctx.progress((k + 1) / (queue.length + 1));
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        ctx.progress(1);
+        return { blob: tarWrite(files), name: "hasil-konvertin.tar", note: queue.length + " file dikemas jadi TAR. Tidak dikompres." };
+      });
+    },
     "to-zip": function (queue, o, ctx) {
       return loadJSZip().then(function () {
         var zip = new window.JSZip(), used = {};
@@ -1193,6 +1282,29 @@
         });
       });
     },
+    "tar-to-zip": function (item, o, ctx) {
+      return item.file.arrayBuffer().then(function (buf) {
+        var entries = tarRead(new Uint8Array(buf)), files = [], count = 0;
+        entries.forEach(function (en) {
+          var n = safeTarName(en.name);
+          if (n) files.push({ name: n, dir: !!en.dir, data: en.data });
+        });
+        if (!files.length) throw KError("Tidak ada file di dalam TAR ini.");
+        return loadJSZip().then(function () {
+          var zip = new window.JSZip();
+          files.forEach(function (f) {
+            if (f.dir) { zip.folder(f.name); return; }
+            zip.file(f.name, f.data.slice());
+            count++;
+          });
+          ctx.progress(0.5);
+          return zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+        }).then(function (blob) {
+          ctx.progress(1);
+          return { blob: blob, name: baseName(item.file.name) + ".zip", note: count + " file dari TAR dikemas jadi ZIP. Struktur folder dipertahankan." };
+        });
+      });
+    },
     "gz-compress": function (item, o, ctx) {
       if (typeof CompressionStream === "undefined") throw KError("Browser ini belum mendukung kompresi GZIP.");
       return new Response(item.file.stream().pipeThrough(new CompressionStream("gzip"))).blob().then(function (blob) {
@@ -1717,6 +1829,25 @@
     });
     return out;
   }
+  // XML jadi objek JS: elemen bersarang jadi objek, elemen berulang jadi array. Atribut tidak disalin.
+  function xmlToData(t) {
+    var doc = new DOMParser().parseFromString(t, "application/xml");
+    if (doc.querySelector("parsererror")) throw KError("XML ini tidak valid atau tidak lengkap.");
+    var node = function (el) {
+      var kids = Array.prototype.slice.call(el.children);
+      if (!kids.length) return el.textContent.trim();
+      var obj = {};
+      kids.forEach(function (c) {
+        var key = c.tagName, val = node(c);
+        if (key in obj) { if (!Array.isArray(obj[key])) obj[key] = [obj[key]]; obj[key].push(val); }
+        else obj[key] = val;
+      });
+      return obj;
+    };
+    var root = doc.documentElement, data = {};
+    data[root.tagName] = node(root);
+    return data;
+  }
   var textOps = {
     "json-to-yaml": function (item) {
       return Promise.all([readJson(item), loadYaml()]).then(function (r) {
@@ -1851,23 +1982,15 @@
     "xml-to-json": function (item) {
       return item.file.text().then(function (t) {
         needText(t, "File XML ini kosong.");
-        var doc = new DOMParser().parseFromString(t, "application/xml");
-        if (doc.querySelector("parsererror")) throw KError("XML ini tidak valid atau tidak lengkap.");
-        var node = function (el) {
-          var kids = Array.prototype.slice.call(el.children);
-          if (!kids.length) return el.textContent.trim();
-          var obj = {};
-          kids.forEach(function (c) {
-            var key = c.tagName, val = node(c);
-            if (key in obj) { if (!Array.isArray(obj[key])) obj[key] = [obj[key]]; obj[key].push(val); }
-            else obj[key] = val;
-          });
-          return obj;
-        };
-        var root = doc.documentElement, data = {};
-        data[root.tagName] = node(root);
-        return textOut(item, "json", JSON.stringify(data, null, 2), "application/json",
+        return textOut(item, "json", JSON.stringify(xmlToData(t), null, 2), "application/json",
           "Elemen bersarang jadi objek; elemen berulang jadi array. Atribut tidak disalin.");
+      });
+    },
+    "xml-to-yaml": function (item) {
+      return Promise.all([item.file.text(), loadYaml()]).then(function (r) {
+        needText(r[0], "File XML ini kosong.");
+        return textOut(item, "yaml", r[1].dump(xmlToData(r[0]), { noRefs: true, lineWidth: -1 }), "text/yaml;charset=utf-8",
+          "XML jadi YAML. Elemen berulang jadi daftar. Atribut tidak disalin.");
       });
     },
     "format-json": function (item) {

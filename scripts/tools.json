@@ -3466,6 +3466,88 @@
         "Judul Markdown jadi teks tebal.",
         "Miring, tautan, dan tabel tidak ikut."
       ]
+    },
+    {
+      "slug": "aac-ke-mp3",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AAC ke MP3",
+      "short": "Ubah AAC jadi MP3",
+      "title": "AAC ke MP3 Online",
+      "h1": "AAC ke MP3",
+      "desc": "Ubah AAC jadi MP3 di browser. File tidak diunggah.",
+      "accept": ".aac",
+      "inputs": "AAC",
+      "formats": [
+        "mp3"
+      ],
+      "defaultFormat": "mp3",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil MP3 memakai bitrate yang dipilih.",
+        "Konversi antar format terkompresi menurunkan kualitas sedikit."
+      ]
+    },
+    {
+      "slug": "xml-ke-yaml",
+      "cat": "data",
+      "op": "xml-to-yaml",
+      "side": "browser",
+      "name": "XML ke YAML",
+      "short": "Dokumen XML jadi YAML",
+      "title": "XML ke YAML Online",
+      "h1": "XML ke YAML",
+      "desc": "Dokumen XML jadi YAML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".xml",
+      "inputs": "XML",
+      "outExt": "yaml",
+      "maxMB": 20,
+      "notes": [
+        "Diproses di browser. File tidak diunggah ke server.",
+        "Elemen bersarang jadi kunci bersarang; elemen berulang jadi daftar. Atribut XML tidak disalin."
+      ]
+    },
+    {
+      "slug": "bikin-tar",
+      "cat": "arsip",
+      "op": "to-tar",
+      "side": "browser",
+      "name": "Gabung ke TAR",
+      "short": "Kemas beberapa file jadi satu TAR",
+      "title": "Gabung ke TAR Online: Kemas Banyak File Jadi Satu",
+      "h1": "Gabung ke TAR",
+      "desc": "Kemas beberapa file jadi satu arsip TAR langsung di browser. File tidak diunggah ke server.",
+      "accept": ".jpg,.jpeg,.png,.webp,.heic,.heif,.pdf,.docx,.pptx,.xlsx,.txt,.csv,.json,.xml,.md,.mp3,.wav,.m4a,.ogg,.flac",
+      "inputs": "Gambar, PDF, Office, teks, audio",
+      "outExt": "tar",
+      "maxMB": 50,
+      "notes": [
+        "Urutan file di daftar sama dengan urutan isi TAR.",
+        "Nama yang sama diberi akhiran -2, -3, dan seterusnya.",
+        "TAR tidak dikompres, jadi ukurannya hampir sama dengan total file asli."
+      ]
+    },
+    {
+      "slug": "buka-tar",
+      "cat": "arsip",
+      "op": "tar-to-zip",
+      "side": "browser",
+      "name": "Buka TAR",
+      "short": "Buka TAR jadi ZIP",
+      "title": "Buka TAR Online: Ekstrak Isi TAR ke ZIP",
+      "h1": "Buka TAR",
+      "desc": "Buka arsip TAR dan simpan isinya sebagai ZIP langsung di browser. File tidak diunggah ke server.",
+      "accept": ".tar",
+      "inputs": "TAR",
+      "outExt": "zip",
+      "maxMB": 50,
+      "notes": [
+        "Isi TAR dikemas ulang jadi ZIP, karena satu file hasil tidak bisa menampung banyak file.",
+        "Untuk .tar.gz, buka dulu dengan Buka GZIP, lalu buka hasilnya di sini.",
+        "Hanya file biasa dan folder yang dibuka. Tautan simbolik dilewati."
+      ]
     }
   ]
 }
