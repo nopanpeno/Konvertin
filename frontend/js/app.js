@@ -119,6 +119,8 @@
     if (TEXT_EXTS[extension]) return Promise.resolve(extension);
     // FB2 itu XML teks. Dikenali dari ekstensi, parser yang memastikan isinya benar.
     if (extension === "fb2") return Promise.resolve("fb2");
+    // Opus dalam Ogg. Dikenali dari ekstensi, ffmpeg yang memastikan isinya.
+    if (extension === "opus") return Promise.resolve("opus");
     // STL bisa biner, jadi dikenali dari ekstensi. Parser yang memastikan isinya benar.
     if (extension === "stl") return Promise.resolve("stl");
     // SVG itu teks XML. Dikenali dari ekstensi. Decoder yang memastikan isinya benar.
@@ -167,7 +169,7 @@
       return "";
     });
   }
-  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP", tar: "TAR", epub: "EPUB", fb2: "FB2", mp4: "MP4", mov: "MOV", m4v: "M4V", "3gp": "3GP", webm: "WEBM", mkv: "MKV", avi: "AVI", wmv: "WMV", flv: "FLV", mpg: "MPG", ts: "TS", aiff: "AIFF" };
+  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP", tar: "TAR", epub: "EPUB", fb2: "FB2", mp4: "MP4", mov: "MOV", m4v: "M4V", "3gp": "3GP", webm: "WEBM", mkv: "MKV", avi: "AVI", wmv: "WMV", flv: "FLV", mpg: "MPG", ts: "TS", aiff: "AIFF", opus: "Opus" };
   function allowedKinds(accept) {
     var out = {};
     accept.split(",").forEach(function (e) {
@@ -976,6 +978,28 @@
       });
     });
   }
+  // Teks jadi PDF A4 dengan font Helvetica. Dipakai TXT, EPUB, dan FB2 ke PDF.
+  function textToPdfBytes(text, ctx) {
+    return loadPdfLib().then(function () {
+      var P = window.PDFLib;
+      return P.PDFDocument.create().then(function (doc) {
+        return doc.embedFont(P.StandardFonts.Helvetica).then(function (font) {
+          var size = 11, lineH = 15, margin = 56, W = 595.28, H = 841.89;
+          var rows = wrapPdfLines(font, text, size, W - 2 * margin);
+          var perPage = Math.floor((H - 2 * margin) / lineH);
+          if (!rows.length) doc.addPage([W, H]);
+          for (var i = 0; i < rows.length; i += perPage) {
+            var page = doc.addPage([W, H]);
+            rows.slice(i, i + perPage).forEach(function (row, j) {
+              if (row) page.drawText(row, { x: margin, y: H - margin - size - j * lineH, size: size, font: font });
+            });
+          }
+          ctx.progress(1);
+          return doc.save();
+        });
+      });
+    });
+  }
   // Baris teks dibungkus sesuai lebar halaman. Karakter di luar WinAnsi (font Helvetica) diganti "?".
   function wrapPdfLines(font, text, size, maxW) {
     var out = [];
@@ -1518,6 +1542,23 @@
         });
       });
     },
+    "zip-to-tar": function (item) {
+      return readZip(item.file, "ZIP").then(function (zip) {
+        var list = [];
+        zip.forEach(function (path, entry) {
+          var n = entry.dir ? "" : safeTarName(path);
+          if (n) list.push({ name: n, entry: entry });
+        });
+        if (!list.length) throw KError("Tidak ada file di dalam ZIP ini.");
+        return Promise.all(list.map(function (f) {
+          return f.entry.async("uint8array").then(function (data) {
+            return { name: f.name, data: data, mtime: Math.floor(f.entry.date.getTime() / 1000) };
+          });
+        }));
+      }).then(function (files) {
+        return { blob: tarWrite(files), name: baseName(item.file.name) + ".tar", note: files.length + " file dari ZIP dikemas jadi TAR. Struktur folder dipertahankan." };
+      });
+    },
     "tar-to-zip": function (item, o, ctx) {
       return item.file.arrayBuffer().then(function (buf) {
         var entries = tarRead(new Uint8Array(buf)), files = [], count = 0;
@@ -1621,28 +1662,25 @@
     "txt-to-pdf": function (item, o, ctx) {
       var base = baseName(item.file.name);
       return item.file.text().then(function (text) {
-        needText(text, "File teks ini kosong.");
-        return loadPdfLib().then(function () {
-          var P = window.PDFLib;
-          return P.PDFDocument.create().then(function (doc) {
-            return doc.embedFont(P.StandardFonts.Helvetica).then(function (font) {
-              var size = 11, lineH = 15, margin = 56, W = 595.28, H = 841.89;
-              var rows = wrapPdfLines(font, text, size, W - 2 * margin);
-              var perPage = Math.floor((H - 2 * margin) / lineH);
-              if (!rows.length) doc.addPage([W, H]);
-              for (var i = 0; i < rows.length; i += perPage) {
-                var page = doc.addPage([W, H]);
-                rows.slice(i, i + perPage).forEach(function (row, j) {
-                  if (row) page.drawText(row, { x: margin, y: H - margin - size - j * lineH, size: size, font: font });
-                });
-              }
-              ctx.progress(1);
-              return doc.save();
-            });
-          });
-        }).then(function (bytes) {
-          return { blob: new Blob([bytes], { type: "application/pdf" }), name: base + ".pdf", note: "Font Helvetica. Karakter di luar Latin standar diganti tanda tanya." };
-        });
+        return textToPdfBytes(needText(text, "File teks ini kosong."), ctx);
+      }).then(function (bytes) {
+        return { blob: new Blob([bytes], { type: "application/pdf" }), name: base + ".pdf", note: "Font Helvetica. Karakter di luar Latin standar diganti tanda tanya." };
+      });
+    },
+    "epub-to-pdf": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return epubBlocks(item.file).then(function (blocks) {
+        return textToPdfBytes(needText(blocksText(blocks), "EPUB ini tidak punya teks."), ctx);
+      }).then(function (bytes) {
+        return { blob: new Blob([bytes], { type: "application/pdf" }), name: base + ".pdf", note: "Judul dan paragraf diambil. Gambar tidak ikut. Font Helvetica." };
+      });
+    },
+    "fb2-to-pdf": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return fb2Blocks(item.file).then(function (blocks) {
+        return textToPdfBytes(needText(blocksText(blocks), "FB2 ini tidak punya teks."), ctx);
+      }).then(function (bytes) {
+        return { blob: new Blob([bytes], { type: "application/pdf" }), name: base + ".pdf", note: "Judul dan paragraf diambil. Gambar tidak ikut. Font Helvetica." };
       });
     },
     "pdf-word": function (item, o, ctx) {
