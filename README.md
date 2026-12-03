@@ -1,19 +1,35 @@
 # Konvertin
 
-Konverter file serbaguna (PRD v1.2). Status: Modul A, B, C, dan D sudah ada versi kerjanya.
+Konverter file serbaguna. Sebagian besar tool jalan di browser, jadi file tidak dikirim ke server.
 
-| Modul | ID | Konversi | Jalan di | Status |
-|-------|----|----------|----------|--------|
-| A | A1-A4 | PDF ke DOCX, DOCX/PPTX/XLSX ke PDF, PDF/DOCX ke TXT | server | jadi |
-| A | A5 | Peringatan layout dan PDF scan | UI + server | jadi |
-| B | B1-B5 | JPG/PNG/WEBP, HEIC ke JPG, slider kualitas, resize, batch ZIP | browser | jadi, dites |
-| C | C1, C3, C4 | Kompres gambar, ukuran sebelum/sesudah, target KB | browser | jadi, dites |
-| C | C2 | Kompres PDF 3 level | server | jadi |
-| C | C5 | Kompres DOCX/PPTX (gambar di dalamnya diperkecil, 3 level) | server | jadi, dites |
-| D | D1-D4 | Konversi audio, bitrate, trim, batas 10 menit/50 MB | browser (ffmpeg.wasm) | jadi, belum dites otomatis |
+Status: **170 tool** terdaftar. 167 jalan di browser, 3 memakai server. Daftar lengkapnya ada di `scripts/tools.json`.
+
+| Kategori | Total | Di browser | Server |
+|----------|------:|-----------:|-------:|
+| Gambar | 27 | 27 | 0 |
+| Audio | 30 | 30 | 0 |
+| Dokumen | 32 | 31 | 1 |
+| Presentasi | 3 | 2 | 1 |
+| Kompres | 5 | 4 | 1 |
+| Spreadsheet | 13 | 13 | 0 |
+| Data | 20 | 20 | 0 |
+| Subtitle | 20 | 20 | 0 |
+| Peta (GPX, KML, GeoJSON, CSV) | 11 | 11 | 0 |
+| Metadata | 3 | 3 | 0 |
+| Arsip | 3 | 3 | 0 |
+| 3D | 2 | 2 | 0 |
+| Keamanan | 1 | 1 | 0 |
+| **Total** | **170** | **167** | **3** |
+
+## Browser atau server
+- **Browser (167 tool):** file dibaca dan diproses di perangkatmu. File tidak diunggah ke server Konvertin. Mesin audio (ffmpeg.wasm) dan upscaler gambar dimuat dari situs ini sendiri (`vendor/`).
+- **Server (3 tool):** `word-ke-pdf`, `pptx-ke-pdf`, dan `kompres-pdf` mengunggah file ke API, lalu file hasil dihapus paling lama 1 jam. Di GitHub Pages tool ini bertanda **Segera** sampai `KONVERTIN_API_BASE` diisi (lihat bagian Render di bawah).
+- Jika `FFMPEG_CORE_BASE` diisi saat build, mesin audio diambil dari host itu, dan halaman privasi menyebutnya.
 
 ## Struktur
-- `frontend/`: situs statis (HTML/CSS/JS polos). Semua halaman HTML dihasilkan dari `scripts/tools.json` oleh `scripts/build.mjs`. `frontend/css/style.css` dan `frontend/js/app.js` ditulis tangan. `frontend/vendor/` berisi heic2any, jszip, ffmpeg.
+- `frontend/`: situs statis (HTML/CSS/JS polos). Halaman HTML dibuat dari `scripts/tools.json` dan `scripts/guides.json` oleh `scripts/build.mjs`. Logika konversi browser ada di `frontend/js/app.js`, gaya di `frontend/css/style.css`.
+- `frontend/vendor/`: library yang disalin ke repo, dimuat dari situs ini (tanpa CDN secara default): ffmpeg (audio), heic2any (HEIC), JSZip (ZIP), pdf.js dan pdf-lib (PDF), SheetJS (xlsx), js-yaml dan smol-toml (YAML dan TOML), TensorFlow.js dan upscaler (upscale gambar). Lisensi disertakan untuk sebagian library.
+- `scripts/`: `tools.json` (daftar tool; `side` menentukan browser atau server), `guides.json` (panduan), `build.mjs` (pembangun halaman).
 - `backend/app/`: FastAPI. `validation.py` (magic bytes, anti zip-bomb), `converters.py` (proses terpisah, timeout 120 dtk; kompres DOCX/PPTX memakai Pillow), `jobs.py` (SQLite + thread pool, hapus otomatis 1 jam), `ratelimit.py`.
 - `docker-compose.yml`: satu wadah API yang juga menyajikan `frontend/`.
 
@@ -22,13 +38,15 @@ Edit `scripts/tools.json`, lalu build ulang dan commit hasilnya di `frontend/`:
 ```bash
 npm run build         # tool server aktif, API satu origin (dipakai backend)
 npm run build:static  # situs statis; tool server aktif jika API_BASE diisi
-# env lain: API_BASE=https://api.contoh.id  ADS=1  SITE_URL=https://domain-asli
+# env lain: API_BASE=https://api.contoh.id  ADS=1  SITE_URL=https://domain-asli  EMAIL=kontak@domain
 ```
+
+Tool browser baru: tambah entri di `scripts/tools.json` dengan `"side": "browser"`, lalu tulis operasinya di `frontend/js/app.js` dengan nama `op` yang sama.
 
 Build di atas mendukung Windows dan macOS/Linux. Untuk memakai URL backend lokal yang berbeda, jalankan `API_BASE=http://localhost:8000 npm run build:static` di macOS/Linux atau `$env:API_BASE='http://localhost:8000'; npm.cmd run build:static` di PowerShell.
 
 ## Aktifkan semua konversi di komputer lokal
-Konversi dokumen dan Office di backend mencakup PDF ke Word/TXT, DOCX ke PDF/ODT/Markdown/TXT, TXT ke DOCX, PPTX ke PDF/ODP/TXT, XLSX ke PDF/ODS/CSV, CSV ke XLSX, serta kompres dokumen tertentu. LibreOffice (`soffice`) diperlukan untuk konversi PDF dan OpenDocument; ekstraksi teks dan CSV/XLSX menggunakan kode serta paket Python di `backend/requirements.txt`.
+API backend punya 17 jenis konversi dokumen dan Office (`GET /api/conversions`): PDF ke Word/TXT, DOCX ke PDF/ODT/Markdown/TXT, TXT ke DOCX, PPTX ke PDF/ODP/TXT, XLSX ke PDF/ODS/CSV, CSV ke XLSX, dan kompres PDF/DOCX/PPTX. Di UI, hanya tool bertanda server di `scripts/tools.json` yang memanggil API; tool browser tidak mengirim file ke backend. LibreOffice (`soffice`) diperlukan untuk konversi PDF dan OpenDocument; ekstraksi teks dan CSV/XLSX menggunakan kode serta paket Python di `backend/requirements.txt`.
 
 Cara yang paling konsisten jika Docker tersedia:
 ```bash
@@ -64,7 +82,7 @@ Kalau memakai domain GitHub Pages kustom, ubah `KONVERTIN_CORS_ORIGINS` di Rende
 **Batas layanan publik:** hosting gratis Render dapat tidur saat tidak digunakan, memulai ulang layanan, dan memakai penyimpanan sementara; konversi yang sedang berjalan atau file hasil dapat hilang saat layanan dimulai ulang. Batas default backend adalah 25 MB per dokumen, 200 halaman PDF, 20 job per alamat IP per jam, dan penghapusan file paling lama satu jam. Ini dapat diubah lewat variabel konfigurasi `KONVERTIN_*`, tetapi jangan menghapus batas ukuran, waktu, antrean, atau laju pada layanan publik—pemakaian “tanpa batas” memungkinkan penyalahgunaan dan membuat layanan tidak stabil. Untuk pemakaian kelompok yang lebih andal, gunakan hosting berbayar dengan disk persisten dan batasi akses sesuai kebutuhan.
 
 ## Kompres DOCX/PPTX: apa yang berubah
-Hanya gambar JPG dan PNG di `word/media/` dan `ppt/media/` yang diperkecil (format dan nama file tetap, jadi relasi dokumen tidak putus; EXIF dan transparansi PNG dijaga). Sisi terpanjang dibatasi 2400 / 1600 / 1024 px untuk level ringan / sedang / maksimal, dengan kualitas JPEG 80 / 60 / 40. Teks, tabel, video, audio, dan file lain di dalam paket tidak disentuh, jadi dokumen tanpa gambar atau PPTX yang besar karena video hampir tidak berkurang. Kalau hasil tidak lebih kecil, file asli yang dikembalikan. XLSX belum didukung.
+Kompres DOCX dan PPTX jalan di browser (`kompres-word`, `kompres-pptx`). Hanya gambar JPG dan PNG di `word/media/` dan `ppt/media/` yang diperkecil. Format dan nama file tetap, jadi relasi dokumen tidak putus. PNG tetap transparan, tetapi metadata EXIF pada JPG ikut hilang karena gambar ditulis ulang lewat canvas. Sisi terpanjang dibatasi 2400 / 1600 / 1024 px untuk level ringan / sedang / maksimal, dengan kualitas JPEG 80 / 60 / 40. Gambar yang hasilnya tidak lebih kecil dibiarkan. Teks, tabel, video, audio, dan file lain di dalam paket tidak disentuh, jadi dokumen tanpa gambar atau PPTX yang besar karena video hampir tidak berkurang. XLSX belum didukung.
 
 ## API
 `POST /api/jobs` (file + type) -> 202 `{job_id}` · `GET /api/jobs/{id}` · `GET /api/jobs/{id}/download` · `DELETE /api/jobs/{id}` (batal) · `POST /api/detect` · `GET /api/conversions`
@@ -95,7 +113,10 @@ Endpoint akun utama: `POST /api/auth/register`, `POST /api/auth/login`, `POST /a
 - Upload langsung ke API, polling status (belum SSE).
 
 ## Sebelum rilis (TODO)
-- Ganti `halo@konvertin.example` (kontak) dan isi `SITE_URL` di `scripts/build.mjs`/env, lalu build ulang.
-- Tes otomatis untuk audio (D) dan HEIC (B2); keduanya belum teruji otomatis (butuh tes browser, mis. Playwright). Mesin ffmpeg dimuat dari `frontend/vendor/ffmpeg-core/` kecuali `FFMPEG_CORE_BASE` diisi.
+- Kontak: set env `EMAIL` saat build ke alamat resmi. Default di `scripts/build.mjs` masih alamat pribadi. Isi `SITE_URL` untuk sitemap, lalu build ulang.
+- Tes otomatis: tool browser belum punya tes di repo. Pengujian sejauh ini manual dengan Playwright (Chromium). Prioritas: audio (D) dan HEIC (B2). Tes backend ada di `backend/tests/`.
+- Lisensi: belum ada file lisensi untuk heic2any, JSZip, dan ffmpeg di `frontend/vendor/`.
+- SheetJS di `frontend/vendor/` masih 0.18.5, yang punya celah keamanan yang sudah diperbaiki di versi lebih baru. Upgrade, lalu tes ulang tool xlsx dan csv.
+- Bagian akun menyebut `.env.example`, tetapi file itu belum ada di repo. Tambahkan file itu atau perbarui instruksinya.
 - HTTPS lewat reverse proxy, uji beban, Sentry, wireframe/warna aksen final.
 - Iklan hanya di Fase 4 (slot `ad-slot` sudah ada di template, aktif dengan `ADS=1`).
