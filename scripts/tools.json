@@ -687,6 +687,402 @@
       ]
     },
     {
+      "slug": "webm-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "WEBM ke OPUS",
+      "short": "Ambil audio WEBM jadi OPUS",
+      "title": "WEBM ke OPUS Online",
+      "h1": "WEBM ke OPUS",
+      "desc": "Ambil audio dari video WEBM jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".webm",
+      "inputs": "WEBM",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hanya audio yang diambil. Video dibuang."
+      ]
+    },
+    {
+      "slug": "mp4-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MP4 ke OPUS",
+      "short": "Ambil audio MP4 jadi OPUS",
+      "title": "MP4 ke OPUS Online",
+      "h1": "MP4 ke OPUS",
+      "desc": "Ambil audio dari video MP4 jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".mp4",
+      "inputs": "MP4",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hanya audio yang diambil. Video dibuang."
+      ]
+    },
+    {
+      "slug": "mov-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MOV ke OPUS",
+      "short": "Ambil audio MOV jadi OPUS",
+      "title": "MOV ke OPUS Online",
+      "h1": "MOV ke OPUS",
+      "desc": "Ambil audio dari video MOV jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".mov",
+      "inputs": "MOV",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hanya audio yang diambil. Video dibuang."
+      ]
+    },
+    {
+      "slug": "mkv-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MKV ke OPUS",
+      "short": "Ambil audio MKV jadi OPUS",
+      "title": "MKV ke OPUS Online",
+      "h1": "MKV ke OPUS",
+      "desc": "Ambil audio dari video MKV jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".mkv",
+      "inputs": "MKV",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hanya audio yang diambil. Video dibuang."
+      ]
+    },
+    {
+      "slug": "m4v-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "M4V ke OPUS",
+      "short": "Ambil audio M4V jadi OPUS",
+      "title": "M4V ke OPUS Online",
+      "h1": "M4V ke OPUS",
+      "desc": "Ambil audio dari video M4V jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".m4v",
+      "inputs": "M4V",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hanya audio yang diambil. Video dibuang."
+      ]
+    },
+    {
+      "slug": "avi-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AVI ke OPUS",
+      "short": "Ambil audio AVI jadi OPUS",
+      "title": "AVI ke OPUS Online",
+      "h1": "AVI ke OPUS",
+      "desc": "Ambil audio dari video AVI jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".avi",
+      "inputs": "AVI",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hanya audio yang diambil. Video dibuang."
+      ]
+    },
+    {
+      "slug": "wmv-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "WMV ke OPUS",
+      "short": "Ambil audio WMV jadi OPUS",
+      "title": "WMV ke OPUS Online",
+      "h1": "WMV ke OPUS",
+      "desc": "Ambil audio dari video WMV jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".wmv",
+      "inputs": "WMV",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hanya audio yang diambil. Video dibuang."
+      ]
+    },
+    {
+      "slug": "ts-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "TS ke OPUS",
+      "short": "Ambil audio TS jadi OPUS",
+      "title": "TS ke OPUS Online",
+      "h1": "TS ke OPUS",
+      "desc": "Ambil audio dari video TS jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".ts",
+      "inputs": "TS",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hanya audio yang diambil. Video dibuang."
+      ]
+    },
+    {
+      "slug": "3gp-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "3GP ke OPUS",
+      "short": "Ambil audio 3GP jadi OPUS",
+      "title": "3GP ke OPUS Online",
+      "h1": "3GP ke OPUS",
+      "desc": "Ambil audio dari video 3GP jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".3gp",
+      "inputs": "3GP",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hanya audio yang diambil. Video dibuang."
+      ]
+    },
+    {
+      "slug": "flv-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "FLV ke OPUS",
+      "short": "Ambil audio FLV jadi OPUS",
+      "title": "FLV ke OPUS Online",
+      "h1": "FLV ke OPUS",
+      "desc": "Ambil audio dari video FLV jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".flv",
+      "inputs": "FLV",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hanya audio yang diambil. Video dibuang."
+      ]
+    },
+    {
+      "slug": "mpeg-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MPEG ke OPUS",
+      "short": "Ambil audio MPEG jadi OPUS",
+      "title": "MPEG ke OPUS Online",
+      "h1": "MPEG ke OPUS",
+      "desc": "Ambil audio dari video MPEG jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".mpg,.mpeg",
+      "inputs": "MPG, MPEG",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hanya audio yang diambil. Video dibuang."
+      ]
+    },
+    {
+      "slug": "vob-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "VOB ke OPUS",
+      "short": "Ambil audio VOB jadi OPUS",
+      "title": "VOB ke OPUS Online",
+      "h1": "VOB ke OPUS",
+      "desc": "Ambil audio dari video VOB jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".vob",
+      "inputs": "VOB",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hanya audio yang diambil. Video dibuang."
+      ]
+    },
+    {
+      "slug": "opus-ke-mp3",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "OPUS ke MP3",
+      "short": "Ubah OPUS jadi MP3",
+      "title": "OPUS ke MP3 Online",
+      "h1": "OPUS ke MP3",
+      "desc": "Ubah OPUS jadi MP3 di browser. File tidak diunggah.",
+      "accept": ".opus",
+      "inputs": "OPUS",
+      "formats": [
+        "mp3"
+      ],
+      "defaultFormat": "mp3",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil MP3 memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "opus-ke-wav",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "OPUS ke WAV",
+      "short": "Ubah OPUS jadi WAV",
+      "title": "OPUS ke WAV Online",
+      "h1": "OPUS ke WAV",
+      "desc": "Ubah OPUS jadi WAV di browser. File tidak diunggah.",
+      "accept": ".opus",
+      "inputs": "OPUS",
+      "formats": [
+        "wav"
+      ],
+      "defaultFormat": "wav",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "opus-ke-m4a",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "OPUS ke M4A",
+      "short": "Ubah OPUS jadi M4A",
+      "title": "OPUS ke M4A Online",
+      "h1": "OPUS ke M4A",
+      "desc": "Ubah OPUS jadi M4A di browser. File tidak diunggah.",
+      "accept": ".opus",
+      "inputs": "OPUS",
+      "formats": [
+        "m4a"
+      ],
+      "defaultFormat": "m4a",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil M4A memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "opus-ke-aac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "OPUS ke AAC",
+      "short": "Ubah OPUS jadi AAC",
+      "title": "OPUS ke AAC Online",
+      "h1": "OPUS ke AAC",
+      "desc": "Ubah OPUS jadi AAC di browser. File tidak diunggah.",
+      "accept": ".opus",
+      "inputs": "OPUS",
+      "formats": [
+        "aac"
+      ],
+      "defaultFormat": "aac",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil AAC memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "opus-ke-ogg",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "OPUS ke OGG",
+      "short": "Ubah OPUS jadi OGG",
+      "title": "OPUS ke OGG Online",
+      "h1": "OPUS ke OGG",
+      "desc": "Ubah OPUS jadi OGG di browser. File tidak diunggah.",
+      "accept": ".opus",
+      "inputs": "OPUS",
+      "formats": [
+        "ogg"
+      ],
+      "defaultFormat": "ogg",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OGG memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "opus-ke-flac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "OPUS ke FLAC",
+      "short": "Ubah OPUS jadi FLAC",
+      "title": "OPUS ke FLAC Online",
+      "h1": "OPUS ke FLAC",
+      "desc": "Ubah OPUS jadi FLAC di browser. File tidak diunggah.",
+      "accept": ".opus",
+      "inputs": "OPUS",
+      "formats": [
+        "flac"
+      ],
+      "defaultFormat": "flac",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil FLAC tanpa kehilangan kualitas."
+      ]
+    },
+    {
       "slug": "aiff-ke-mp3",
       "cat": "audio",
       "op": "audio-convert",
@@ -3899,6 +4295,25 @@
       ]
     },
     {
+      "slug": "buka-zip",
+      "cat": "arsip",
+      "op": "zip-to-tar",
+      "side": "browser",
+      "name": "Buka ZIP",
+      "short": "Buka ZIP jadi TAR",
+      "title": "Buka ZIP Online: Ekstrak Isi ZIP ke TAR",
+      "h1": "Buka ZIP",
+      "desc": "Buka arsip ZIP dan simpan isinya sebagai TAR langsung di browser. File tidak diunggah ke server.",
+      "accept": ".zip",
+      "inputs": "ZIP",
+      "outExt": "tar",
+      "maxMB": 50,
+      "notes": [
+        "Struktur folder dipertahankan.",
+        "Isi file tidak diubah. Hanya dikemas ulang."
+      ]
+    },
+    {
       "side": "browser",
       "cat": "ebook",
       "slug": "epub-ke-txt",
@@ -4010,6 +4425,45 @@
       "notes": [
         "Judul jadi teks tebal. Gambar dan gaya asli tidak ikut.",
         "Encoding dibaca dari deklarasi di file, misalnya windows-1251."
+      ]
+    },
+    {
+      "slug": "epub-ke-pdf",
+      "cat": "ebook",
+      "op": "epub-to-pdf",
+      "side": "browser",
+      "name": "EPUB ke PDF",
+      "short": "EPUB jadi PDF",
+      "title": "EPUB ke PDF Online",
+      "h1": "EPUB ke PDF",
+      "desc": "Ubah buku EPUB jadi PDF langsung di browser. File tidak diunggah ke server.",
+      "accept": ".epub",
+      "inputs": "EPUB",
+      "outExt": "pdf",
+      "maxMB": 50,
+      "notes": [
+        "Judul dan paragraf diambil. Gambar tidak ikut.",
+        "EPUB dengan DRM tidak bisa dibaca.",
+        "Font Helvetica. Karakter di luar Latin diganti tanda tanya."
+      ]
+    },
+    {
+      "slug": "fb2-ke-pdf",
+      "cat": "ebook",
+      "op": "fb2-to-pdf",
+      "side": "browser",
+      "name": "FB2 ke PDF",
+      "short": "FB2 jadi PDF",
+      "title": "FB2 ke PDF Online",
+      "h1": "FB2 ke PDF",
+      "desc": "Ubah buku FB2 jadi PDF langsung di browser. File tidak diunggah ke server.",
+      "accept": ".fb2",
+      "inputs": "FB2",
+      "outExt": "pdf",
+      "maxMB": 50,
+      "notes": [
+        "Judul dan paragraf diambil. Gambar tidak ikut.",
+        "Font Helvetica. Karakter di luar Latin diganti tanda tanya."
       ]
     },
     {
