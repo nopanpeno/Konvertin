@@ -2,27 +2,28 @@
 
 Konverter file serbaguna. Sebagian besar tool jalan di browser, jadi file tidak dikirim ke server.
 
-Status: **170 tool** terdaftar. 167 jalan di browser, 3 memakai server. Daftar lengkapnya ada di `scripts/tools.json`.
+Status: **252 tool** terdaftar. 249 jalan di browser, 3 memakai server. Daftar lengkapnya ada di `scripts/tools.json`.
 
 | Kategori | Total | Di browser | Server |
 |----------|------:|-----------:|-------:|
 | Gambar | 27 | 27 | 0 |
-| Audio | 30 | 30 | 0 |
+| Audio | 103 | 103 | 0 |
 | Dokumen | 32 | 31 | 1 |
+| E-book | 6 | 6 | 0 |
 | Presentasi | 3 | 2 | 1 |
 | Kompres | 5 | 4 | 1 |
 | Spreadsheet | 13 | 13 | 0 |
-| Data | 20 | 20 | 0 |
+| Data | 21 | 21 | 0 |
 | Subtitle | 20 | 20 | 0 |
 | Peta (GPX, KML, GeoJSON, CSV) | 11 | 11 | 0 |
 | Metadata | 3 | 3 | 0 |
-| Arsip | 3 | 3 | 0 |
+| Arsip | 5 | 5 | 0 |
 | 3D | 2 | 2 | 0 |
 | Keamanan | 1 | 1 | 0 |
-| **Total** | **170** | **167** | **3** |
+| **Total** | **252** | **249** | **3** |
 
 ## Browser atau server
-- **Browser (167 tool):** file dibaca dan diproses di perangkatmu. File tidak diunggah ke server Konvertin. Mesin audio (ffmpeg.wasm) dan upscaler gambar dimuat dari situs ini sendiri (`vendor/`).
+- **Browser (249 tool):** file dibaca dan diproses di perangkatmu. File tidak diunggah ke server Konvertin. Mesin audio (ffmpeg.wasm) dan upscaler gambar dimuat dari situs ini sendiri (`vendor/`).
 - **Server (3 tool):** `word-ke-pdf`, `pptx-ke-pdf`, dan `kompres-pdf` mengunggah file ke API, lalu file hasil dihapus paling lama 1 jam. Di GitHub Pages tool ini bertanda **Segera** sampai `KONVERTIN_API_BASE` diisi (lihat bagian Render di bawah).
 - Jika `FFMPEG_CORE_BASE` diisi saat build, mesin audio diambil dari host itu, dan halaman privasi menyebutnya.
 

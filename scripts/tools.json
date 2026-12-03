@@ -4494,6 +4494,834 @@
         "Batas gratis: 50 MB atau 10 menit per file.",
         "Hasil tanpa kompresi, ukuran lebih besar."
       ]
+    },
+    {
+      "slug": "avi-ke-mp3",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AVI ke MP3",
+      "short": "Ambil audio AVI jadi MP3",
+      "title": "AVI ke MP3 Online",
+      "h1": "AVI ke MP3",
+      "desc": "Ambil audio dari video AVI jadi MP3 di browser. File tidak diunggah.",
+      "accept": ".avi",
+      "inputs": "AVI",
+      "formats": [
+        "mp3"
+      ],
+      "defaultFormat": "mp3",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "avi-ke-aac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AVI ke AAC",
+      "short": "Ambil audio AVI jadi AAC",
+      "title": "AVI ke AAC Online",
+      "h1": "AVI ke AAC",
+      "desc": "Ambil audio dari video AVI jadi AAC di browser. File tidak diunggah.",
+      "accept": ".avi",
+      "inputs": "AVI",
+      "formats": [
+        "aac"
+      ],
+      "defaultFormat": "aac",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "avi-ke-m4a",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AVI ke M4A",
+      "short": "Ambil audio AVI jadi M4A",
+      "title": "AVI ke M4A Online",
+      "h1": "AVI ke M4A",
+      "desc": "Ambil audio dari video AVI jadi M4A di browser. File tidak diunggah.",
+      "accept": ".avi",
+      "inputs": "AVI",
+      "formats": [
+        "m4a"
+      ],
+      "defaultFormat": "m4a",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "avi-ke-ogg",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AVI ke OGG",
+      "short": "Ambil audio AVI jadi OGG",
+      "title": "AVI ke OGG Online",
+      "h1": "AVI ke OGG",
+      "desc": "Ambil audio dari video AVI jadi OGG di browser. File tidak diunggah.",
+      "accept": ".avi",
+      "inputs": "AVI",
+      "formats": [
+        "ogg"
+      ],
+      "defaultFormat": "ogg",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "avi-ke-flac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AVI ke FLAC",
+      "short": "Ambil audio AVI jadi FLAC",
+      "title": "AVI ke FLAC Online",
+      "h1": "AVI ke FLAC",
+      "desc": "Ambil audio dari video AVI jadi FLAC di browser. File tidak diunggah.",
+      "accept": ".avi",
+      "inputs": "AVI",
+      "formats": [
+        "flac"
+      ],
+      "defaultFormat": "flac",
+      "bitrate": false,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "avi-ke-wav",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AVI ke WAV",
+      "short": "Ambil audio AVI jadi WAV",
+      "title": "AVI ke WAV Online",
+      "h1": "AVI ke WAV",
+      "desc": "Ambil audio dari video AVI jadi WAV di browser. File tidak diunggah.",
+      "accept": ".avi",
+      "inputs": "AVI",
+      "formats": [
+        "wav"
+      ],
+      "defaultFormat": "wav",
+      "bitrate": false,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "wmv-ke-mp3",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "WMV ke MP3",
+      "short": "Ambil audio WMV jadi MP3",
+      "title": "WMV ke MP3 Online",
+      "h1": "WMV ke MP3",
+      "desc": "Ambil audio dari video WMV jadi MP3 di browser. File tidak diunggah.",
+      "accept": ".wmv",
+      "inputs": "WMV",
+      "formats": [
+        "mp3"
+      ],
+      "defaultFormat": "mp3",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "wmv-ke-aac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "WMV ke AAC",
+      "short": "Ambil audio WMV jadi AAC",
+      "title": "WMV ke AAC Online",
+      "h1": "WMV ke AAC",
+      "desc": "Ambil audio dari video WMV jadi AAC di browser. File tidak diunggah.",
+      "accept": ".wmv",
+      "inputs": "WMV",
+      "formats": [
+        "aac"
+      ],
+      "defaultFormat": "aac",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "wmv-ke-m4a",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "WMV ke M4A",
+      "short": "Ambil audio WMV jadi M4A",
+      "title": "WMV ke M4A Online",
+      "h1": "WMV ke M4A",
+      "desc": "Ambil audio dari video WMV jadi M4A di browser. File tidak diunggah.",
+      "accept": ".wmv",
+      "inputs": "WMV",
+      "formats": [
+        "m4a"
+      ],
+      "defaultFormat": "m4a",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "wmv-ke-ogg",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "WMV ke OGG",
+      "short": "Ambil audio WMV jadi OGG",
+      "title": "WMV ke OGG Online",
+      "h1": "WMV ke OGG",
+      "desc": "Ambil audio dari video WMV jadi OGG di browser. File tidak diunggah.",
+      "accept": ".wmv",
+      "inputs": "WMV",
+      "formats": [
+        "ogg"
+      ],
+      "defaultFormat": "ogg",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "wmv-ke-flac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "WMV ke FLAC",
+      "short": "Ambil audio WMV jadi FLAC",
+      "title": "WMV ke FLAC Online",
+      "h1": "WMV ke FLAC",
+      "desc": "Ambil audio dari video WMV jadi FLAC di browser. File tidak diunggah.",
+      "accept": ".wmv",
+      "inputs": "WMV",
+      "formats": [
+        "flac"
+      ],
+      "defaultFormat": "flac",
+      "bitrate": false,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "wmv-ke-wav",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "WMV ke WAV",
+      "short": "Ambil audio WMV jadi WAV",
+      "title": "WMV ke WAV Online",
+      "h1": "WMV ke WAV",
+      "desc": "Ambil audio dari video WMV jadi WAV di browser. File tidak diunggah.",
+      "accept": ".wmv",
+      "inputs": "WMV",
+      "formats": [
+        "wav"
+      ],
+      "defaultFormat": "wav",
+      "bitrate": false,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "flv-ke-mp3",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "FLV ke MP3",
+      "short": "Ambil audio FLV jadi MP3",
+      "title": "FLV ke MP3 Online",
+      "h1": "FLV ke MP3",
+      "desc": "Ambil audio dari video FLV jadi MP3 di browser. File tidak diunggah.",
+      "accept": ".flv",
+      "inputs": "FLV",
+      "formats": [
+        "mp3"
+      ],
+      "defaultFormat": "mp3",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "flv-ke-aac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "FLV ke AAC",
+      "short": "Ambil audio FLV jadi AAC",
+      "title": "FLV ke AAC Online",
+      "h1": "FLV ke AAC",
+      "desc": "Ambil audio dari video FLV jadi AAC di browser. File tidak diunggah.",
+      "accept": ".flv",
+      "inputs": "FLV",
+      "formats": [
+        "aac"
+      ],
+      "defaultFormat": "aac",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "flv-ke-m4a",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "FLV ke M4A",
+      "short": "Ambil audio FLV jadi M4A",
+      "title": "FLV ke M4A Online",
+      "h1": "FLV ke M4A",
+      "desc": "Ambil audio dari video FLV jadi M4A di browser. File tidak diunggah.",
+      "accept": ".flv",
+      "inputs": "FLV",
+      "formats": [
+        "m4a"
+      ],
+      "defaultFormat": "m4a",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "flv-ke-ogg",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "FLV ke OGG",
+      "short": "Ambil audio FLV jadi OGG",
+      "title": "FLV ke OGG Online",
+      "h1": "FLV ke OGG",
+      "desc": "Ambil audio dari video FLV jadi OGG di browser. File tidak diunggah.",
+      "accept": ".flv",
+      "inputs": "FLV",
+      "formats": [
+        "ogg"
+      ],
+      "defaultFormat": "ogg",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "flv-ke-flac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "FLV ke FLAC",
+      "short": "Ambil audio FLV jadi FLAC",
+      "title": "FLV ke FLAC Online",
+      "h1": "FLV ke FLAC",
+      "desc": "Ambil audio dari video FLV jadi FLAC di browser. File tidak diunggah.",
+      "accept": ".flv",
+      "inputs": "FLV",
+      "formats": [
+        "flac"
+      ],
+      "defaultFormat": "flac",
+      "bitrate": false,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "flv-ke-wav",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "FLV ke WAV",
+      "short": "Ambil audio FLV jadi WAV",
+      "title": "FLV ke WAV Online",
+      "h1": "FLV ke WAV",
+      "desc": "Ambil audio dari video FLV jadi WAV di browser. File tidak diunggah.",
+      "accept": ".flv",
+      "inputs": "FLV",
+      "formats": [
+        "wav"
+      ],
+      "defaultFormat": "wav",
+      "bitrate": false,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "mpeg-ke-mp3",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MPEG ke MP3",
+      "short": "Ambil audio MPEG jadi MP3",
+      "title": "MPEG ke MP3 Online",
+      "h1": "MPEG ke MP3",
+      "desc": "Ambil audio dari video MPEG jadi MP3 di browser. File tidak diunggah.",
+      "accept": ".mpg,.mpeg",
+      "inputs": "MPG, MPEG",
+      "formats": [
+        "mp3"
+      ],
+      "defaultFormat": "mp3",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "mpeg-ke-aac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MPEG ke AAC",
+      "short": "Ambil audio MPEG jadi AAC",
+      "title": "MPEG ke AAC Online",
+      "h1": "MPEG ke AAC",
+      "desc": "Ambil audio dari video MPEG jadi AAC di browser. File tidak diunggah.",
+      "accept": ".mpg,.mpeg",
+      "inputs": "MPG, MPEG",
+      "formats": [
+        "aac"
+      ],
+      "defaultFormat": "aac",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "mpeg-ke-m4a",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MPEG ke M4A",
+      "short": "Ambil audio MPEG jadi M4A",
+      "title": "MPEG ke M4A Online",
+      "h1": "MPEG ke M4A",
+      "desc": "Ambil audio dari video MPEG jadi M4A di browser. File tidak diunggah.",
+      "accept": ".mpg,.mpeg",
+      "inputs": "MPG, MPEG",
+      "formats": [
+        "m4a"
+      ],
+      "defaultFormat": "m4a",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "mpeg-ke-ogg",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MPEG ke OGG",
+      "short": "Ambil audio MPEG jadi OGG",
+      "title": "MPEG ke OGG Online",
+      "h1": "MPEG ke OGG",
+      "desc": "Ambil audio dari video MPEG jadi OGG di browser. File tidak diunggah.",
+      "accept": ".mpg,.mpeg",
+      "inputs": "MPG, MPEG",
+      "formats": [
+        "ogg"
+      ],
+      "defaultFormat": "ogg",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "mpeg-ke-flac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MPEG ke FLAC",
+      "short": "Ambil audio MPEG jadi FLAC",
+      "title": "MPEG ke FLAC Online",
+      "h1": "MPEG ke FLAC",
+      "desc": "Ambil audio dari video MPEG jadi FLAC di browser. File tidak diunggah.",
+      "accept": ".mpg,.mpeg",
+      "inputs": "MPG, MPEG",
+      "formats": [
+        "flac"
+      ],
+      "defaultFormat": "flac",
+      "bitrate": false,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "mpeg-ke-wav",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MPEG ke WAV",
+      "short": "Ambil audio MPEG jadi WAV",
+      "title": "MPEG ke WAV Online",
+      "h1": "MPEG ke WAV",
+      "desc": "Ambil audio dari video MPEG jadi WAV di browser. File tidak diunggah.",
+      "accept": ".mpg,.mpeg",
+      "inputs": "MPG, MPEG",
+      "formats": [
+        "wav"
+      ],
+      "defaultFormat": "wav",
+      "bitrate": false,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "vob-ke-mp3",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "VOB ke MP3",
+      "short": "Ambil audio VOB jadi MP3",
+      "title": "VOB ke MP3 Online",
+      "h1": "VOB ke MP3",
+      "desc": "Ambil audio dari video VOB jadi MP3 di browser. File tidak diunggah.",
+      "accept": ".vob",
+      "inputs": "VOB",
+      "formats": [
+        "mp3"
+      ],
+      "defaultFormat": "mp3",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "vob-ke-aac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "VOB ke AAC",
+      "short": "Ambil audio VOB jadi AAC",
+      "title": "VOB ke AAC Online",
+      "h1": "VOB ke AAC",
+      "desc": "Ambil audio dari video VOB jadi AAC di browser. File tidak diunggah.",
+      "accept": ".vob",
+      "inputs": "VOB",
+      "formats": [
+        "aac"
+      ],
+      "defaultFormat": "aac",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "vob-ke-m4a",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "VOB ke M4A",
+      "short": "Ambil audio VOB jadi M4A",
+      "title": "VOB ke M4A Online",
+      "h1": "VOB ke M4A",
+      "desc": "Ambil audio dari video VOB jadi M4A di browser. File tidak diunggah.",
+      "accept": ".vob",
+      "inputs": "VOB",
+      "formats": [
+        "m4a"
+      ],
+      "defaultFormat": "m4a",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "vob-ke-ogg",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "VOB ke OGG",
+      "short": "Ambil audio VOB jadi OGG",
+      "title": "VOB ke OGG Online",
+      "h1": "VOB ke OGG",
+      "desc": "Ambil audio dari video VOB jadi OGG di browser. File tidak diunggah.",
+      "accept": ".vob",
+      "inputs": "VOB",
+      "formats": [
+        "ogg"
+      ],
+      "defaultFormat": "ogg",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "vob-ke-flac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "VOB ke FLAC",
+      "short": "Ambil audio VOB jadi FLAC",
+      "title": "VOB ke FLAC Online",
+      "h1": "VOB ke FLAC",
+      "desc": "Ambil audio dari video VOB jadi FLAC di browser. File tidak diunggah.",
+      "accept": ".vob",
+      "inputs": "VOB",
+      "formats": [
+        "flac"
+      ],
+      "defaultFormat": "flac",
+      "bitrate": false,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "vob-ke-wav",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "VOB ke WAV",
+      "short": "Ambil audio VOB jadi WAV",
+      "title": "VOB ke WAV Online",
+      "h1": "VOB ke WAV",
+      "desc": "Ambil audio dari video VOB jadi WAV di browser. File tidak diunggah.",
+      "accept": ".vob",
+      "inputs": "VOB",
+      "formats": [
+        "wav"
+      ],
+      "defaultFormat": "wav",
+      "bitrate": false,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "ts-ke-mp3",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "TS ke MP3",
+      "short": "Ambil audio TS jadi MP3",
+      "title": "TS ke MP3 Online",
+      "h1": "TS ke MP3",
+      "desc": "Ambil audio dari video TS jadi MP3 di browser. File tidak diunggah.",
+      "accept": ".ts",
+      "inputs": "TS",
+      "formats": [
+        "mp3"
+      ],
+      "defaultFormat": "mp3",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "ts-ke-aac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "TS ke AAC",
+      "short": "Ambil audio TS jadi AAC",
+      "title": "TS ke AAC Online",
+      "h1": "TS ke AAC",
+      "desc": "Ambil audio dari video TS jadi AAC di browser. File tidak diunggah.",
+      "accept": ".ts",
+      "inputs": "TS",
+      "formats": [
+        "aac"
+      ],
+      "defaultFormat": "aac",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "ts-ke-m4a",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "TS ke M4A",
+      "short": "Ambil audio TS jadi M4A",
+      "title": "TS ke M4A Online",
+      "h1": "TS ke M4A",
+      "desc": "Ambil audio dari video TS jadi M4A di browser. File tidak diunggah.",
+      "accept": ".ts",
+      "inputs": "TS",
+      "formats": [
+        "m4a"
+      ],
+      "defaultFormat": "m4a",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "ts-ke-ogg",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "TS ke OGG",
+      "short": "Ambil audio TS jadi OGG",
+      "title": "TS ke OGG Online",
+      "h1": "TS ke OGG",
+      "desc": "Ambil audio dari video TS jadi OGG di browser. File tidak diunggah.",
+      "accept": ".ts",
+      "inputs": "TS",
+      "formats": [
+        "ogg"
+      ],
+      "defaultFormat": "ogg",
+      "bitrate": true,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "ts-ke-flac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "TS ke FLAC",
+      "short": "Ambil audio TS jadi FLAC",
+      "title": "TS ke FLAC Online",
+      "h1": "TS ke FLAC",
+      "desc": "Ambil audio dari video TS jadi FLAC di browser. File tidak diunggah.",
+      "accept": ".ts",
+      "inputs": "TS",
+      "formats": [
+        "flac"
+      ],
+      "defaultFormat": "flac",
+      "bitrate": false,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "ts-ke-wav",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "TS ke WAV",
+      "short": "Ambil audio TS jadi WAV",
+      "title": "TS ke WAV Online",
+      "h1": "TS ke WAV",
+      "desc": "Ambil audio dari video TS jadi WAV di browser. File tidak diunggah.",
+      "accept": ".ts",
+      "inputs": "TS",
+      "formats": [
+        "wav"
+      ],
+      "defaultFormat": "wav",
+      "bitrate": false,
+      "notes": [
+        "Hanya audio yang diambil. Video dibuang.",
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
     }
   ]
 }

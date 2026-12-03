@@ -136,8 +136,14 @@
       if (b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0) return "ico";
       if (at(0, "RIFF") && at(8, "WEBP")) return "webp";
       if (at(0, "RIFF") && at(8, "WAVE")) return "wav";
+      if (at(0, "RIFF") && at(8, "AVI ")) return "avi";
       if (at(0, "%PDF")) return "pdf";
       if (at(0, "OggS")) return "ogg";
+      if (at(0, "FLV")) return "flv";
+      // ASF (WMV): GUID 3026B275
+      if (b[0] === 0x30 && b[1] === 0x26 && b[2] === 0xb2 && b[3] === 0x75) return "wmv";
+      // MPEG program stream (MPEG, MPG, VOB): 00 00 01 BA
+      if (b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0xba) return "mpg";
       if (at(0, "fLaC")) return "flac";
       // AAC ADTS: sync 0xFFF1 atau 0xFFF9 (layer 00, jadi bukan MP3)
       if (b[0] === 0xff && (b[1] === 0xf1 || b[1] === 0xf9)) return "aac";
@@ -154,15 +160,17 @@
       if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return extension === "webm" ? "webm" : "mkv";
       if (b[0] === 0x50 && b[1] === 0x4b) return extension === "ods" || extension === "odt" || extension === "odp" || extension === "epub" ? extension : "zip"; // docx, pptx, xlsx, ods, ODF
       if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0) return "ole"; // terenkripsi atau format lama
+      // MPEG-TS: paket diawali 0x47. Dikenali dari ekstensi, demuxer ffmpeg yang memastikan isinya.
+      if (extension === "ts" && b[0] === 0x47) return "ts";
       return "";
     });
   }
-  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP", tar: "TAR", epub: "EPUB", fb2: "FB2", mp4: "MP4", mov: "MOV", m4v: "M4V", "3gp": "3GP", webm: "WEBM", mkv: "MKV" };
+  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP", tar: "TAR", epub: "EPUB", fb2: "FB2", mp4: "MP4", mov: "MOV", m4v: "M4V", "3gp": "3GP", webm: "WEBM", mkv: "MKV", avi: "AVI", wmv: "WMV", flv: "FLV", mpg: "MPG", ts: "TS" };
   function allowedKinds(accept) {
     var out = {};
     accept.split(",").forEach(function (e) {
       e = e.replace(".", "");
-      var map = { jpeg: "jpg", heif: "heic", docx: "zip", pptx: "zip", xlsx: "zip", aac: "aac" };
+      var map = { jpeg: "jpg", heif: "heic", docx: "zip", pptx: "zip", xlsx: "zip", aac: "aac", mpeg: "mpg", vob: "mpg" };
       out[map[e] || e] = true;
       if (e === "m4a" || e === "aac") { out.m4a = true; out.aac = true; }
       if (e === "m4a") out.mp4 = true; // audio M4A bisa dibungkus MP4
@@ -741,9 +749,18 @@
     ogg: { codec: "libvorbis", mime: "audio/ogg", br: true },
     flac: { codec: "flac", mime: "audio/flac", br: false }
   };
+  // Durasi dibaca dari header lewat log ffmpeg. Perintah tanpa output sengaja gagal, log tetap memuat "Duration".
+  function probeSeconds(ff, name) {
+    var sec = 0, re = /Duration: (\d+):(\d+):([\d.]+)/;
+    function onLog(e) { var m = re.exec(e.message); if (m && !sec) sec = +m[1] * 3600 + +m[2] * 60 + +m[3]; }
+    function done() { ff.off("log", onLog); return sec; }
+    ff.on("log", onLog);
+    return ff.exec(["-i", name]).then(done, done);
+  }
   function audioConvert(item, o, ctx) {
-    var spec = AUDIO[o.format];
+    var spec = AUDIO[o.format], dur = 0;
     return audioDuration(item.file).then(function (d) {
+      dur = d;
       if (d > 600) throw KError(t("audioTooLong", { min: Math.round(d / 60) }));
       return getFFmpeg(ctx.note);
     }).then(function (ff) {
@@ -753,6 +770,12 @@
       var inName = "in." + (extOf(item.file.name) || "bin"), outName = "out." + o.format;
       return item.file.arrayBuffer().then(function (buf) {
         return ff.writeFile(inName, new Uint8Array(buf));
+      }).then(function () {
+        // Browser tidak membaca durasi AVI, WMV, FLV, MPEG, VOB, dan TS. Batas 10 menit dicek lewat ffmpeg.
+        if (dur > 0) return;
+        return probeSeconds(ff, inName).then(function (sec) {
+          if (sec > 600) throw KError(t("audioTooLong", { min: Math.round(sec / 60) }));
+        });
       }).then(function () {
         var args = ["-i", inName];
         if (o.ts > 0) args.push("-ss", String(o.ts));
