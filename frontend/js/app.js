@@ -117,6 +117,8 @@
     // File teks dikenali dari ekstensi (tidak ada tanda tangan khusus).
     var TEXT_EXTS = { csv: 1, txt: 1, tsv: 1, json: 1, jsonl: 1, ndjson: 1, xml: 1, html: 1, htm: 1, md: 1, markdown: 1, srt: 1, vtt: 1, ass: 1, ssa: 1, sbv: 1, yaml: 1, yml: 1, toml: 1, ini: 1, cfg: 1, env: 1, obj: 1, rtf: 1, gpx: 1, kml: 1, geojson: 1 };
     if (TEXT_EXTS[extension]) return Promise.resolve(extension);
+    // FB2 itu XML teks. Dikenali dari ekstensi, parser yang memastikan isinya benar.
+    if (extension === "fb2") return Promise.resolve("fb2");
     // STL bisa biner, jadi dikenali dari ekstensi. Parser yang memastikan isinya benar.
     if (extension === "stl") return Promise.resolve("stl");
     // SVG itu teks XML. Dikenali dari ekstensi. Decoder yang memastikan isinya benar.
@@ -146,12 +148,12 @@
         if (/^(heic|heix|hevc|hevx|heim|heis|mif1|msf1|heif)/.test(brand)) return "heic";
         return "m4a"; // M4A, MP4, isom, dll
       }
-      if (b[0] === 0x50 && b[1] === 0x4b) return extension === "ods" || extension === "odt" || extension === "odp" ? extension : "zip"; // docx, pptx, xlsx, ods, ODF
+      if (b[0] === 0x50 && b[1] === 0x4b) return extension === "ods" || extension === "odt" || extension === "odp" || extension === "epub" ? extension : "zip"; // docx, pptx, xlsx, ods, ODF
       if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0) return "ole"; // terenkripsi atau format lama
       return "";
     });
   }
-  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP", tar: "TAR" };
+  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP", tar: "TAR", epub: "EPUB", fb2: "FB2" };
   function allowedKinds(accept) {
     var out = {};
     accept.split(",").forEach(function (e) {
@@ -1124,7 +1126,183 @@
       return { text: mdPlainText(ln), level: 0 };
     });
   }
+  // ---------- e-book: EPUB dan FB2 jadi daftar blok (judul dan paragraf) ----------
+  var EBOOK_BLOCK = "p,div,li,h1,h2,h3,h4,h5,h6,blockquote,pre,dt,dd,figcaption,td,th,caption,tr,ul,ol,dl,table,section,article,header,footer,aside,figure,main";
+  var EBOOK_SKIP = /^(script|style|noscript|template|head|img|svg|math|nav|button|select|input|textarea|iframe|video|audio|object)$/;
+  var EBOOK_INLINE = /^(a|abbr|b|bdi|bdo|cite|code|data|dfn|em|font|i|ins|del|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|br)$/;
+  function squish(s) { return String(s).replace(/\s+/g, " ").trim(); }
+  function safeDecode(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+  // Byte XML dibaca sesuai deklarasi encoding (mis. windows-1251), default UTF-8.
+  function xmlBytesText(u8) {
+    var head = "";
+    for (var i = 0; i < Math.min(u8.length, 200); i++) head += String.fromCharCode(u8[i]);
+    var m = /encoding=["']([\w.-]+)["']/i.exec(head);
+    try { return new TextDecoder(m ? m[1] : "utf-8").decode(u8); }
+    catch (e) { return new TextDecoder("utf-8").decode(u8); }
+  }
+  // Teks mentah elemen: br jadi spasi, bagian yang dilewati dibuang.
+  function rawText(el) {
+    var s = "";
+    (function g(n) {
+      for (var c = n.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 3) s += c.nodeValue;
+        else if (c.nodeType === 1 && !EBOOK_SKIP.test(c.localName.toLowerCase())) {
+          if (c.localName.toLowerCase() === "br") s += " "; else g(c);
+        }
+      }
+    })(el);
+    return s;
+  }
+  // Blok dari HTML/XHTML. Elemen tanpa blok di dalamnya jadi satu paragraf (atau judul).
+  // Teks langsung di antara blok, dan elemen inline, ikut jadi paragraf sendiri.
+  function htmlBlocks(root, out) {
+    var buf = "";
+    function flush() { var t = squish(buf); if (t) out.push({ h: 0, t: t }); buf = ""; }
+    Array.prototype.forEach.call(root.childNodes, function (n) {
+      if (n.nodeType === 3) { buf += n.nodeValue; return; }
+      if (n.nodeType !== 1) return;
+      var tag = n.localName.toLowerCase();
+      if (EBOOK_SKIP.test(tag)) return;
+      if (EBOOK_INLINE.test(tag)) { buf += tag === "br" ? " " : rawText(n); return; }
+      flush();
+      if (n.querySelector(EBOOK_BLOCK)) { htmlBlocks(n, out); return; }
+      var t = squish(rawText(n));
+      if (t) out.push({ h: /^h[1-6]$/.test(tag) ? +tag.charAt(1) : 0, t: t });
+    });
+    flush();
+    return out;
+  }
+  function normPath(p) {
+    var st = [];
+    p.split("/").forEach(function (s) { if (s === "..") st.pop(); else if (s && s !== ".") st.push(s); });
+    return st.join("/");
+  }
+  function epubBlocks(file) {
+    var title = "";
+    return readZip(file, "EPUB").then(function (zip) {
+      var cf = zip.file("META-INF/container.xml");
+      if (!cf) throw KError("Ini bukan EPUB yang valid: META-INF/container.xml tidak ada.");
+      return cf.async("uint8array").then(function (cb) {
+        var cdoc = new DOMParser().parseFromString(xmlBytesText(cb), "application/xml");
+        var rf = cdoc.getElementsByTagNameNS("*", "rootfile")[0];
+        var opfPath = rf ? rf.getAttribute("full-path") : "";
+        var opf = opfPath ? zip.file(opfPath) : null;
+        if (!opf) throw KError("EPUB ini tidak punya file paket (OPF) yang bisa dibaca.");
+        return opf.async("uint8array").then(function (ob) {
+          var doc = new DOMParser().parseFromString(xmlBytesText(ob), "application/xml");
+          var tEl = doc.getElementsByTagNameNS("*", "title")[0];
+          title = tEl ? squish(tEl.textContent) : "";
+          var dir = opfPath.indexOf("/") >= 0 ? opfPath.slice(0, opfPath.lastIndexOf("/") + 1) : "";
+          var manifest = {};
+          Array.prototype.forEach.call(doc.getElementsByTagNameNS("*", "item"), function (it) { manifest[it.getAttribute("id")] = it.getAttribute("href"); });
+          var spine = Array.prototype.map.call(doc.getElementsByTagNameNS("*", "itemref"), function (r) { return manifest[r.getAttribute("idref")]; }).filter(Boolean);
+          if (!spine.length) throw KError("EPUB ini tidak punya isi (spine kosong).");
+          var blocks = [];
+          return spine.reduce(function (p, href) {
+            return p.then(function () {
+              var f = zip.file(normPath(dir + safeDecode(href)));
+              if (!f) return null;
+              return f.async("uint8array").then(function (b) {
+                var d = new DOMParser().parseFromString(xmlBytesText(b), "text/html");
+                htmlBlocks(d.body || d.documentElement, blocks);
+              });
+            });
+          }, Promise.resolve()).then(function () {
+            if (title) blocks.unshift({ h: 1, t: title });
+            if (!blocks.length) throw KError("Tidak ada teks di EPUB ini. Mungkin isinya gambar saja, atau dikunci DRM.");
+            return blocks;
+          });
+        });
+      });
+    });
+  }
+  // FB2: bagian (section) jadi judul bertingkat; p dan v jadi paragraf. Gambar dan binary dilewati.
+  function fb2Blocks(file) {
+    return file.arrayBuffer().then(function (buf) {
+      var doc = new DOMParser().parseFromString(xmlBytesText(new Uint8Array(buf)), "application/xml");
+      if (doc.querySelector("parsererror")) throw KError("FB2 ini tidak valid atau tidak lengkap.");
+      var root = doc.documentElement;
+      if (root.localName !== "FictionBook") throw KError("Ini bukan FB2 yang valid (elemen FictionBook tidak ada).");
+      var ti = root.getElementsByTagNameNS("*", "title-info")[0], title = "", blocks = [];
+      if (ti) { var bt = ti.getElementsByTagNameNS("*", "book-title")[0]; title = bt ? squish(bt.textContent) : ""; }
+      var bodies = Array.prototype.filter.call(root.children, function (c) { return c.localName === "body"; });
+      var main = bodies.filter(function (b) { return !b.getAttribute("name"); })[0] || bodies[0];
+      if (!main) throw KError("FB2 ini tidak punya isi (elemen body tidak ada).");
+      var fbText = function (el) {
+        var parts = [];
+        Array.prototype.forEach.call(el.children, function (k) { if (/^(p|v|text-author|subtitle)$/.test(k.localName)) parts.push(k.textContent); });
+        return squish(parts.length ? parts.join(" ") : el.textContent);
+      };
+      var push = function (h, t) { if (t) blocks.push({ h: h, t: t }); };
+      var walk = function (el, depth) {
+        Array.prototype.forEach.call(el.children, function (c) {
+          var t = c.localName;
+          if (t === "section") walk(c, depth + 1);
+          else if (t === "title") push(Math.min(Math.max(depth, 1), 6), fbText(c));
+          else if (t === "subtitle") push(Math.min(depth + 1, 6), fbText(c));
+          else if (t === "p" || t === "v" || t === "text-author") push(0, squish(c.textContent));
+          else if (t === "epigraph" || t === "poem" || t === "stanza" || t === "cite") walk(c, depth);
+        });
+      };
+      walk(main, 0);
+      if (title) blocks.unshift({ h: 1, t: title });
+      if (!blocks.length) throw KError("Tidak ada teks di FB2 ini.");
+      return blocks;
+    });
+  }
+  function blocksText(blocks) { return blocks.map(function (b) { return b.t; }).join("\n\n") + "\n"; }
+  function blocksHtml(blocks) {
+    return blocks.map(function (b) {
+      if (!b.h) return "<p>" + escHtml(b.t) + "</p>";
+      var n = Math.min(b.h, 6);
+      return "<h" + n + ">" + escHtml(b.t) + "</h" + n + ">";
+    }).join("\n");
+  }
+  function blocksDocx(blocks) {
+    return buildDocx(blocks.map(function (b) { return b.h ? { text: b.t, bold: true } : b.t; }));
+  }
+
   var docOps = {
+    "epub-to-txt": function (item, o, ctx) {
+      return epubBlocks(item.file).then(function (blocks) {
+        ctx.progress(1);
+        return textOut(item, "txt", blocksText(blocks), "text/plain;charset=utf-8", "Judul dan paragraf diambil. Gambar dan format tebal tidak ikut.");
+      });
+    },
+    "epub-to-html": function (item, o, ctx) {
+      return epubBlocks(item.file).then(function (blocks) {
+        ctx.progress(1);
+        return textOut(item, "html", htmlDoc(blocksHtml(blocks)), "text/html;charset=utf-8", "Judul dan paragraf diambil. Gambar dan gaya asli tidak ikut.");
+      });
+    },
+    "epub-to-docx": function (item, o, ctx) {
+      return epubBlocks(item.file).then(function (blocks) {
+        ctx.progress(1);
+        return blocksDocx(blocks).then(function (blob) {
+          return { blob: blob, name: baseName(item.file.name) + ".docx", note: "Judul jadi teks tebal. Gambar dan gaya asli tidak ikut." };
+        });
+      });
+    },
+    "fb2-to-txt": function (item, o, ctx) {
+      return fb2Blocks(item.file).then(function (blocks) {
+        ctx.progress(1);
+        return textOut(item, "txt", blocksText(blocks), "text/plain;charset=utf-8", "Judul dan paragraf diambil. Gambar dan catatan kaki tidak ikut.");
+      });
+    },
+    "fb2-to-html": function (item, o, ctx) {
+      return fb2Blocks(item.file).then(function (blocks) {
+        ctx.progress(1);
+        return textOut(item, "html", htmlDoc(blocksHtml(blocks)), "text/html;charset=utf-8", "Judul dan paragraf diambil. Gambar dan gaya asli tidak ikut.");
+      });
+    },
+    "fb2-to-docx": function (item, o, ctx) {
+      return fb2Blocks(item.file).then(function (blocks) {
+        ctx.progress(1);
+        return blocksDocx(blocks).then(function (blob) {
+          return { blob: blob, name: baseName(item.file.name) + ".docx", note: "Judul jadi teks tebal. Gambar dan gaya asli tidak ikut." };
+        });
+      });
+    },
     "odt-to-txt": function (item, o, ctx) {
       return readZip(item.file, "ODT").then(odfParas).then(function (paras) {
         if (!paras.length) throw KError("Tidak ada teks yang bisa diambil dari dokumen ini.");
