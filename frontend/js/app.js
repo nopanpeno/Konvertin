@@ -132,6 +132,8 @@
       if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpg";
       if (b[0] === 0x89 && at(1, "PNG")) return "png";
       if (at(0, "BM")) return "bmp";
+      // AIFF dan AIFC: FORM lalu AIFF atau AIFC
+      if (at(0, "FORM") && (at(8, "AIFF") || at(8, "AIFC"))) return "aiff";
       if (at(0, "GIF8")) return "gif";
       if (b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0) return "ico";
       if (at(0, "RIFF") && at(8, "WEBP")) return "webp";
@@ -165,12 +167,12 @@
       return "";
     });
   }
-  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP", tar: "TAR", epub: "EPUB", fb2: "FB2", mp4: "MP4", mov: "MOV", m4v: "M4V", "3gp": "3GP", webm: "WEBM", mkv: "MKV", avi: "AVI", wmv: "WMV", flv: "FLV", mpg: "MPG", ts: "TS" };
+  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP", tar: "TAR", epub: "EPUB", fb2: "FB2", mp4: "MP4", mov: "MOV", m4v: "M4V", "3gp": "3GP", webm: "WEBM", mkv: "MKV", avi: "AVI", wmv: "WMV", flv: "FLV", mpg: "MPG", ts: "TS", aiff: "AIFF" };
   function allowedKinds(accept) {
     var out = {};
     accept.split(",").forEach(function (e) {
       e = e.replace(".", "");
-      var map = { jpeg: "jpg", heif: "heic", docx: "zip", pptx: "zip", xlsx: "zip", aac: "aac", mpeg: "mpg", vob: "mpg" };
+      var map = { jpeg: "jpg", heif: "heic", docx: "zip", pptx: "zip", xlsx: "zip", aac: "aac", mpeg: "mpg", vob: "mpg", aif: "aiff" };
       out[map[e] || e] = true;
       if (e === "m4a" || e === "aac") { out.m4a = true; out.aac = true; }
       if (e === "m4a") out.mp4 = true; // audio M4A bisa dibungkus MP4
@@ -747,7 +749,8 @@
     m4a: { codec: "aac", mime: "audio/mp4", br: true },
     aac: { codec: "aac", mime: "audio/aac", br: true },
     ogg: { codec: "libvorbis", mime: "audio/ogg", br: true },
-    flac: { codec: "flac", mime: "audio/flac", br: false }
+    flac: { codec: "flac", mime: "audio/flac", br: false },
+    opus: { codec: "libopus", mime: "audio/ogg", br: true, ext: "ogg" } // Opus dalam kontainer Ogg
   };
   // Durasi dibaca dari header lewat log ffmpeg. Perintah tanpa output sengaja gagal, log tetap memuat "Duration".
   function probeSeconds(ff, name) {
@@ -767,7 +770,7 @@
       ctx.note("");
       ctx.setCancel(function () { ff.terminate(); ffState.ff = null; ffState.loading = null; });
       ffState.onProgress = ctx.progress;
-      var inName = "in." + (extOf(item.file.name) || "bin"), outName = "out." + o.format;
+      var inName = "in." + (extOf(item.file.name) || "bin"), outName = "out." + (spec.ext || o.format);
       return item.file.arrayBuffer().then(function (buf) {
         return ff.writeFile(inName, new Uint8Array(buf));
       }).then(function () {
@@ -972,6 +975,33 @@
         });
       });
     });
+  }
+  // Baris teks dibungkus sesuai lebar halaman. Karakter di luar WinAnsi (font Helvetica) diganti "?".
+  function wrapPdfLines(font, text, size, maxW) {
+    var out = [];
+    function w(s) { return font.widthOfTextAtSize(s, size); }
+    text.replace(/^﻿/, "").split(/\r?\n/).forEach(function (raw) {
+      var line = raw.replace(/\t/g, "    ").replace(/[^\x20-\x7E\xA0-\xFF€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/g, "?");
+      if (!line.trim()) { out.push(""); return; }
+      var cur = "";
+      line.split(" ").forEach(function (word) {
+        var t = cur ? cur + " " + word : word;
+        if (w(t) <= maxW) { cur = t; return; }
+        if (cur) out.push(cur);
+        // kata yang lebih lebar dari baris dipotong per karakter
+        while (w(word) > maxW && word.length > 1) {
+          var k = word.length;
+          while (k > 1 && w(word.slice(0, k)) > maxW) k--;
+          out.push(word.slice(0, k));
+          word = word.slice(k);
+        }
+        cur = word;
+      });
+      out.push(cur);
+    });
+    // Baris kosong di akhir tidak membuat halaman kosong.
+    while (out.length && !out[out.length - 1]) out.pop();
+    return out;
   }
   // ---- kompres DOCX/PPTX: gambar di word/media atau ppt/media diperkecil (meniru server) ----
   // Gambar diperkecil dengan canvas. PNG yang tidak perlu diperkecil dibiarkan.
@@ -1565,6 +1595,54 @@
         needText(text, "PDF ini tidak punya teks. Kemungkinan hasil scan, dan itu belum didukung karena butuh OCR.");
         ctx.progress(1);
         return textOut(item, "txt", text + "\n", "text/plain;charset=utf-8", pages.length + " halaman diambil. Gambar di dalam PDF tidak ikut.");
+      });
+    },
+    "pdf-html": function (item) {
+      var base = baseName(item.file.name);
+      return pdfPageLines(item.file).then(function (pages) {
+        needText(pages.map(function (p) { return p.join(""); }).join(""), "PDF ini tidak punya teks. Kemungkinan hasil scan, dan itu belum didukung karena butuh OCR.");
+        var body = pages.map(function (p, i) {
+          return '<section><h2>Halaman ' + (i + 1) + "</h2>" + p.map(function (l) { return "<p>" + escHtml(l) + "</p>"; }).join("") + "</section>";
+        }).join("\n");
+        var html = '<!DOCTYPE html><html lang="id"><meta charset="utf-8"><title>' + escHtml(base) + "</title><body>" + body + "</body></html>";
+        return textOut(item, "html", html, "text/html;charset=utf-8", pages.length + " halaman diambil. Tiap baris jadi paragraf. Gambar dan tata letak tidak ikut.");
+      });
+    },
+    "pdf-md": function (item) {
+      return pdfPageLines(item.file).then(function (pages) {
+        needText(pages.map(function (p) { return p.join(""); }).join(""), "PDF ini tidak punya teks. Kemungkinan hasil scan, dan itu belum didukung karena butuh OCR.");
+        // Awal baris yang bisa dibaca sebagai format Markdown di-escape.
+        var md = pages.map(function (p) {
+          return p.map(function (l) { return l.replace(/^(#+|>|[*+-])(?=\s)/, "\\$1").replace(/^(\d+)([.)])(?=\s)/, "$1\\$2"); }).join("\n\n");
+        }).join("\n\n---\n\n");
+        return textOut(item, "md", md + "\n", "text/markdown;charset=utf-8", pages.length + " halaman diambil. Pemisah --- menandai batas halaman. Gambar dan tata letak tidak ikut.");
+      });
+    },
+    "txt-to-pdf": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return item.file.text().then(function (text) {
+        needText(text, "File teks ini kosong.");
+        return loadPdfLib().then(function () {
+          var P = window.PDFLib;
+          return P.PDFDocument.create().then(function (doc) {
+            return doc.embedFont(P.StandardFonts.Helvetica).then(function (font) {
+              var size = 11, lineH = 15, margin = 56, W = 595.28, H = 841.89;
+              var rows = wrapPdfLines(font, text, size, W - 2 * margin);
+              var perPage = Math.floor((H - 2 * margin) / lineH);
+              if (!rows.length) doc.addPage([W, H]);
+              for (var i = 0; i < rows.length; i += perPage) {
+                var page = doc.addPage([W, H]);
+                rows.slice(i, i + perPage).forEach(function (row, j) {
+                  if (row) page.drawText(row, { x: margin, y: H - margin - size - j * lineH, size: size, font: font });
+                });
+              }
+              ctx.progress(1);
+              return doc.save();
+            });
+          });
+        }).then(function (bytes) {
+          return { blob: new Blob([bytes], { type: "application/pdf" }), name: base + ".pdf", note: "Font Helvetica. Karakter di luar Latin standar diganti tanda tanya." };
+        });
       });
     },
     "pdf-word": function (item, o, ctx) {
