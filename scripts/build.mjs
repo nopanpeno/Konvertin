@@ -133,6 +133,8 @@ ${body}
         <li><a href="${rootHref}tentang.html">Tentang</a></li>
         <li><a href="${rootHref}privasi.html">Kebijakan privasi</a></li>
         <li><a href="${rootHref}syarat.html">Syarat penggunaan</a></li>
+        <li><a href="${rootHref}bantuan.html">Bantuan</a></li>
+        <li><a href="${rootHref}blog.html">Blog</a></li>
         <li><a href="${rootHref}kontak.html">Kontak</a></li>
       </ul>
       <span>© ${new Date().getFullYear()} Konvertin</span>
@@ -755,6 +757,114 @@ write("kontak.html", layout({
 </div>`,
 }));
 
+write("bantuan.html", layout({
+  title: "Pusat bantuan | Konvertin", desc: "Panduan cepat: cara kerja, privasi file, pertanyaan umum, dan cara menghubungi Konvertin.", path: "/bantuan.html",
+  body: `<div class="wrap prose">
+<h1>Pusat bantuan</h1>
+<p>Pilih topik yang kamu butuhkan. Setiap panduan punya halaman sendiri supaya lebih fokus.</p>
+<h2>Topik</h2>
+<ul>
+<li><a href="./cara-kerja.html">Cara kerja konversi</a>: dari memilih tool sampai mengunduh hasil.</li>
+<li><a href="./privasi-file.html">Privasi file</a>: file yang diproses di browser dan yang lewat server.</li>
+<li><a href="./faq.html">Pertanyaan umum</a>: format, batas file, dan kualitas hasil.</li>
+<li><a href="./kontak.html">Kontak</a>: laporan masalah atau saran tool baru.</li>
+</ul>
+<h2>Belum menemukan solusinya?</h2>
+<p>Sertakan nama tool, format dan ukuran file, browser yang dipakai, dan pesan kesalahan yang muncul. Jangan kirim file pribadi atau rahasia.</p>
+</div>`,
+}));
+
+write("cara-kerja.html", layout({
+  title: "Cara kerja | Konvertin", desc: "Empat langkah memakai Konvertin, dan apa yang perlu diperhatikan sebelum mulai.", path: "/cara-kerja.html",
+  body: `<div class="wrap prose">
+<h1>Cara kerja</h1>
+<p>Alurnya sederhana. Tool browser bekerja di perangkatmu, tanpa antrean di server.</p>
+<h2>Empat langkah</h2>
+<ol>
+<li><b>Pilih tool.</b> Cari berdasarkan format di <a href="./#tool">daftar tool</a>. Tool yang bertanda Segera belum aktif di versi ini.</li>
+<li><b>Masukkan file.</b> Pilih file dari perangkat. Maksimal 10 file per proses. Batas ukuran tiap tool tertera di halamannya.</li>
+<li><b>Atur dan konversi.</b> Pilih format tujuan atau pengaturan lain yang tersedia, lalu klik konversi. Biarkan tab terbuka sampai proses selesai.</li>
+<li><b>Periksa dan unduh.</b> Periksa hasilnya, lalu unduh. Hasil tool browser tidak disimpan, jadi unduh sebelum menutup halaman.</li>
+</ol>
+<h2>Sebelum mulai</h2>
+<ul>
+<li>Pastikan format file sesuai daftar yang diterima tool.</li>
+<li>Mesin audio dimuat sekitar 30 MB pada pemakaian pertama. Mesin upscale gambar sekitar 3 MB.</li>
+<li>Biarkan tab terbuka sampai pemrosesan selesai.</li>
+<li>Periksa hasil, terutama tata letak konversi dokumen.</li>
+</ul>
+<p>Pertanyaan lain ada di <a href="./faq.html">pertanyaan umum</a>.</p>
+</div>`,
+}));
+
+write("privasi-file.html", layout({
+  title: "Privasi file | Konvertin", desc: "File mana yang diproses di browser, mana yang lewat server, dan kapan dihapus.", path: "/privasi-file.html",
+  body: `<div class="wrap prose">
+<h1>Privasi file</h1>
+<p>Ada dua jalur pemrosesan. Tool browser tidak mengirim file ke server. Tool server mengunggah file, lalu menghapusnya setelah selesai.</p>
+<h2>Tool browser</h2>
+<p>Gambar, audio, dokumen, spreadsheet, data, subtitle, dan peta diproses di perangkatmu. File sumber tidak dikirim ke server Konvertin. Mesin audio dan upscale gambar dimuat dari situs ini saat pertama dipakai.</p>
+<h2>Tool server</h2>
+<p>Tool yang memakai server mengunggah file ke backend Konvertin. File input dan hasil dihapus paling lama 1 jam setelah selesai. Nama file di penyimpanan diacak, dan isi file tidak dicatat di log. Di versi GitHub Pages, tool ini bertanda Segera sampai server tersedia.</p>
+<h2>Akun dan riwayat</h2>
+<p>Di versi dengan akun, riwayat hanya mencatat metadata: nama file, tool, format, ukuran, dan waktu. Isi file tidak disimpan di riwayat. Data riwayat dihapus setelah 365 hari.</p>
+<h2>Kendali di tanganmu</h2>
+<ul>
+<li>Tool browser tidak mengirim apa pun ke server, jadi tidak ada yang perlu dihapus dari server.</li>
+<li>Di versi dengan akun, menghapus akun menghapus identitas, riwayat, tiket bantuan, dan file akun. Catatan transaksi tetap ada tanpa identitas pribadi.</li>
+</ul>
+<p>Baca juga <a href="./privasi.html">kebijakan privasi</a> lengkap.</p>
+</div>`,
+}));
+
+write("faq.html", layout({
+  title: "Pertanyaan umum | Konvertin", desc: "Jawaban singkat soal akun, pengiriman file, format, batas, dan hasil konversi.", path: "/faq.html",
+  body: `<div class="wrap prose">
+<h1>Pertanyaan umum</h1>
+<p>Jawaban singkat. Untuk detail, buka halaman yang disebut di tiap jawaban.</p>
+<h2>Apakah harus membuat akun?</h2>
+<p>Tidak. Semua tool bisa dipakai tanpa akun. Di versi dengan akun, akun hanya menambah riwayat metadata.</p>
+<h2>Apakah file saya dikirim ke server?</h2>
+<p>Tool browser tidak. File diproses di perangkatmu. Tool yang memakai server mengunggah file dan menghapusnya paling lama 1 jam setelah selesai. Rincian ada di <a href="./privasi-file.html">privasi file</a>.</p>
+<h2>Format apa yang didukung?</h2>
+<p>Setiap tool punya daftar format masuk sendiri. Cek daftar itu di halaman tool. Label Segera berarti tool belum aktif di versi ini.</p>
+<h2>Berapa batas file dan jumlah prosesnya?</h2>
+<p>Maksimal 10 file dalam satu proses. Ukuran dibatasi oleh tiap tool, misalnya 20 MB untuk gambar. Rincian ada di tabel batas penggunaan di <a href="./#batas">beranda</a>.</p>
+<h2>Kenapa mesin audio dimuat lebih dulu?</h2>
+<p>Browser perlu memuat mesin audio sekitar 30 MB sebelum pemrosesan pertama. Unduhan ini biasanya hanya terjadi sekali. Waktunya bergantung pada jaringan dan perangkat.</p>
+<h2>Apakah PDF hasil scan bisa menjadi teks?</h2>
+<p>Belum. Ekstraksi teks PDF membaca teks yang sudah ada di dokumen, bukan gambar scan. Tata letak rumit, tabel, dan gambar juga tidak selalu dipertahankan.</p>
+<h2>Kenapa hasil kompresi tidak lebih kecil?</h2>
+<p>File yang sudah efisien mungkin tidak menyusut. PNG bersifat lossless. Kompres DOCX dan PPTX hanya memperkecil gambar JPG dan PNG di dalamnya, jadi file tanpa gambar hampir tidak berubah.</p>
+<h2>Bagaimana mengunduh ulang hasil?</h2>
+<p>Hasil tool browser tidak disimpan. Unduh sebelum menutup halaman. Hasil tool server tersedia selama 1 jam setelah selesai.</p>
+<h2>Ke mana melaporkan konversi yang gagal?</h2>
+<p>Buka <a href="./kontak.html">halaman kontak</a>. Sebutkan nama tool, format, ukuran file, browser, dan pesan kesalahan. Jangan kirim dokumen pribadi atau rahasia.</p>
+</div>`,
+}));
+
+write("blog.html", layout({
+  title: "Blog | Konvertin", desc: "Panduan praktis, penjelasan privasi, dan catatan produk Konvertin.", path: "/blog.html",
+  body: `<div class="wrap prose">
+<h1>Blog</h1>
+<p>Panduan praktis, penjelasan privasi, dan catatan produk. Baca sesuai kebutuhan, lalu buka tool yang relevan.</p>
+<article>
+<p class="muted">PRIVASI · 14 Oktober 2026</p>
+<h2>Kenapa konversi di browser berbeda</h2>
+<p>Tool browser memproses file sumber langsung di perangkatmu. Kamu tidak perlu mengirim foto atau dokumen ke layanan pemrosesan.</p>
+<p>Tool yang memakai server berbeda. File diunggah, diproses, lalu dihapus paling lama 1 jam setelah selesai. Label Di browser atau Server tertulis di setiap tool.</p>
+<p><a href="./privasi-file.html">Pahami privasi file</a></p>
+</article>
+<article>
+<p class="muted">PANDUAN · 8 Oktober 2026</p>
+<h2>HEIC ke JPG: mengurus foto iPhone</h2>
+<p>iPhone dapat menyimpan foto sebagai HEIC. Format ini efisien, tetapi tidak semua aplikasi, komputer lama, atau formulir menerimanya.</p>
+<p>Gunakan tool HEIC ke JPG, pilih foto, atur kualitas, lalu konversi. Periksa hasilnya sebelum menghapus file asli. Mengubah format tidak mengembalikan detail yang sudah hilang dari sumber.</p>
+<p><a href="./heic-ke-jpg/">Buka HEIC ke JPG</a></p>
+</article>
+</div>`,
+}));
+
 write("syarat.html", layout({
   title: "Syarat Penggunaan | Konvertin", desc: "Syarat memakai Konvertin.", path: "/syarat.html",
   body: `<div class="wrap prose">
@@ -781,7 +891,7 @@ window.KONVERTIN = {
 `);
 
 if (SITE_URL) {
-  const urls = ["/", ...tools.filter((t) => !isSoon(t)).map((t) => `/${t.slug}/`), "/tentang.html", "/privasi.html", "/syarat.html", "/kontak.html"];
+  const urls = ["/", ...tools.filter((t) => !isSoon(t)).map((t) => `/${t.slug}/`), "/tentang.html", "/privasi.html", "/syarat.html", "/kontak.html", "/bantuan.html", "/cara-kerja.html", "/privasi-file.html", "/faq.html", "/blog.html"];
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 }
 if (ADS_LIVE) write("ads.txt", `google.com, ${ADSENSE_ID.replace("ca-", "")}, DIRECT, f08c47fec0942fa0\n`);
