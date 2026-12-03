@@ -687,6 +687,292 @@
       ]
     },
     {
+      "slug": "aiff-ke-mp3",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AIFF ke MP3",
+      "short": "Ubah AIFF jadi MP3",
+      "title": "AIFF ke MP3 Online",
+      "h1": "AIFF ke MP3",
+      "desc": "Ubah AIFF jadi MP3 di browser. File tidak diunggah.",
+      "accept": ".aiff,.aif",
+      "inputs": "AIFF, AIF",
+      "formats": [
+        "mp3"
+      ],
+      "defaultFormat": "mp3",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil MP3 memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "aiff-ke-wav",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AIFF ke WAV",
+      "short": "Ubah AIFF jadi WAV",
+      "title": "AIFF ke WAV Online",
+      "h1": "AIFF ke WAV",
+      "desc": "Ubah AIFF jadi WAV di browser. File tidak diunggah.",
+      "accept": ".aiff,.aif",
+      "inputs": "AIFF, AIF",
+      "formats": [
+        "wav"
+      ],
+      "defaultFormat": "wav",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "aiff-ke-m4a",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AIFF ke M4A",
+      "short": "Ubah AIFF jadi M4A",
+      "title": "AIFF ke M4A Online",
+      "h1": "AIFF ke M4A",
+      "desc": "Ubah AIFF jadi M4A di browser. File tidak diunggah.",
+      "accept": ".aiff,.aif",
+      "inputs": "AIFF, AIF",
+      "formats": [
+        "m4a"
+      ],
+      "defaultFormat": "m4a",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil M4A memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "aiff-ke-aac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AIFF ke AAC",
+      "short": "Ubah AIFF jadi AAC",
+      "title": "AIFF ke AAC Online",
+      "h1": "AIFF ke AAC",
+      "desc": "Ubah AIFF jadi AAC di browser. File tidak diunggah.",
+      "accept": ".aiff,.aif",
+      "inputs": "AIFF, AIF",
+      "formats": [
+        "aac"
+      ],
+      "defaultFormat": "aac",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil AAC memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "aiff-ke-ogg",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AIFF ke OGG",
+      "short": "Ubah AIFF jadi OGG",
+      "title": "AIFF ke OGG Online",
+      "h1": "AIFF ke OGG",
+      "desc": "Ubah AIFF jadi OGG di browser. File tidak diunggah.",
+      "accept": ".aiff,.aif",
+      "inputs": "AIFF, AIF",
+      "formats": [
+        "ogg"
+      ],
+      "defaultFormat": "ogg",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OGG memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "aiff-ke-flac",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AIFF ke FLAC",
+      "short": "Ubah AIFF jadi FLAC",
+      "title": "AIFF ke FLAC Online",
+      "h1": "AIFF ke FLAC",
+      "desc": "Ubah AIFF jadi FLAC di browser. File tidak diunggah.",
+      "accept": ".aiff,.aif",
+      "inputs": "AIFF, AIF",
+      "formats": [
+        "flac"
+      ],
+      "defaultFormat": "flac",
+      "bitrate": false,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil FLAC tanpa kehilangan kualitas."
+      ]
+    },
+    {
+      "slug": "aiff-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AIFF ke OPUS",
+      "short": "Ubah AIFF jadi OPUS",
+      "title": "AIFF ke OPUS Online",
+      "h1": "AIFF ke OPUS",
+      "desc": "Ubah AIFF jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".aiff,.aif",
+      "inputs": "AIFF, AIF",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OPUS memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "mp3-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "MP3 ke OPUS",
+      "short": "Ubah MP3 jadi OPUS",
+      "title": "MP3 ke OPUS Online",
+      "h1": "MP3 ke OPUS",
+      "desc": "Ubah MP3 jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".mp3",
+      "inputs": "MP3",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OPUS memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "wav-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "WAV ke OPUS",
+      "short": "Ubah WAV jadi OPUS",
+      "title": "WAV ke OPUS Online",
+      "h1": "WAV ke OPUS",
+      "desc": "Ubah WAV jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".wav",
+      "inputs": "WAV",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OPUS memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "m4a-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "M4A ke OPUS",
+      "short": "Ubah M4A jadi OPUS",
+      "title": "M4A ke OPUS Online",
+      "h1": "M4A ke OPUS",
+      "desc": "Ubah M4A jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".m4a",
+      "inputs": "M4A",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OPUS memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "aac-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "AAC ke OPUS",
+      "short": "Ubah AAC jadi OPUS",
+      "title": "AAC ke OPUS Online",
+      "h1": "AAC ke OPUS",
+      "desc": "Ubah AAC jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".aac",
+      "inputs": "AAC",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OPUS memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "ogg-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "OGG ke OPUS",
+      "short": "Ubah OGG jadi OPUS",
+      "title": "OGG ke OPUS Online",
+      "h1": "OGG ke OPUS",
+      "desc": "Ubah OGG jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".ogg",
+      "inputs": "OGG",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OPUS memakai bitrate yang dipilih."
+      ]
+    },
+    {
+      "slug": "flac-ke-opus",
+      "cat": "audio",
+      "op": "audio-convert",
+      "side": "browser",
+      "name": "FLAC ke OPUS",
+      "short": "Ubah FLAC jadi OPUS",
+      "title": "FLAC ke OPUS Online",
+      "h1": "FLAC ke OPUS",
+      "desc": "Ubah FLAC jadi OPUS di browser. File tidak diunggah.",
+      "accept": ".flac",
+      "inputs": "FLAC",
+      "formats": [
+        "opus"
+      ],
+      "defaultFormat": "opus",
+      "bitrate": true,
+      "notes": [
+        "Batas gratis: 50 MB atau 10 menit per file.",
+        "Hasil OPUS memakai bitrate yang dipilih."
+      ]
+    },
+    {
       "slug": "wav-ke-mp3",
       "cat": "audio",
       "op": "audio-convert",
@@ -1423,6 +1709,65 @@
       "maxMB": 25,
       "warning": "PDF hasil scan (berupa gambar) belum didukung, karena butuh OCR.",
       "notes": []
+    },
+    {
+      "slug": "txt-ke-pdf",
+      "cat": "dokumen",
+      "op": "txt-to-pdf",
+      "side": "browser",
+      "name": "TXT ke PDF",
+      "short": "Teks polos jadi PDF",
+      "title": "TXT ke PDF Online",
+      "h1": "TXT ke PDF",
+      "desc": "Ubah file teks UTF-8 jadi PDF langsung di browser. File tidak diunggah ke server.",
+      "accept": ".txt",
+      "inputs": "TXT UTF-8",
+      "outExt": "pdf",
+      "maxMB": 20,
+      "notes": [
+        "Font Helvetica. Karakter di luar Latin standar diganti tanda tanya.",
+        "Baris panjang dibungkus. Halaman A4 dengan margin standar."
+      ]
+    },
+    {
+      "slug": "pdf-ke-html",
+      "cat": "dokumen",
+      "op": "pdf-html",
+      "side": "browser",
+      "name": "PDF ke HTML",
+      "short": "Teks dari PDF jadi HTML",
+      "title": "PDF ke HTML Online",
+      "h1": "PDF ke HTML",
+      "desc": "Ambil teks dari PDF jadi halaman HTML langsung di browser. File tidak diunggah ke server.",
+      "accept": ".pdf",
+      "inputs": "PDF",
+      "outExt": "html",
+      "maxMB": 25,
+      "warning": "PDF hasil scan (berupa gambar) belum didukung, karena butuh OCR.",
+      "notes": [
+        "Setiap halaman jadi bagian dengan judul Halaman N.",
+        "Gambar dan tata letak tidak ikut."
+      ]
+    },
+    {
+      "slug": "pdf-ke-md",
+      "cat": "dokumen",
+      "op": "pdf-md",
+      "side": "browser",
+      "name": "PDF ke Markdown",
+      "short": "Teks dari PDF jadi Markdown",
+      "title": "PDF ke Markdown Online",
+      "h1": "PDF ke Markdown",
+      "desc": "Ambil teks dari PDF jadi file Markdown langsung di browser. File tidak diunggah ke server.",
+      "accept": ".pdf",
+      "inputs": "PDF",
+      "outExt": "md",
+      "maxMB": 25,
+      "warning": "PDF hasil scan (berupa gambar) belum didukung, karena butuh OCR.",
+      "notes": [
+        "Pemisah --- menandai batas halaman.",
+        "Gambar dan tata letak tidak ikut."
+      ]
     },
     {
       "slug": "word-ke-txt",
