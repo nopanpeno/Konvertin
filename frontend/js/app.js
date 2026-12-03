@@ -146,14 +146,18 @@
         var brand = String.fromCharCode(b[8], b[9], b[10], b[11]);
         if (brand === "avif" || brand === "avis") return "avif";
         if (/^(heic|heix|hevc|hevx|heim|heis|mif1|msf1|heif)/.test(brand)) return "heic";
-        return "m4a"; // M4A, MP4, isom, dll
+        // Video MP4, MOV, M4V, 3GP punya brand yang sama dengan M4A. Dibedakan dari ekstensi. Decoder yang memastikan isinya.
+        if (["mp4", "mov", "m4v", "3gp"].indexOf(extension) >= 0) return extension;
+        return "m4a"; // M4A, isom, dll
       }
+      // Matroska dan WebM (EBML). Dibedakan dari ekstensi.
+      if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return extension === "webm" ? "webm" : "mkv";
       if (b[0] === 0x50 && b[1] === 0x4b) return extension === "ods" || extension === "odt" || extension === "odp" || extension === "epub" ? extension : "zip"; // docx, pptx, xlsx, ods, ODF
       if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0) return "ole"; // terenkripsi atau format lama
       return "";
     });
   }
-  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP", tar: "TAR", epub: "EPUB", fb2: "FB2" };
+  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP", tar: "TAR", epub: "EPUB", fb2: "FB2", mp4: "MP4", mov: "MOV", m4v: "M4V", "3gp": "3GP", webm: "WEBM", mkv: "MKV" };
   function allowedKinds(accept) {
     var out = {};
     accept.split(",").forEach(function (e) {
@@ -161,6 +165,7 @@
       var map = { jpeg: "jpg", heif: "heic", docx: "zip", pptx: "zip", xlsx: "zip", aac: "aac" };
       out[map[e] || e] = true;
       if (e === "m4a" || e === "aac") { out.m4a = true; out.aac = true; }
+      if (e === "m4a") out.mp4 = true; // audio M4A bisa dibungkus MP4
     });
     return out;
   }
