@@ -2,28 +2,28 @@
 
 Konverter file serbaguna. Sebagian besar tool jalan di browser, jadi file tidak dikirim ke server.
 
-Status: **252 tool** terdaftar. 249 jalan di browser, 3 memakai server. Daftar lengkapnya ada di `scripts/tools.json`.
+Status: **289 tool** terdaftar. 286 jalan di browser, 3 memakai server. Daftar lengkapnya ada di `scripts/tools.json`.
 
 | Kategori | Total | Di browser | Server |
 |----------|------:|-----------:|-------:|
+| Audio | 134 | 134 | 0 |
 | Gambar | 27 | 27 | 0 |
-| Audio | 103 | 103 | 0 |
-| Dokumen | 32 | 31 | 1 |
-| E-book | 6 | 6 | 0 |
-| Presentasi | 3 | 2 | 1 |
-| Kompres | 5 | 4 | 1 |
+| Dokumen | 35 | 34 | 1 |
 | Spreadsheet | 13 | 13 | 0 |
 | Data | 21 | 21 | 0 |
 | Subtitle | 20 | 20 | 0 |
-| Peta (GPX, KML, GeoJSON, CSV) | 11 | 11 | 0 |
+| Geo | 11 | 11 | 0 |
+| E-book | 8 | 8 | 0 |
+| Kompres | 5 | 4 | 1 |
+| Presentasi | 3 | 2 | 1 |
+| Arsip | 6 | 6 | 0 |
 | Metadata | 3 | 3 | 0 |
-| Arsip | 5 | 5 | 0 |
 | 3D | 2 | 2 | 0 |
 | Keamanan | 1 | 1 | 0 |
-| **Total** | **252** | **249** | **3** |
+| **Total** | **289** | **286** | **3** |
 
 ## Browser atau server
-- **Browser (249 tool):** file dibaca dan diproses di perangkatmu. File tidak diunggah ke server Konvertin. Mesin audio (ffmpeg.wasm) dan upscaler gambar dimuat dari situs ini sendiri (`vendor/`).
+- **Browser (286 tool):** file dibaca dan diproses di perangkatmu. File tidak diunggah ke server Konvertin. Mesin audio (ffmpeg.wasm) dan upscaler gambar dimuat dari situs ini sendiri (`vendor/`).
 - **Server (3 tool):** `word-ke-pdf`, `pptx-ke-pdf`, dan `kompres-pdf` mengunggah file ke API, lalu file hasil dihapus paling lama 1 jam. Di GitHub Pages tool ini bertanda **Segera** sampai `KONVERTIN_API_BASE` diisi (lihat bagian Render di bawah).
 - Jika `FFMPEG_CORE_BASE` diisi saat build, mesin audio diambil dari host itu, dan halaman privasi menyebutnya.
 
@@ -114,10 +114,9 @@ Endpoint akun utama: `POST /api/auth/register`, `POST /api/auth/login`, `POST /a
 - Upload langsung ke API, polling status (belum SSE).
 
 ## Sebelum rilis (TODO)
-- Kontak: set env `EMAIL` saat build ke alamat resmi. Default di `scripts/build.mjs` masih alamat pribadi. Isi `SITE_URL` untuk sitemap, lalu build ulang.
+- Kontak: set env `EMAIL` saat build ke alamat resmi. Tanpa `EMAIL`, halaman privasi memakai teks umum tanpa alamat. Isi `SITE_URL` untuk sitemap, lalu build ulang.
 - Tes otomatis: tool browser belum punya tes di repo. Pengujian sejauh ini manual dengan Playwright (Chromium). Prioritas: audio (D) dan HEIC (B2). Tes backend ada di `backend/tests/`.
 - Lisensi: belum ada file lisensi untuk heic2any, JSZip, dan ffmpeg di `frontend/vendor/`.
 - SheetJS di `frontend/vendor/` masih 0.18.5, yang punya celah keamanan yang sudah diperbaiki di versi lebih baru. Upgrade, lalu tes ulang tool xlsx dan csv.
-- Bagian akun menyebut `.env.example`, tetapi file itu belum ada di repo. Tambahkan file itu atau perbarui instruksinya.
 - HTTPS lewat reverse proxy, uji beban, Sentry, wireframe/warna aksen final.
 - Iklan hanya di Fase 4 (slot `ad-slot` sudah ada di template, aktif dengan `ADS=1`).

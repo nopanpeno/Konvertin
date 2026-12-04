@@ -1,7 +1,7 @@
 // Bangun halaman statis dari tools.json.
 // Pakai: node scripts/build.mjs
 // Output: frontend/. API_BASE="/" mengaktifkan tool server dan UI akun satu origin; kosong = build GitHub Pages tanpa UI akun dan tool server berlabel Segera.
-// Env opsional lain: API_BASE (URL backend), ADS=1 + ADSENSE_ID + ADSENSE_SLOT (iklan), SITE_URL (untuk sitemap), EMAIL (email kontak asli; default novankaresa@students.amikom.ac.id)
+// Env opsional lain: API_BASE (URL backend), ADS=1 + ADSENSE_ID + ADSENSE_SLOT (iklan), SITE_URL (untuk sitemap), EMAIL (email kontak asli; kosong = halaman privasi tanpa alamat)
 // FFMPEG_CORE_BASE: URL unduhan mesin audio. Kosong/tidak diisi = pakai salinan lokal di vendor/ffmpeg-core/ (tanpa CDN pihak ketiga).
 import { readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -30,7 +30,7 @@ const ACCOUNT_UI = API_BASE === "/";
 const STATIC_MODE = !API_BASE;
 const ADS = process.env.ADS === "1";
 const SITE_URL = (process.env.SITE_URL || "").replace(/\/$/, "");
-const EMAIL = process.env.EMAIL || "novankaresa@students.amikom.ac.id";
+const EMAIL = process.env.EMAIL || "";
 // AdSense: ADS=1 + ADSENSE_ID (ca-pub-...) memuat skrip dan menulis ads.txt. ADSENSE_SLOT (angka) menampilkan satu unit iklan di bawah daftar file.
 // Catatan: sebelum iklan benar-benar hidup untuk pengunjung EEA/UK, pasang banner persetujuan cookie.
 const ADSENSE_ID = /^ca-pub-\d+$/.test(process.env.ADSENSE_ID || "") ? process.env.ADSENSE_ID : "";
@@ -716,7 +716,7 @@ ${ACCOUNT_UI ? `<p>Kamu dapat memakai tool tanpa akun. Sistem mencatat jumlah ko
 <h2>Iklan dan cookie</h2>
 <p>Situs ini direncanakan menampilkan iklan lewat Google AdSense. Saat iklan aktif, Google dapat memakai cookie untuk menampilkan iklan, dan kami akan menampilkan banner persetujuan cookie. Bagian ini harus diperbarui saat iklan dipasang.</p>
 <h2>Kontak</h2>
-<p>Pertanyaan soal privasi: ${EMAIL}.</p>
+${EMAIL ? `<p>Pertanyaan soal privasi: ${EMAIL}.</p>` : "<p>Pertanyaan soal privasi: hubungi pengelola situs ini.</p>"}
 </div>`,
 }));
 
