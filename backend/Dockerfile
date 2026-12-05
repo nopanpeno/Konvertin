@@ -1,3 +1,11 @@
+# Frontend dibangun di tahap sendiri dengan API_BASE="/" supaya halaman akun, dashboard, dan tool server aktif satu origin.
+FROM node:24-slim AS web
+WORKDIR /web
+COPY package.json ./
+COPY scripts ./scripts
+COPY frontend ./frontend
+RUN npm run build
+
 FROM python:3.12-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
       libreoffice-writer libreoffice-impress libreoffice-calc poppler-utils \
@@ -7,7 +15,7 @@ WORKDIR /srv
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app ./app
-COPY frontend /srv/frontend
+COPY --from=web /web/frontend /srv/frontend
 RUN useradd -m -u 10001 konvertin && mkdir -p /data && chown konvertin /data
 USER konvertin
 ENV KONVERTIN_DATA_DIR=/data KONVERTIN_FRONTEND_DIR=/srv/frontend
