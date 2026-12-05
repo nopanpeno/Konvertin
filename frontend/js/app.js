@@ -1198,7 +1198,7 @@
     return "{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Arial;}}\\f0\\fs22\n" + body + "\n}";
   }
   // Markdown: judul dan daftar dipakai. Format lain jadi teks biasa.
-  function mdPlainText(s) { return s.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*([^*\s][^*]*?)\*/g, "$1").replace(/`([^`]+)`/g, "$1").trim(); }
+  function mdPlainText(s) { return s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*([^*\s][^*]*?)\*/g, "$1").replace(/`([^`]+)`/g, "$1").trim(); }
   function mdToParas(src) {
     return needText(src, "File Markdown ini kosong.").replace(/\r/g, "").split("\n").map(function (ln) {
       var h = /^(#{1,6})\s+(.*)$/.exec(ln);
@@ -1344,6 +1344,49 @@
     return buildDocx(blocks.map(function (b) { return b.h ? { text: b.t, bold: true } : b.t; }));
   }
 
+  // ---------- EPUB 3 minimal: mimetype, container, paket OPF, nav, dan satu file per bab ----------
+  // Blok { h, t } sama dengan e-book: h 0 jadi paragraf, h 1..6 jadi judul.
+  function htmlParas(t) {
+    var doc = new DOMParser().parseFromString(needText(t, "File HTML ini kosong."), "text/html");
+    doc.querySelectorAll("script,style,noscript,template").forEach(function (el) { el.remove(); });
+    var blocks = [];
+    htmlBlocks(doc.body || doc.documentElement, blocks);
+    return { title: squish(doc.title || ""), blocks: blocks };
+  }
+  function blocksXhtml(blocks) {
+    return blocks.map(function (b) {
+      if (!b.h) return "<p>" + escXml(b.t) + "</p>";
+      var n = Math.min(b.h, 6);
+      return "<h" + n + ">" + escXml(b.t) + "</h" + n + ">";
+    }).join("\n");
+  }
+  function xhtmlPage(title, body) {
+    return '<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id"><head><meta charset="utf-8"/><title>' + escXml(title) + "</title></head><body>" + body + "</body></html>";
+  }
+  // chapters: [{ title, blocks }]. Judul bab dipakai di daftar isi (nav).
+  function buildEpub(title, chapters) {
+    return loadJSZip().then(function () {
+      var uid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);
+      var now = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+      var manifest = "", spine = "", toc = "";
+      var zip = new window.JSZip();
+      zip.file("mimetype", "application/epub+zip", { compression: "STORE" });
+      zip.file("META-INF/container.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
+      chapters.forEach(function (ch, i) {
+        var href = "text/ch" + (i + 1) + ".xhtml";
+        zip.file("OEBPS/" + href, xhtmlPage(ch.title, blocksXhtml(ch.blocks)));
+        manifest += '<item id="c' + (i + 1) + '" href="' + href + '" media-type="application/xhtml+xml"/>\n';
+        spine += '<itemref idref="c' + (i + 1) + '"/>\n';
+        toc += '<li><a href="' + href + '">' + escXml(ch.title) + "</a></li>\n";
+      });
+      zip.file("OEBPS/nav.xhtml", '<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="id" lang="id"><head><meta charset="utf-8"/><title>Daftar isi</title></head><body><nav epub:type="toc"><ol>\n' + toc + "</ol></nav></body></html>");
+      zip.file("OEBPS/content.opf", '<?xml version="1.0" encoding="utf-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="id">\n' +
+        '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">urn:uuid:' + uid + "</dc:identifier><dc:title>" + escXml(title) + "</dc:title><dc:language>id</dc:language><meta property=\"dcterms:modified\">" + now + "</meta></metadata>\n" +
+        '<manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>\n' + manifest + "</manifest>\n<spine>\n" + spine + "</spine>\n</package>");
+      return zip.generateAsync({ type: "blob", mimeType: "application/epub+zip", compression: "DEFLATE" });
+    });
+  }
+
   var docOps = {
     "epub-to-txt": function (item, o, ctx) {
       return epubBlocks(item.file).then(function (blocks) {
@@ -1383,6 +1426,71 @@
         return blocksDocx(blocks).then(function (blob) {
           return { blob: blob, name: baseName(item.file.name) + ".docx", note: "Judul jadi teks tebal. Gambar dan gaya asli tidak ikut." };
         });
+      });
+    },
+    "odt-to-pdf": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return readZip(item.file, "ODT").then(odfParas).then(function (paras) {
+        var text = needText(paras.map(function (p) { return p.text; }).join("\n"), "Tidak ada teks yang bisa diambil dari dokumen ini.");
+        return textToPdfBytes(text, ctx);
+      }).then(function (bytes) {
+        return { blob: new Blob([bytes], { type: "application/pdf" }), name: base + ".pdf", note: "Teks disalin ke PDF. Gambar, tabel bergaya, dan tata letak tidak ikut. Font Helvetica." };
+      });
+    },
+    "odp-to-pdf": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return readZip(item.file, "ODP").then(odpSlides).then(function (slides) {
+        var parts = [];
+        slides.forEach(function (lines, i) { if (lines.length) parts.push("Slide " + (i + 1) + "\n" + lines.join("\n")); });
+        return textToPdfBytes(needText(parts.join("\n\n"), "Tidak ada teks yang bisa diambil dari presentasi ini."), ctx);
+      }).then(function (bytes) {
+        return { blob: new Blob([bytes], { type: "application/pdf" }), name: base + ".pdf", note: "Teks tiap slide disalin dan diberi nomor. Gambar, grafik, dan catatan pembicara tidak ikut. Font Helvetica." };
+      });
+    },
+    "md-to-pdf": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return item.file.text().then(function (t) {
+        var lines = mdToParas(t).map(function (p) { return p.text; });
+        return textToPdfBytes(needText(lines.join("\n"), "File Markdown ini kosong."), ctx);
+      }).then(function (bytes) {
+        return { blob: new Blob([bytes], { type: "application/pdf" }), name: base + ".pdf", note: "Judul dan daftar dipakai sebagai teks biasa. Tautan, tabel, dan gambar tidak ikut. Font Helvetica." };
+      });
+    },
+    "html-to-epub": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return item.file.text().then(function (t) {
+        var p = htmlParas(t);
+        if (!p.blocks.length) throw KError("Tidak ada teks di HTML ini.");
+        return buildEpub(p.title || base, [{ title: p.title || base, blocks: p.blocks }]);
+      }).then(function (blob) {
+        ctx.progress(1);
+        return { blob: blob, name: base + ".epub", note: "Judul dan paragraf diambil. Gambar, gaya, dan skrip tidak ikut." };
+      });
+    },
+    "md-to-epub": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return item.file.text().then(function (t) {
+        var blocks = mdToParas(t).filter(function (p) { return p.text; }).map(function (p) { return { h: p.bold ? p.level : 0, t: p.text }; });
+        if (!blocks.length) throw KError("File Markdown ini kosong.");
+        return buildEpub(base, [{ title: base, blocks: blocks }]);
+      }).then(function (blob) {
+        ctx.progress(1);
+        return { blob: blob, name: base + ".epub", note: "Judul dan daftar dipakai. Tautan, tabel, dan gambar jadi teks biasa." };
+      });
+    },
+    "pdf-to-epub": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return pdfPageLines(item.file).then(function (pages) {
+        needText(pages.map(function (p) { return p.join(""); }).join(""), "PDF ini tidak punya teks. Kemungkinan hasil scan, dan itu belum didukung karena butuh OCR.");
+        var chapters = [];
+        pages.forEach(function (lines, i) {
+          if (!lines.length) return;
+          chapters.push({ title: "Halaman " + (i + 1), blocks: lines.map(function (l) { return { h: 0, t: l }; }) });
+        });
+        return buildEpub(base, chapters);
+      }).then(function (blob) {
+        ctx.progress(1);
+        return { blob: blob, name: base + ".epub", note: "Tiap halaman PDF jadi satu bab. Tiap baris jadi paragraf. Gambar dan tata letak tidak ikut." };
       });
     },
     "odt-to-txt": function (item, o, ctx) {
