@@ -837,6 +837,34 @@
       return out;
     });
   }
+  // Tabel DOCX (tabel level atas saja): tiap baris jadi daftar sel, tiap sel teks paragrafnya.
+  function docxTables(zip) {
+    var entry = zip.file("word/document.xml");
+    if (!entry) throw KError("File ini bukan DOCX yang valid.");
+    return entry.async("string").then(function (xml) {
+      var doc = new DOMParser().parseFromString(xml, "application/xml");
+      if (doc.querySelector("parsererror")) throw KError("Isi DOCX rusak.");
+      var W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+      var kids = function (el, name) {
+        return Array.prototype.filter.call(el.childNodes, function (c) { return c.nodeType === 1 && c.localName === name && c.namespaceURI === W; });
+      };
+      var cellText = function (tc) {
+        return kids(tc, "p").map(function (p) {
+          return Array.prototype.filter.call(p.getElementsByTagNameNS(W, "*"), function (e) { return /^(t|br|tab)$/.test(e.localName); }).map(function (e) {
+            return e.localName === "t" ? e.textContent : e.localName === "br" ? "\n" : "\t";
+          }).join("");
+        }).filter(function (x) { return x.trim(); }).join("\n");
+      };
+      var nested = function (tbl) {
+        for (var n = tbl.parentNode; n; n = n.parentNode) if (n.localName === "tc" && n.namespaceURI === W) return true;
+        return false;
+      };
+      var tables = Array.prototype.filter.call(doc.getElementsByTagNameNS(W, "tbl"), function (t) { return !nested(t); });
+      return tables.map(function (tbl) {
+        return kids(tbl, "tr").map(function (tr) { return kids(tr, "tc").map(cellText); });
+      }).filter(function (rows) { return rows.length; });
+    });
+  }
   // Teks tiap slide PPTX: [[teks, teks, ...], ...] berurutan sesuai nomor slide.
   function pptxSlides(zip) {
     var names = Object.keys(zip.files).filter(function (n) { return /^ppt\/slides\/slide\d+\.xml$/i.test(n); })
@@ -1491,6 +1519,49 @@
       }).then(function (blob) {
         ctx.progress(1);
         return { blob: blob, name: base + ".epub", note: "Tiap halaman PDF jadi satu bab. Tiap baris jadi paragraf. Gambar dan tata letak tidak ikut." };
+      });
+    },
+    "docx-excel": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return readZip(item.file, "DOCX").then(function (zip) {
+        return docxTables(zip).then(function (tables) {
+          if (tables.length) return { sheets: tables.map(function (rows, i) { return { name: "Tabel " + (i + 1), rows: rows }; }), fromText: false };
+          return docxParas(zip).then(function (paras) {
+            if (!paras.length) return { sheets: [], fromText: false };
+            return { sheets: [{ name: "Teks", rows: paras.map(function (p) { return [p.text]; }) }], fromText: true };
+          });
+        });
+      }).then(function (res) {
+        if (!res.sheets.length) throw KError("Tidak ada tabel atau teks yang bisa diambil dari DOCX ini.");
+        return loadXlsx().then(function () {
+          var wb = window.XLSX.utils.book_new();
+          res.sheets.forEach(function (sh) { window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(sh.rows), sh.name); });
+          ctx.progress(0.8);
+          var buf = window.XLSX.write(wb, { type: "array", bookType: "xlsx" });
+          ctx.progress(1);
+          var note = res.fromText
+            ? "Tidak ada tabel, jadi tiap paragraf jadi satu baris di lembar Teks."
+            : res.sheets.length + " tabel jadi lembar terpisah. Teks di luar tabel tidak ikut. Gambar dan format sel tidak disalin.";
+          return { blob: new Blob([buf], { type: XLSX_MIME }), name: base + ".xlsx", note: note };
+        });
+      });
+    },
+    "pptx-docx": function (item, o, ctx) {
+      var base = baseName(item.file.name);
+      return readZip(item.file, "PPTX").then(pptxSlides).then(function (slides) {
+        var lines = [];
+        slides.forEach(function (texts, i) {
+          if (!texts.length) return;
+          if (lines.length) lines.push("");
+          lines.push({ text: "Slide " + (i + 1), bold: true });
+          texts.forEach(function (t) { lines.push(t); });
+        });
+        if (!lines.length) throw KError("Tidak ada teks yang bisa diambil dari presentasi ini.");
+        ctx.progress(0.7);
+        return buildDocx(lines).then(function (blob) {
+          ctx.progress(1);
+          return { blob: blob, name: base + ".docx", note: slides.length + " slide diambil. Gambar, animasi, dan catatan presenter tidak ikut." };
+        });
       });
     },
     "odt-to-txt": function (item, o, ctx) {

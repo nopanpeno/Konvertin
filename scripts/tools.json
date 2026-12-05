@@ -2204,6 +2204,25 @@
       ]
     },
     {
+      "slug": "docx-ke-excel",
+      "cat": "dokumen",
+      "op": "docx-excel",
+      "side": "browser",
+      "name": "DOCX ke XLSX",
+      "short": "Tabel DOCX jadi XLSX",
+      "title": "DOCX ke XLSX Online",
+      "h1": "DOCX ke XLSX",
+      "desc": "Ambil tabel dari dokumen DOCX jadi file XLSX langsung di browser. File tidak diunggah ke server.",
+      "accept": ".docx",
+      "inputs": "DOCX",
+      "outExt": "xlsx",
+      "maxMB": 25,
+      "notes": [
+        "Tiap tabel jadi lembar terpisah. Jika tidak ada tabel, paragraf jadi baris di lembar Teks.",
+        "Teks di luar tabel tidak ikut ketika dokumen punya tabel. Gambar dan format sel tidak disalin."
+      ]
+    },
+    {
       "slug": "kompres-pdf",
       "cat": "kompres",
       "op": "server",
@@ -2496,6 +2515,25 @@
       "maxMB": 25,
       "notes": [
         "Gambar, animasi, catatan presenter, dan tata letak tidak disalin."
+      ]
+    },
+    {
+      "slug": "pptx-ke-docx",
+      "cat": "presentasi",
+      "op": "pptx-docx",
+      "side": "browser",
+      "name": "PPTX ke DOCX",
+      "short": "Teks slide PPTX jadi DOCX",
+      "title": "PPTX ke DOCX Online",
+      "h1": "PPTX ke DOCX",
+      "desc": "Ambil teks dari slide PPTX jadi dokumen DOCX langsung di browser. File tidak diunggah ke server.",
+      "accept": ".pptx",
+      "inputs": "PPTX",
+      "outExt": "docx",
+      "maxMB": 25,
+      "notes": [
+        "Tiap slide diberi judul Slide N, lalu teksnya jadi paragraf.",
+        "Gambar, animasi, dan catatan presenter tidak ikut."
       ]
     },
     {
