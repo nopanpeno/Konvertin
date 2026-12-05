@@ -2,11 +2,12 @@
 
 Konverter file serbaguna. Sebagian besar tool jalan di browser, jadi file tidak dikirim ke server.
 
-Status: **297 tool** terdaftar. 294 jalan di browser, 3 memakai server. Daftar lengkapnya ada di `scripts/tools.json`.
+Status: **345 tool** terdaftar. 342 jalan di browser, 3 memakai server. Daftar lengkapnya ada di `scripts/tools.json`.
 
 | Kategori | Total | Di browser | Server |
 |----------|------:|-----------:|-------:|
 | Audio | 134 | 134 | 0 |
+| Video | 48 | 48 | 0 |
 | Gambar | 27 | 27 | 0 |
 | Dokumen | 38 | 37 | 1 |
 | Spreadsheet | 13 | 13 | 0 |
@@ -20,10 +21,10 @@ Status: **297 tool** terdaftar. 294 jalan di browser, 3 memakai server. Daftar l
 | Metadata | 3 | 3 | 0 |
 | 3D | 2 | 2 | 0 |
 | Keamanan | 1 | 1 | 0 |
-| **Total** | **297** | **294** | **3** |
+| **Total** | **345** | **342** | **3** |
 
 ## Browser atau server
-- **Browser (294 tool):** file dibaca dan diproses di perangkatmu. File tidak diunggah ke server Konvertin. Mesin audio (ffmpeg.wasm) dan upscaler gambar dimuat dari situs ini sendiri (`vendor/`).
+- **Browser (342 tool):** file dibaca dan diproses di perangkatmu. File tidak diunggah ke server Konvertin. Mesin audio dan video (ffmpeg.wasm) dan upscaler gambar dimuat dari situs ini sendiri (`vendor/`).
 - **Server (3 tool):** `word-ke-pdf`, `pptx-ke-pdf`, dan `kompres-pdf` mengunggah file ke API, lalu file hasil dihapus paling lama 1 jam. Di GitHub Pages tool ini bertanda **Segera** sampai `KONVERTIN_API_BASE` diisi (lihat bagian Render di bawah).
 - Jika `FFMPEG_CORE_BASE` diisi saat build, mesin audio diambil dari host itu, dan halaman privasi menyebutnya.
 

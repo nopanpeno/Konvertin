@@ -9,6 +9,10 @@
       "label": "Audio"
     },
     {
+      "id": "video",
+      "label": "Video"
+    },
+    {
       "id": "kompres",
       "label": "Kompres"
     },
@@ -6273,6 +6277,1110 @@
         "Hanya audio yang diambil. Video dibuang.",
         "Batas gratis: 50 MB atau 10 menit per file.",
         "Hasil tanpa kompresi, ukuran lebih besar."
+      ]
+    },
+    {
+      "slug": "mp4-ke-webm",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MP4 ke WEBM",
+      "short": "Ubah video MP4 jadi WEBM",
+      "title": "MP4 ke WEBM Online",
+      "h1": "MP4 ke WEBM",
+      "desc": "Ubah video MP4 jadi WEBM langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mp4",
+      "inputs": "MP4",
+      "formats": [
+        "webm"
+      ],
+      "defaultFormat": "webm",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mp4-ke-avi",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MP4 ke AVI",
+      "short": "Ubah video MP4 jadi AVI",
+      "title": "MP4 ke AVI Online",
+      "h1": "MP4 ke AVI",
+      "desc": "Ubah video MP4 jadi AVI langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mp4",
+      "inputs": "MP4",
+      "formats": [
+        "avi"
+      ],
+      "defaultFormat": "avi",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mp4-ke-mkv",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MP4 ke MKV",
+      "short": "Ubah video MP4 jadi MKV",
+      "title": "MP4 ke MKV Online",
+      "h1": "MP4 ke MKV",
+      "desc": "Ubah video MP4 jadi MKV langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mp4",
+      "inputs": "MP4",
+      "formats": [
+        "mkv"
+      ],
+      "defaultFormat": "mkv",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mov-ke-mp4",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MOV ke MP4",
+      "short": "Ubah video MOV jadi MP4",
+      "title": "MOV ke MP4 Online",
+      "h1": "MOV ke MP4",
+      "desc": "Ubah video MOV jadi MP4 langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mov",
+      "inputs": "MOV",
+      "formats": [
+        "mp4"
+      ],
+      "defaultFormat": "mp4",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mov-ke-webm",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MOV ke WEBM",
+      "short": "Ubah video MOV jadi WEBM",
+      "title": "MOV ke WEBM Online",
+      "h1": "MOV ke WEBM",
+      "desc": "Ubah video MOV jadi WEBM langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mov",
+      "inputs": "MOV",
+      "formats": [
+        "webm"
+      ],
+      "defaultFormat": "webm",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mov-ke-avi",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MOV ke AVI",
+      "short": "Ubah video MOV jadi AVI",
+      "title": "MOV ke AVI Online",
+      "h1": "MOV ke AVI",
+      "desc": "Ubah video MOV jadi AVI langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mov",
+      "inputs": "MOV",
+      "formats": [
+        "avi"
+      ],
+      "defaultFormat": "avi",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mov-ke-mkv",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MOV ke MKV",
+      "short": "Ubah video MOV jadi MKV",
+      "title": "MOV ke MKV Online",
+      "h1": "MOV ke MKV",
+      "desc": "Ubah video MOV jadi MKV langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mov",
+      "inputs": "MOV",
+      "formats": [
+        "mkv"
+      ],
+      "defaultFormat": "mkv",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "webm-ke-mp4",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "WEBM ke MP4",
+      "short": "Ubah video WEBM jadi MP4",
+      "title": "WEBM ke MP4 Online",
+      "h1": "WEBM ke MP4",
+      "desc": "Ubah video WEBM jadi MP4 langsung di browser, tanpa diunggah ke server.",
+      "accept": ".webm",
+      "inputs": "WEBM",
+      "formats": [
+        "mp4"
+      ],
+      "defaultFormat": "mp4",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "webm-ke-avi",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "WEBM ke AVI",
+      "short": "Ubah video WEBM jadi AVI",
+      "title": "WEBM ke AVI Online",
+      "h1": "WEBM ke AVI",
+      "desc": "Ubah video WEBM jadi AVI langsung di browser, tanpa diunggah ke server.",
+      "accept": ".webm",
+      "inputs": "WEBM",
+      "formats": [
+        "avi"
+      ],
+      "defaultFormat": "avi",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "webm-ke-mkv",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "WEBM ke MKV",
+      "short": "Ubah video WEBM jadi MKV",
+      "title": "WEBM ke MKV Online",
+      "h1": "WEBM ke MKV",
+      "desc": "Ubah video WEBM jadi MKV langsung di browser, tanpa diunggah ke server.",
+      "accept": ".webm",
+      "inputs": "WEBM",
+      "formats": [
+        "mkv"
+      ],
+      "defaultFormat": "mkv",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mkv-ke-mp4",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MKV ke MP4",
+      "short": "Ubah video MKV jadi MP4",
+      "title": "MKV ke MP4 Online",
+      "h1": "MKV ke MP4",
+      "desc": "Ubah video MKV jadi MP4 langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mkv",
+      "inputs": "MKV",
+      "formats": [
+        "mp4"
+      ],
+      "defaultFormat": "mp4",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mkv-ke-webm",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MKV ke WEBM",
+      "short": "Ubah video MKV jadi WEBM",
+      "title": "MKV ke WEBM Online",
+      "h1": "MKV ke WEBM",
+      "desc": "Ubah video MKV jadi WEBM langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mkv",
+      "inputs": "MKV",
+      "formats": [
+        "webm"
+      ],
+      "defaultFormat": "webm",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mkv-ke-avi",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MKV ke AVI",
+      "short": "Ubah video MKV jadi AVI",
+      "title": "MKV ke AVI Online",
+      "h1": "MKV ke AVI",
+      "desc": "Ubah video MKV jadi AVI langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mkv",
+      "inputs": "MKV",
+      "formats": [
+        "avi"
+      ],
+      "defaultFormat": "avi",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "m4v-ke-mp4",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "M4V ke MP4",
+      "short": "Ubah video M4V jadi MP4",
+      "title": "M4V ke MP4 Online",
+      "h1": "M4V ke MP4",
+      "desc": "Ubah video M4V jadi MP4 langsung di browser, tanpa diunggah ke server.",
+      "accept": ".m4v",
+      "inputs": "M4V",
+      "formats": [
+        "mp4"
+      ],
+      "defaultFormat": "mp4",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "m4v-ke-webm",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "M4V ke WEBM",
+      "short": "Ubah video M4V jadi WEBM",
+      "title": "M4V ke WEBM Online",
+      "h1": "M4V ke WEBM",
+      "desc": "Ubah video M4V jadi WEBM langsung di browser, tanpa diunggah ke server.",
+      "accept": ".m4v",
+      "inputs": "M4V",
+      "formats": [
+        "webm"
+      ],
+      "defaultFormat": "webm",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "m4v-ke-avi",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "M4V ke AVI",
+      "short": "Ubah video M4V jadi AVI",
+      "title": "M4V ke AVI Online",
+      "h1": "M4V ke AVI",
+      "desc": "Ubah video M4V jadi AVI langsung di browser, tanpa diunggah ke server.",
+      "accept": ".m4v",
+      "inputs": "M4V",
+      "formats": [
+        "avi"
+      ],
+      "defaultFormat": "avi",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "m4v-ke-mkv",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "M4V ke MKV",
+      "short": "Ubah video M4V jadi MKV",
+      "title": "M4V ke MKV Online",
+      "h1": "M4V ke MKV",
+      "desc": "Ubah video M4V jadi MKV langsung di browser, tanpa diunggah ke server.",
+      "accept": ".m4v",
+      "inputs": "M4V",
+      "formats": [
+        "mkv"
+      ],
+      "defaultFormat": "mkv",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "avi-ke-mp4",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "AVI ke MP4",
+      "short": "Ubah video AVI jadi MP4",
+      "title": "AVI ke MP4 Online",
+      "h1": "AVI ke MP4",
+      "desc": "Ubah video AVI jadi MP4 langsung di browser, tanpa diunggah ke server.",
+      "accept": ".avi",
+      "inputs": "AVI",
+      "formats": [
+        "mp4"
+      ],
+      "defaultFormat": "mp4",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "avi-ke-webm",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "AVI ke WEBM",
+      "short": "Ubah video AVI jadi WEBM",
+      "title": "AVI ke WEBM Online",
+      "h1": "AVI ke WEBM",
+      "desc": "Ubah video AVI jadi WEBM langsung di browser, tanpa diunggah ke server.",
+      "accept": ".avi",
+      "inputs": "AVI",
+      "formats": [
+        "webm"
+      ],
+      "defaultFormat": "webm",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "avi-ke-mkv",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "AVI ke MKV",
+      "short": "Ubah video AVI jadi MKV",
+      "title": "AVI ke MKV Online",
+      "h1": "AVI ke MKV",
+      "desc": "Ubah video AVI jadi MKV langsung di browser, tanpa diunggah ke server.",
+      "accept": ".avi",
+      "inputs": "AVI",
+      "formats": [
+        "mkv"
+      ],
+      "defaultFormat": "mkv",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "wmv-ke-mp4",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "WMV ke MP4",
+      "short": "Ubah video WMV jadi MP4",
+      "title": "WMV ke MP4 Online",
+      "h1": "WMV ke MP4",
+      "desc": "Ubah video WMV jadi MP4 langsung di browser, tanpa diunggah ke server.",
+      "accept": ".wmv",
+      "inputs": "WMV",
+      "formats": [
+        "mp4"
+      ],
+      "defaultFormat": "mp4",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "wmv-ke-webm",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "WMV ke WEBM",
+      "short": "Ubah video WMV jadi WEBM",
+      "title": "WMV ke WEBM Online",
+      "h1": "WMV ke WEBM",
+      "desc": "Ubah video WMV jadi WEBM langsung di browser, tanpa diunggah ke server.",
+      "accept": ".wmv",
+      "inputs": "WMV",
+      "formats": [
+        "webm"
+      ],
+      "defaultFormat": "webm",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "wmv-ke-avi",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "WMV ke AVI",
+      "short": "Ubah video WMV jadi AVI",
+      "title": "WMV ke AVI Online",
+      "h1": "WMV ke AVI",
+      "desc": "Ubah video WMV jadi AVI langsung di browser, tanpa diunggah ke server.",
+      "accept": ".wmv",
+      "inputs": "WMV",
+      "formats": [
+        "avi"
+      ],
+      "defaultFormat": "avi",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "wmv-ke-mkv",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "WMV ke MKV",
+      "short": "Ubah video WMV jadi MKV",
+      "title": "WMV ke MKV Online",
+      "h1": "WMV ke MKV",
+      "desc": "Ubah video WMV jadi MKV langsung di browser, tanpa diunggah ke server.",
+      "accept": ".wmv",
+      "inputs": "WMV",
+      "formats": [
+        "mkv"
+      ],
+      "defaultFormat": "mkv",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "ts-ke-mp4",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "TS ke MP4",
+      "short": "Ubah video TS jadi MP4",
+      "title": "TS ke MP4 Online",
+      "h1": "TS ke MP4",
+      "desc": "Ubah video TS jadi MP4 langsung di browser, tanpa diunggah ke server.",
+      "accept": ".ts",
+      "inputs": "TS",
+      "formats": [
+        "mp4"
+      ],
+      "defaultFormat": "mp4",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "ts-ke-webm",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "TS ke WEBM",
+      "short": "Ubah video TS jadi WEBM",
+      "title": "TS ke WEBM Online",
+      "h1": "TS ke WEBM",
+      "desc": "Ubah video TS jadi WEBM langsung di browser, tanpa diunggah ke server.",
+      "accept": ".ts",
+      "inputs": "TS",
+      "formats": [
+        "webm"
+      ],
+      "defaultFormat": "webm",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "ts-ke-avi",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "TS ke AVI",
+      "short": "Ubah video TS jadi AVI",
+      "title": "TS ke AVI Online",
+      "h1": "TS ke AVI",
+      "desc": "Ubah video TS jadi AVI langsung di browser, tanpa diunggah ke server.",
+      "accept": ".ts",
+      "inputs": "TS",
+      "formats": [
+        "avi"
+      ],
+      "defaultFormat": "avi",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "ts-ke-mkv",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "TS ke MKV",
+      "short": "Ubah video TS jadi MKV",
+      "title": "TS ke MKV Online",
+      "h1": "TS ke MKV",
+      "desc": "Ubah video TS jadi MKV langsung di browser, tanpa diunggah ke server.",
+      "accept": ".ts",
+      "inputs": "TS",
+      "formats": [
+        "mkv"
+      ],
+      "defaultFormat": "mkv",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mpg-ke-mp4",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MPG ke MP4",
+      "short": "Ubah video MPG jadi MP4",
+      "title": "MPG ke MP4 Online",
+      "h1": "MPG ke MP4",
+      "desc": "Ubah video MPG jadi MP4 langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mpg",
+      "inputs": "MPG",
+      "formats": [
+        "mp4"
+      ],
+      "defaultFormat": "mp4",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mpg-ke-webm",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MPG ke WEBM",
+      "short": "Ubah video MPG jadi WEBM",
+      "title": "MPG ke WEBM Online",
+      "h1": "MPG ke WEBM",
+      "desc": "Ubah video MPG jadi WEBM langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mpg",
+      "inputs": "MPG",
+      "formats": [
+        "webm"
+      ],
+      "defaultFormat": "webm",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mpg-ke-avi",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MPG ke AVI",
+      "short": "Ubah video MPG jadi AVI",
+      "title": "MPG ke AVI Online",
+      "h1": "MPG ke AVI",
+      "desc": "Ubah video MPG jadi AVI langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mpg",
+      "inputs": "MPG",
+      "formats": [
+        "avi"
+      ],
+      "defaultFormat": "avi",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mpg-ke-mkv",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MPG ke MKV",
+      "short": "Ubah video MPG jadi MKV",
+      "title": "MPG ke MKV Online",
+      "h1": "MPG ke MKV",
+      "desc": "Ubah video MPG jadi MKV langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mpg",
+      "inputs": "MPG",
+      "formats": [
+        "mkv"
+      ],
+      "defaultFormat": "mkv",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "3gp-ke-mp4",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "3GP ke MP4",
+      "short": "Ubah video 3GP jadi MP4",
+      "title": "3GP ke MP4 Online",
+      "h1": "3GP ke MP4",
+      "desc": "Ubah video 3GP jadi MP4 langsung di browser, tanpa diunggah ke server.",
+      "accept": ".3gp",
+      "inputs": "3GP",
+      "formats": [
+        "mp4"
+      ],
+      "defaultFormat": "mp4",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "3gp-ke-webm",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "3GP ke WEBM",
+      "short": "Ubah video 3GP jadi WEBM",
+      "title": "3GP ke WEBM Online",
+      "h1": "3GP ke WEBM",
+      "desc": "Ubah video 3GP jadi WEBM langsung di browser, tanpa diunggah ke server.",
+      "accept": ".3gp",
+      "inputs": "3GP",
+      "formats": [
+        "webm"
+      ],
+      "defaultFormat": "webm",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "3gp-ke-avi",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "3GP ke AVI",
+      "short": "Ubah video 3GP jadi AVI",
+      "title": "3GP ke AVI Online",
+      "h1": "3GP ke AVI",
+      "desc": "Ubah video 3GP jadi AVI langsung di browser, tanpa diunggah ke server.",
+      "accept": ".3gp",
+      "inputs": "3GP",
+      "formats": [
+        "avi"
+      ],
+      "defaultFormat": "avi",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "3gp-ke-mkv",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "3GP ke MKV",
+      "short": "Ubah video 3GP jadi MKV",
+      "title": "3GP ke MKV Online",
+      "h1": "3GP ke MKV",
+      "desc": "Ubah video 3GP jadi MKV langsung di browser, tanpa diunggah ke server.",
+      "accept": ".3gp",
+      "inputs": "3GP",
+      "formats": [
+        "mkv"
+      ],
+      "defaultFormat": "mkv",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "flv-ke-mp4",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "FLV ke MP4",
+      "short": "Ubah video FLV jadi MP4",
+      "title": "FLV ke MP4 Online",
+      "h1": "FLV ke MP4",
+      "desc": "Ubah video FLV jadi MP4 langsung di browser, tanpa diunggah ke server.",
+      "accept": ".flv",
+      "inputs": "FLV",
+      "formats": [
+        "mp4"
+      ],
+      "defaultFormat": "mp4",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "flv-ke-webm",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "FLV ke WEBM",
+      "short": "Ubah video FLV jadi WEBM",
+      "title": "FLV ke WEBM Online",
+      "h1": "FLV ke WEBM",
+      "desc": "Ubah video FLV jadi WEBM langsung di browser, tanpa diunggah ke server.",
+      "accept": ".flv",
+      "inputs": "FLV",
+      "formats": [
+        "webm"
+      ],
+      "defaultFormat": "webm",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "flv-ke-avi",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "FLV ke AVI",
+      "short": "Ubah video FLV jadi AVI",
+      "title": "FLV ke AVI Online",
+      "h1": "FLV ke AVI",
+      "desc": "Ubah video FLV jadi AVI langsung di browser, tanpa diunggah ke server.",
+      "accept": ".flv",
+      "inputs": "FLV",
+      "formats": [
+        "avi"
+      ],
+      "defaultFormat": "avi",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "flv-ke-mkv",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "FLV ke MKV",
+      "short": "Ubah video FLV jadi MKV",
+      "title": "FLV ke MKV Online",
+      "h1": "FLV ke MKV",
+      "desc": "Ubah video FLV jadi MKV langsung di browser, tanpa diunggah ke server.",
+      "accept": ".flv",
+      "inputs": "FLV",
+      "formats": [
+        "mkv"
+      ],
+      "defaultFormat": "mkv",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mpeg-ke-mp4",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MPEG ke MP4",
+      "short": "Ubah video MPEG jadi MP4",
+      "title": "MPEG ke MP4 Online",
+      "h1": "MPEG ke MP4",
+      "desc": "Ubah video MPEG jadi MP4 langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mpeg",
+      "inputs": "MPEG",
+      "formats": [
+        "mp4"
+      ],
+      "defaultFormat": "mp4",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mpeg-ke-webm",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MPEG ke WEBM",
+      "short": "Ubah video MPEG jadi WEBM",
+      "title": "MPEG ke WEBM Online",
+      "h1": "MPEG ke WEBM",
+      "desc": "Ubah video MPEG jadi WEBM langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mpeg",
+      "inputs": "MPEG",
+      "formats": [
+        "webm"
+      ],
+      "defaultFormat": "webm",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mpeg-ke-avi",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MPEG ke AVI",
+      "short": "Ubah video MPEG jadi AVI",
+      "title": "MPEG ke AVI Online",
+      "h1": "MPEG ke AVI",
+      "desc": "Ubah video MPEG jadi AVI langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mpeg",
+      "inputs": "MPEG",
+      "formats": [
+        "avi"
+      ],
+      "defaultFormat": "avi",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "mpeg-ke-mkv",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "MPEG ke MKV",
+      "short": "Ubah video MPEG jadi MKV",
+      "title": "MPEG ke MKV Online",
+      "h1": "MPEG ke MKV",
+      "desc": "Ubah video MPEG jadi MKV langsung di browser, tanpa diunggah ke server.",
+      "accept": ".mpeg",
+      "inputs": "MPEG",
+      "formats": [
+        "mkv"
+      ],
+      "defaultFormat": "mkv",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "vob-ke-mp4",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "VOB ke MP4",
+      "short": "Ubah video VOB jadi MP4",
+      "title": "VOB ke MP4 Online",
+      "h1": "VOB ke MP4",
+      "desc": "Ubah video VOB jadi MP4 langsung di browser, tanpa diunggah ke server.",
+      "accept": ".vob",
+      "inputs": "VOB",
+      "formats": [
+        "mp4"
+      ],
+      "defaultFormat": "mp4",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "vob-ke-webm",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "VOB ke WEBM",
+      "short": "Ubah video VOB jadi WEBM",
+      "title": "VOB ke WEBM Online",
+      "h1": "VOB ke WEBM",
+      "desc": "Ubah video VOB jadi WEBM langsung di browser, tanpa diunggah ke server.",
+      "accept": ".vob",
+      "inputs": "VOB",
+      "formats": [
+        "webm"
+      ],
+      "defaultFormat": "webm",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "vob-ke-avi",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "VOB ke AVI",
+      "short": "Ubah video VOB jadi AVI",
+      "title": "VOB ke AVI Online",
+      "h1": "VOB ke AVI",
+      "desc": "Ubah video VOB jadi AVI langsung di browser, tanpa diunggah ke server.",
+      "accept": ".vob",
+      "inputs": "VOB",
+      "formats": [
+        "avi"
+      ],
+      "defaultFormat": "avi",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
+      ]
+    },
+    {
+      "slug": "vob-ke-mkv",
+      "cat": "video",
+      "op": "video-convert",
+      "side": "browser",
+      "name": "VOB ke MKV",
+      "short": "Ubah video VOB jadi MKV",
+      "title": "VOB ke MKV Online",
+      "h1": "VOB ke MKV",
+      "desc": "Ubah video VOB jadi MKV langsung di browser, tanpa diunggah ke server.",
+      "accept": ".vob",
+      "inputs": "VOB",
+      "formats": [
+        "mkv"
+      ],
+      "defaultFormat": "mkv",
+      "trim": true,
+      "maxMB": 100,
+      "notes": [
+        "Video di-encode ulang di browser. Mesin media (sekitar 30 MB) dimuat sekali lalu disimpan browser.",
+        "Yang diambil: satu jalur video dan satu jalur audio pertama. Batas gratis 10 menit per file."
       ]
     }
   ]
