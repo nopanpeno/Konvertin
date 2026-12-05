@@ -2126,6 +2126,25 @@
       ]
     },
     {
+      "slug": "odt-ke-pdf",
+      "cat": "dokumen",
+      "op": "odt-to-pdf",
+      "side": "browser",
+      "name": "ODT ke PDF",
+      "short": "ODT jadi PDF",
+      "title": "ODT ke PDF Online",
+      "h1": "ODT ke PDF",
+      "desc": "Ubah dokumen ODT jadi PDF langsung di browser. File tidak diunggah ke server.",
+      "accept": ".odt",
+      "inputs": "ODT",
+      "outExt": "pdf",
+      "maxMB": 25,
+      "notes": [
+        "Teks paragraf dan judul disalin. Tabel jadi baris teks. Gambar tidak ikut.",
+        "Font Helvetica. Karakter di luar Latin diganti tanda tanya."
+      ]
+    },
+    {
       "slug": "pdf-ke-html",
       "cat": "dokumen",
       "op": "pdf-html",
@@ -2553,6 +2572,25 @@
       "notes": [
         "Diproses di browser. File tidak diunggah ke server.",
         "Judul, tebal/miring, kode, daftar, dan paragraf dikonversi. Tabel dan gambar belum didukung."
+      ]
+    },
+    {
+      "slug": "markdown-ke-pdf",
+      "cat": "dokumen",
+      "op": "md-to-pdf",
+      "side": "browser",
+      "name": "MD ke PDF",
+      "short": "Markdown jadi PDF",
+      "title": "MD ke PDF Online",
+      "h1": "MD ke PDF",
+      "desc": "Ubah file Markdown jadi PDF langsung di browser. File tidak diunggah ke server.",
+      "accept": ".md,.markdown",
+      "inputs": "MD, MARKDOWN",
+      "outExt": "pdf",
+      "maxMB": 20,
+      "notes": [
+        "Judul dan daftar dipakai sebagai teks biasa. Tautan, tabel, dan gambar tidak ikut.",
+        "Font Helvetica. Karakter di luar Latin diganti tanda tanya."
       ]
     },
     {
@@ -4005,6 +4043,25 @@
       ]
     },
     {
+      "slug": "odp-ke-pdf",
+      "cat": "presentasi",
+      "op": "odp-to-pdf",
+      "side": "browser",
+      "name": "ODP ke PDF",
+      "short": "ODP jadi PDF",
+      "title": "ODP ke PDF Online",
+      "h1": "ODP ke PDF",
+      "desc": "Ubah presentasi ODP jadi PDF berisi teks tiap slide, langsung di browser. File tidak diunggah ke server.",
+      "accept": ".odp",
+      "inputs": "ODP",
+      "outExt": "pdf",
+      "maxMB": 25,
+      "notes": [
+        "Teks tiap slide diberi nomor. Gambar, grafik, dan catatan pembicara tidak ikut.",
+        "Font Helvetica. Karakter di luar Latin diganti tanda tanya."
+      ]
+    },
+    {
       "slug": "txt-ke-odt",
       "cat": "dokumen",
       "side": "browser",
@@ -4464,6 +4521,64 @@
       "notes": [
         "Judul dan paragraf diambil. Gambar tidak ikut.",
         "Font Helvetica. Karakter di luar Latin diganti tanda tanya."
+      ]
+    },
+    {
+      "slug": "html-ke-epub",
+      "cat": "ebook",
+      "op": "html-to-epub",
+      "side": "browser",
+      "name": "HTML ke EPUB",
+      "short": "HTML jadi EPUB",
+      "title": "HTML ke EPUB Online",
+      "h1": "HTML ke EPUB",
+      "desc": "Ubah halaman HTML jadi EPUB langsung di browser. File tidak diunggah ke server.",
+      "accept": ".html,.htm",
+      "inputs": "HTML, HTM",
+      "outExt": "epub",
+      "maxMB": 20,
+      "notes": [
+        "Judul dan paragraf diambil. Gambar, gaya, dan skrip tidak ikut.",
+        "Satu file HTML jadi satu bab."
+      ]
+    },
+    {
+      "slug": "md-ke-epub",
+      "cat": "ebook",
+      "op": "md-to-epub",
+      "side": "browser",
+      "name": "MD ke EPUB",
+      "short": "Markdown jadi EPUB",
+      "title": "MD ke EPUB Online",
+      "h1": "MD ke EPUB",
+      "desc": "Ubah file Markdown jadi EPUB langsung di browser. File tidak diunggah ke server.",
+      "accept": ".md,.markdown",
+      "inputs": "MD, MARKDOWN",
+      "outExt": "epub",
+      "maxMB": 20,
+      "notes": [
+        "Judul dan daftar dipakai. Tautan, tabel, dan gambar jadi teks biasa.",
+        "Satu file Markdown jadi satu bab."
+      ]
+    },
+    {
+      "slug": "pdf-ke-epub",
+      "cat": "ebook",
+      "op": "pdf-to-epub",
+      "side": "browser",
+      "name": "PDF ke EPUB",
+      "short": "PDF jadi EPUB",
+      "title": "PDF ke EPUB Online",
+      "h1": "PDF ke EPUB",
+      "desc": "Ambil teks dari PDF lalu ubah jadi EPUB langsung di browser. File tidak diunggah ke server.",
+      "accept": ".pdf",
+      "inputs": "PDF",
+      "outExt": "epub",
+      "maxMB": 25,
+      "warning": "PDF hasil scan (berupa gambar) belum didukung, karena butuh OCR.",
+      "notes": [
+        "Tiap halaman PDF jadi satu bab.",
+        "Gambar dan tata letak tidak ikut."
       ]
     },
     {
