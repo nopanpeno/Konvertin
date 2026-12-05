@@ -3801,6 +3801,206 @@
       ]
     },
     {
+      "slug": "stl-ke-glb",
+      "cat": "3d",
+      "side": "browser",
+      "maxMB": 50,
+      "op": "mesh-convert",
+      "name": "STL ke GLB",
+      "short": "Model STL jadi GLB",
+      "title": "STL ke GLB Online",
+      "h1": "STL ke GLB",
+      "desc": "Ubah model 3D STL jadi GLB langsung di browser. File tidak diunggah ke server.",
+      "accept": ".stl",
+      "inputs": "STL",
+      "outExt": "glb",
+      "notes": [
+        "Hanya geometri: vertex dan segitiga. Warna, tekstur, dan material tidak ikut.",
+        "Maksimal 3 juta vertex per file. Normal tidak ditulis ulang di GLB atau GLTF, viewer menghitung normal datar.",
+        "Segitiga di STL dengan vertex yang sama digabung."
+      ]
+    },
+    {
+      "slug": "stl-ke-gltf",
+      "cat": "3d",
+      "side": "browser",
+      "maxMB": 50,
+      "op": "mesh-convert",
+      "name": "STL ke GLTF",
+      "short": "Model STL jadi GLTF",
+      "title": "STL ke GLTF Online",
+      "h1": "STL ke GLTF",
+      "desc": "Ubah model 3D STL jadi GLTF langsung di browser. File tidak diunggah ke server.",
+      "accept": ".stl",
+      "inputs": "STL",
+      "outExt": "gltf",
+      "notes": [
+        "Hanya geometri: vertex dan segitiga. Warna, tekstur, dan material tidak ikut.",
+        "Maksimal 3 juta vertex per file. Normal tidak ditulis ulang di GLB atau GLTF, viewer menghitung normal datar.",
+        "Segitiga di STL dengan vertex yang sama digabung."
+      ]
+    },
+    {
+      "slug": "obj-ke-glb",
+      "cat": "3d",
+      "side": "browser",
+      "maxMB": 50,
+      "op": "mesh-convert",
+      "name": "OBJ ke GLB",
+      "short": "Model OBJ jadi GLB",
+      "title": "OBJ ke GLB Online",
+      "h1": "OBJ ke GLB",
+      "desc": "Ubah model 3D OBJ jadi GLB langsung di browser. File tidak diunggah ke server.",
+      "accept": ".obj",
+      "inputs": "OBJ",
+      "outExt": "glb",
+      "notes": [
+        "Hanya geometri: vertex dan segitiga. Warna, tekstur, dan material tidak ikut.",
+        "Maksimal 3 juta vertex per file. Normal tidak ditulis ulang di GLB atau GLTF, viewer menghitung normal datar.",
+        "Segitiga di STL dengan vertex yang sama digabung."
+      ]
+    },
+    {
+      "slug": "obj-ke-gltf",
+      "cat": "3d",
+      "side": "browser",
+      "maxMB": 50,
+      "op": "mesh-convert",
+      "name": "OBJ ke GLTF",
+      "short": "Model OBJ jadi GLTF",
+      "title": "OBJ ke GLTF Online",
+      "h1": "OBJ ke GLTF",
+      "desc": "Ubah model 3D OBJ jadi GLTF langsung di browser. File tidak diunggah ke server.",
+      "accept": ".obj",
+      "inputs": "OBJ",
+      "outExt": "gltf",
+      "notes": [
+        "Hanya geometri: vertex dan segitiga. Warna, tekstur, dan material tidak ikut.",
+        "Maksimal 3 juta vertex per file. Normal tidak ditulis ulang di GLB atau GLTF, viewer menghitung normal datar.",
+        "Segitiga di STL dengan vertex yang sama digabung."
+      ]
+    },
+    {
+      "slug": "glb-ke-stl",
+      "cat": "3d",
+      "side": "browser",
+      "maxMB": 50,
+      "op": "mesh-convert",
+      "name": "GLB ke STL",
+      "short": "Model GLB jadi STL",
+      "title": "GLB ke STL Online",
+      "h1": "GLB ke STL",
+      "desc": "Ubah model 3D GLB jadi STL langsung di browser. File tidak diunggah ke server.",
+      "accept": ".glb",
+      "inputs": "GLB",
+      "outExt": "stl",
+      "notes": [
+        "Hanya geometri mesh statis. Material, tekstur, rig, dan animasi tidak disalin. GLB harus memakai buffer tertanam, aset eksternal tidak dimuat.",
+        "Maksimal 3 juta vertex per file. Normal tidak ditulis ulang di GLB atau GLTF, viewer menghitung normal datar.",
+        "Segitiga di STL dengan vertex yang sama digabung."
+      ]
+    },
+    {
+      "slug": "glb-ke-obj",
+      "cat": "3d",
+      "side": "browser",
+      "maxMB": 50,
+      "op": "mesh-convert",
+      "name": "GLB ke OBJ",
+      "short": "Model GLB jadi OBJ",
+      "title": "GLB ke OBJ Online",
+      "h1": "GLB ke OBJ",
+      "desc": "Ubah model 3D GLB jadi OBJ langsung di browser. File tidak diunggah ke server.",
+      "accept": ".glb",
+      "inputs": "GLB",
+      "outExt": "obj",
+      "notes": [
+        "Hanya geometri mesh statis. Material, tekstur, rig, dan animasi tidak disalin. GLB harus memakai buffer tertanam, aset eksternal tidak dimuat.",
+        "Maksimal 3 juta vertex per file. Normal tidak ditulis ulang di GLB atau GLTF, viewer menghitung normal datar.",
+        "Segitiga di STL dengan vertex yang sama digabung."
+      ]
+    },
+    {
+      "slug": "glb-ke-gltf",
+      "cat": "3d",
+      "side": "browser",
+      "maxMB": 50,
+      "op": "mesh-convert",
+      "name": "GLB ke GLTF",
+      "short": "Model GLB jadi GLTF",
+      "title": "GLB ke GLTF Online",
+      "h1": "GLB ke GLTF",
+      "desc": "Ubah model 3D GLB jadi GLTF langsung di browser. File tidak diunggah ke server.",
+      "accept": ".glb",
+      "inputs": "GLB",
+      "outExt": "gltf",
+      "notes": [
+        "Hanya geometri mesh statis. Material, tekstur, rig, dan animasi tidak disalin. GLB harus memakai buffer tertanam, aset eksternal tidak dimuat.",
+        "Maksimal 3 juta vertex per file. Normal tidak ditulis ulang di GLB atau GLTF, viewer menghitung normal datar.",
+        "Segitiga di STL dengan vertex yang sama digabung."
+      ]
+    },
+    {
+      "slug": "gltf-ke-stl",
+      "cat": "3d",
+      "side": "browser",
+      "maxMB": 50,
+      "op": "mesh-convert",
+      "name": "GLTF ke STL",
+      "short": "Model GLTF jadi STL",
+      "title": "GLTF ke STL Online",
+      "h1": "GLTF ke STL",
+      "desc": "Ubah model 3D GLTF jadi STL langsung di browser. File tidak diunggah ke server.",
+      "accept": ".gltf",
+      "inputs": "GLTF",
+      "outExt": "stl",
+      "notes": [
+        "Hanya geometri mesh statis. Material, tekstur, rig, dan animasi tidak disalin. GLTF harus memakai buffer tertanam, aset eksternal tidak dimuat.",
+        "Maksimal 3 juta vertex per file. Normal tidak ditulis ulang di GLB atau GLTF, viewer menghitung normal datar.",
+        "Segitiga di STL dengan vertex yang sama digabung."
+      ]
+    },
+    {
+      "slug": "gltf-ke-obj",
+      "cat": "3d",
+      "side": "browser",
+      "maxMB": 50,
+      "op": "mesh-convert",
+      "name": "GLTF ke OBJ",
+      "short": "Model GLTF jadi OBJ",
+      "title": "GLTF ke OBJ Online",
+      "h1": "GLTF ke OBJ",
+      "desc": "Ubah model 3D GLTF jadi OBJ langsung di browser. File tidak diunggah ke server.",
+      "accept": ".gltf",
+      "inputs": "GLTF",
+      "outExt": "obj",
+      "notes": [
+        "Hanya geometri mesh statis. Material, tekstur, rig, dan animasi tidak disalin. GLTF harus memakai buffer tertanam, aset eksternal tidak dimuat.",
+        "Maksimal 3 juta vertex per file. Normal tidak ditulis ulang di GLB atau GLTF, viewer menghitung normal datar.",
+        "Segitiga di STL dengan vertex yang sama digabung."
+      ]
+    },
+    {
+      "slug": "gltf-ke-glb",
+      "cat": "3d",
+      "side": "browser",
+      "maxMB": 50,
+      "op": "mesh-convert",
+      "name": "GLTF ke GLB",
+      "short": "Model GLTF jadi GLB",
+      "title": "GLTF ke GLB Online",
+      "h1": "GLTF ke GLB",
+      "desc": "Ubah model 3D GLTF jadi GLB langsung di browser. File tidak diunggah ke server.",
+      "accept": ".gltf",
+      "inputs": "GLTF",
+      "outExt": "glb",
+      "notes": [
+        "Hanya geometri mesh statis. Material, tekstur, rig, dan animasi tidak disalin. GLTF harus memakai buffer tertanam, aset eksternal tidak dimuat.",
+        "Maksimal 3 juta vertex per file. Normal tidak ditulis ulang di GLB atau GLTF, viewer menghitung normal datar.",
+        "Segitiga di STL dengan vertex yang sama digabung."
+      ]
+    },
+    {
       "slug": "gpx-ke-kml",
       "cat": "geo",
       "op": "geo-to-kml",

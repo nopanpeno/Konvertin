@@ -125,6 +125,8 @@
     if (extension === "opus") return Promise.resolve("opus");
     // STL bisa biner, jadi dikenali dari ekstensi. Parser yang memastikan isinya benar.
     if (extension === "stl") return Promise.resolve("stl");
+    // GLTF itu JSON teks. Dikenali dari ekstensi, parser yang memastikan isinya benar.
+    if (extension === "gltf") return Promise.resolve("gltf");
     // SVG itu teks XML. Dikenali dari ekstensi. Decoder yang memastikan isinya benar.
     if (extension === "svg") return Promise.resolve("svg");
     // TAR tidak punya tanda di awal file. Dikenali dari ekstensi, parser yang memastikan checksum header.
@@ -144,6 +146,8 @@
       if (at(0, "RIFF") && at(8, "WAVE")) return "wav";
       if (at(0, "RIFF") && at(8, "AVI ")) return "avi";
       if (at(0, "%PDF")) return "pdf";
+      // GLB: header diawali "glTF"
+      if (at(0, "glTF")) return "glb";
       if (at(0, "OggS")) return "ogg";
       if (at(0, "FLV")) return "flv";
       // ASF (WMV): GUID 3026B275
@@ -171,7 +175,7 @@
       return "";
     });
   }
-  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP", tar: "TAR", epub: "EPUB", fb2: "FB2", mp4: "MP4", mov: "MOV", m4v: "M4V", "3gp": "3GP", webm: "WEBM", mkv: "MKV", avi: "AVI", wmv: "WMV", flv: "FLV", mpg: "MPG", ts: "TS", aiff: "AIFF", opus: "Opus" };
+  var KIND_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC", wav: "WAV", pdf: "PDF", ogg: "OGG", flac: "FLAC", mp3: "MP3", aac: "AAC", m4a: "M4A", zip: "dokumen Office", ole: "dokumen lama atau terenkripsi", csv: "CSV", txt: "TXT", ods: "ODS", yaml: "YAML", yml: "YAML", toml: "TOML", ini: "INI", cfg: "INI", env: ".env", obj: "OBJ", stl: "STL", glb: "GLB", gltf: "GLTF",odt: "ODT", odp: "ODP", rtf: "RTF", bmp: "BMP", gif: "GIF", svg: "SVG", ico: "ICO", avif: "AVIF", gpx: "GPX", kml: "KML", geojson: "GeoJSON", gz: "GZIP", tar: "TAR", epub: "EPUB", fb2: "FB2", mp4: "MP4", mov: "MOV", m4v: "M4V", "3gp": "3GP", webm: "WEBM", mkv: "MKV", avi: "AVI", wmv: "WMV", flv: "FLV", mpg: "MPG", ts: "TS", aiff: "AIFF", opus: "Opus" };
   function allowedKinds(accept) {
     var out = {};
     accept.split(",").forEach(function (e) {
@@ -2669,6 +2673,288 @@
     }
   };
 
+  // ---- model 3D: STL, OBJ, GLB, GLTF (geometri statis saja, di browser) ----
+  // Format internal: pos = [x,y,z, ...] (datar), idx = [a,b,c, ...] (tiap 3 indeks satu segitiga).
+  var MESH_MAX_VERTS = 3000000;
+  var GLB_MAGIC = 0x46546c67, GLB_JSON = 0x4e4f534a, GLB_BIN = 0x004e4942;
+  var GLTF_SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
+  var GLTF_CSIZE = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
+  var MESH_MIME = { stl: "model/stl", obj: "model/obj;charset=utf-8", glb: "model/gltf-binary", gltf: "model/gltf+json;charset=utf-8" };
+  function meshCheck(m) {
+    if (!m.idx.length) throw KError("Tidak ada segitiga di model ini. Pastikan file tidak rusak.");
+    if (m.pos.length / 3 > MESH_MAX_VERTS) throw KError("Model terlalu besar. Maksimal 3 juta vertex.");
+    return m;
+  }
+  // Segitiga STL: vertex yang sama digabung.
+  function meshFromTris(tris) {
+    var keys = new Map(), pos = [], idx = [];
+    tris.forEach(function (tri) {
+      tri.forEach(function (p) {
+        if (!isFinite(p[0]) || !isFinite(p[1]) || !isFinite(p[2])) throw KError("STL ini berisi koordinat yang tidak valid.");
+        var k = p[0] + " " + p[1] + " " + p[2];
+        var i = keys.get(k);
+        if (i === undefined) { i = pos.length / 3; keys.set(k, i); pos.push(p[0], p[1], p[2]); }
+        idx.push(i);
+      });
+    });
+    return meshCheck({ pos: pos, idx: idx });
+  }
+  function meshFromObj(text) {
+    var m = parseObj(needText(text, "File OBJ ini kosong."));
+    var pos = [], idx = [];
+    m.verts.forEach(function (v) { pos.push(v[0], v[1], v[2]); });
+    m.faces.forEach(function (f) { idx.push(f[0], f[1], f[2]); });
+    return meshCheck({ pos: pos, idx: idx });
+  }
+  function gltfJson(bytes) {
+    try { return JSON.parse(new TextDecoder("utf-8").decode(bytes)); }
+    catch (e) { throw KError("File GLTF tidak valid. Isi JSON rusak."); }
+  }
+  // Data URI base64 (buffer tertanam). Aset eksternal tidak dimuat.
+  function decodeDataUri(uri) {
+    var comma = uri.indexOf(",");
+    if (comma < 0 || uri.slice(0, comma).indexOf(";base64") < 0) throw KError("Buffer GLTF harus base64 tertanam.");
+    var bin;
+    try { bin = atob(uri.slice(comma + 1)); } catch (e) { throw KError("Buffer GLTF tidak valid."); }
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  // Baca accessor jadi angka datar. want = { type, comp } untuk memastikan format.
+  function gltfReadAccessor(json, buffers, ai, want) {
+    var acc = json.accessors && json.accessors[ai];
+    if (!acc) throw KError("Data GLTF tidak lengkap.");
+    var n = GLTF_SIZE[acc.type], csz = GLTF_CSIZE[acc.componentType];
+    if (!n || !csz || (want && ((want.type && acc.type !== want.type) || (want.comp && acc.componentType !== want.comp)))) {
+      throw KError("Format data GLTF belum didukung.");
+    }
+    if (acc.normalized) throw KError("Data GLTF terkuantisasi belum didukung.");
+    var view = json.bufferViews && json.bufferViews[acc.bufferView];
+    var buf = view && buffers[view.buffer];
+    if (!buf) throw KError("Data GLTF tidak lengkap.");
+    var stride = view.byteStride || n * csz, base = (view.byteOffset || 0) + (acc.byteOffset || 0), count = acc.count || 0;
+    if (count > 0 && base + stride * (count - 1) + n * csz > buf.byteLength) throw KError("Data GLTF melebihi ukuran buffer.");
+    var dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), out = new Array(count * n), ct = acc.componentType;
+    for (var i = 0; i < count; i++) {
+      for (var c = 0; c < n; c++) {
+        var off = base + i * stride + c * csz;
+        out[i * n + c] = ct === 5120 ? dv.getInt8(off) : ct === 5121 ? dv.getUint8(off) : ct === 5122 ? dv.getInt16(off, true)
+          : ct === 5123 ? dv.getUint16(off, true) : ct === 5125 ? dv.getUint32(off, true) : dv.getFloat32(off, true);
+      }
+    }
+    return out;
+  }
+  // Matriks 4x4 kolom-major (format glTF). a dikali b.
+  function matMul(a, b) {
+    var o = new Array(16);
+    for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) {
+      o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+    }
+    return o;
+  }
+  function gltfNodeMatrix(n) {
+    if (n.matrix) return n.matrix;
+    var t = n.translation || [0, 0, 0], q = n.rotation || [0, 0, 0, 1], s = n.scale || [1, 1, 1];
+    var x = q[0], y = q[1], z = q[2], w = q[3];
+    return [
+      (1 - 2 * (y * y + z * z)) * s[0], 2 * (x * y + z * w) * s[0], 2 * (x * z - y * w) * s[0], 0,
+      2 * (x * y - z * w) * s[1], (1 - 2 * (x * x + z * z)) * s[1], 2 * (y * z + x * w) * s[1], 0,
+      2 * (x * z + y * w) * s[2], 2 * (y * z - x * w) * s[2], (1 - 2 * (x * x + y * y)) * s[2], 0,
+      t[0], t[1], t[2], 1
+    ];
+  }
+  // GLB atau GLTF dengan buffer tertanam. Hierarki node diterapkan, mesh digabung jadi satu.
+  function gltfMesh(buf, isGlb) {
+    var json, bin = null, dv = new DataView(buf);
+    if (isGlb) {
+      if (buf.byteLength < 20 || dv.getUint32(0, true) !== GLB_MAGIC || dv.getUint32(4, true) !== 2) throw KError("File GLB tidak valid.");
+      var jl = dv.getUint32(12, true);
+      if (dv.getUint32(16, true) !== GLB_JSON || 20 + jl > buf.byteLength) throw KError("File GLB tidak valid.");
+      json = gltfJson(new Uint8Array(buf, 20, jl));
+      var off = 20 + jl;
+      while (off + 8 <= buf.byteLength) {
+        var cl = dv.getUint32(off, true);
+        if (off + 8 + cl > buf.byteLength) break;
+        if (dv.getUint32(off + 4, true) === GLB_BIN) { bin = new Uint8Array(buf, off + 8, cl); break; }
+        off += 8 + cl;
+      }
+    } else {
+      json = gltfJson(new Uint8Array(buf));
+    }
+    var buffers = (json.buffers || []).map(function (b, i) {
+      if (!b.uri) {
+        if (i === 0 && bin) return bin;
+        throw KError("Buffer GLTF tidak tertanam.");
+      }
+      if (b.uri.indexOf("data:") !== 0) throw KError("Aset eksternal tidak dimuat. GLTF harus memakai buffer tertanam.");
+      return decodeDataUri(b.uri);
+    });
+    var nodes = json.nodes || [], meshes = json.meshes || [], pos = [], idx = [], seen = new Array(nodes.length).fill(false);
+    function addPrim(prim, world) {
+      var mode = prim.mode === undefined ? 4 : prim.mode;
+      if (mode < 4 || mode > 6) return; // titik dan garis dilewati
+      var pa = prim.attributes && prim.attributes.POSITION;
+      if (pa === undefined) return;
+      var P = gltfReadAccessor(json, buffers, pa, { type: "VEC3", comp: 5126 });
+      var base = pos.length / 3, nv = P.length / 3;
+      if (base + nv > MESH_MAX_VERTS) throw KError("Model terlalu besar. Maksimal 3 juta vertex.");
+      for (var i = 0; i < nv; i++) {
+        var x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2];
+        pos.push(
+          world[0] * x + world[4] * y + world[8] * z + world[12],
+          world[1] * x + world[5] * y + world[9] * z + world[13],
+          world[2] * x + world[6] * y + world[10] * z + world[14]
+        );
+      }
+      var I2;
+      if (prim.indices !== undefined) {
+        var ia = json.accessors && json.accessors[prim.indices];
+        if (!ia || [5121, 5123, 5125].indexOf(ia.componentType) < 0) throw KError("Indeks GLTF tidak valid.");
+        I2 = gltfReadAccessor(json, buffers, prim.indices, { type: "SCALAR" });
+      } else {
+        I2 = new Array(nv);
+        for (i = 0; i < nv; i++) I2[i] = i;
+      }
+      var n = I2.length;
+      function tri(a, b, c) {
+        if (a >= nv || b >= nv || c >= nv) throw KError("Indeks GLTF di luar batas.");
+        idx.push(base + a, base + b, base + c);
+      }
+      if (mode === 4) {
+        for (i = 0; i + 2 < n; i += 3) tri(I2[i], I2[i + 1], I2[i + 2]);
+      } else if (mode === 5) {
+        for (i = 0; i + 2 < n; i++) {
+          if (i % 2) tri(I2[i + 1], I2[i], I2[i + 2]); else tri(I2[i], I2[i + 1], I2[i + 2]);
+        }
+      } else {
+        for (i = 1; i + 1 < n; i++) tri(I2[0], I2[i], I2[i + 1]);
+      }
+    }
+    function visit(ni, parent) {
+      var node = nodes[ni];
+      if (!node) throw KError("Node GLTF tidak valid.");
+      if (seen[ni]) throw KError("Hierarki node GLTF berulang.");
+      seen[ni] = true;
+      var world = matMul(parent, gltfNodeMatrix(node));
+      if (node.mesh !== undefined) {
+        var mesh = meshes[node.mesh];
+        if (!mesh) throw KError("Mesh GLTF tidak valid.");
+        (mesh.primitives || []).forEach(function (p) { addPrim(p, world); });
+      }
+      (node.children || []).forEach(function (c) { visit(c, world); });
+    }
+    var roots;
+    if (json.scenes && json.scenes.length) {
+      var sc = json.scenes[json.scene || 0];
+      roots = sc ? sc.nodes || [] : [];
+    } else {
+      var isChild = {};
+      nodes.forEach(function (n) { (n.children || []).forEach(function (c) { isChild[c] = true; }); });
+      roots = nodes.map(function (n, i) { return i; }).filter(function (i) { return !isChild[i]; });
+    }
+    var identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    roots.forEach(function (r) { visit(r, identity); });
+    return meshCheck({ pos: pos, idx: idx });
+  }
+  function meshStl(m) {
+    var P = m.pos, I = m.idx, n = I.length / 3, buf = new ArrayBuffer(84 + 50 * n), dv = new DataView(buf);
+    "Konvertin model ke STL".split("").forEach(function (ch, i) { dv.setUint8(i, ch.charCodeAt(0)); });
+    dv.setUint32(80, n, true);
+    for (var k = 0; k < n; k++) {
+      var a = I[3 * k] * 3, b = I[3 * k + 1] * 3, c = I[3 * k + 2] * 3;
+      var ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2];
+      var vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      var len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      var vals = [nx / len, ny / len, nz / len, P[a], P[a + 1], P[a + 2], P[b], P[b + 1], P[b + 2], P[c], P[c + 1], P[c + 2]];
+      var off = 84 + 50 * k;
+      for (var j = 0; j < 12; j++) dv.setFloat32(off + 4 * j, vals[j], true);
+      dv.setUint16(off + 48, 0, true);
+    }
+    return buf;
+  }
+  function fmtNum(x) { return String(+x.toPrecision(7)); }
+  function meshObjText(m) {
+    var P = m.pos, I = m.idx, lines = ["# Dibuat Konvertin"], i;
+    for (i = 0; i < P.length; i += 3) lines.push("v " + fmtNum(P[i]) + " " + fmtNum(P[i + 1]) + " " + fmtNum(P[i + 2]));
+    for (i = 0; i < I.length; i += 3) lines.push("f " + (I[i] + 1) + " " + (I[i + 1] + 1) + " " + (I[i + 2] + 1));
+    return lines.join("\n") + "\n";
+  }
+  // glTF dengan satu mesh, satu buffer: indeks uint32 lalu posisi float32. Normal tidak ditulis (viewer menghitung normal datar).
+  function meshGltf(m) {
+    var P = m.pos, I = m.idx, nv = P.length / 3, ni = I.length, ib = ni * 4, vb = nv * 12;
+    var buf = new ArrayBuffer(ib + vb), dv = new DataView(buf), i, c;
+    for (i = 0; i < ni; i++) dv.setUint32(i * 4, I[i], true);
+    var mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+    for (i = 0; i < nv; i++) {
+      for (c = 0; c < 3; c++) {
+        var v = Math.fround(P[3 * i + c]);
+        dv.setFloat32(ib + 12 * i + 4 * c, v, true);
+        if (v < mn[c]) mn[c] = v;
+        if (v > mx[c]) mx[c] = v;
+      }
+    }
+    var maxIdx = 0;
+    for (i = 0; i < ni; i++) if (I[i] > maxIdx) maxIdx = I[i];
+    var json = {
+      asset: { version: "2.0", generator: "Konvertin" },
+      scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
+      meshes: [{ primitives: [{ attributes: { POSITION: 1 }, indices: 0, mode: 4 }] }],
+      accessors: [
+        { bufferView: 0, componentType: 5125, count: ni, type: "SCALAR", max: [maxIdx], min: [0] },
+        { bufferView: 1, componentType: 5126, count: nv, type: "VEC3", min: mn, max: mx }
+      ],
+      bufferViews: [
+        { buffer: 0, byteOffset: 0, byteLength: ib, target: 34963 },
+        { buffer: 0, byteOffset: ib, byteLength: vb, byteStride: 12, target: 34962 }
+      ],
+      buffers: [{ byteLength: buf.byteLength }]
+    };
+    return { json: json, bin: buf };
+  }
+  function encodeGlb(json, bin) {
+    var js = new TextEncoder().encode(JSON.stringify(json)), jl = (js.length + 3) & ~3;
+    var jsonBytes = new Uint8Array(jl).fill(0x20);
+    jsonBytes.set(js);
+    var total = 12 + 8 + jl + 8 + bin.byteLength;
+    var out = new ArrayBuffer(total), dv = new DataView(out), u8 = new Uint8Array(out);
+    dv.setUint32(0, GLB_MAGIC, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+    dv.setUint32(12, jl, true); dv.setUint32(16, GLB_JSON, true); u8.set(jsonBytes, 20);
+    var bo = 20 + jl;
+    dv.setUint32(bo, bin.byteLength, true); dv.setUint32(bo + 4, GLB_BIN, true);
+    u8.set(new Uint8Array(bin), bo + 8);
+    return out;
+  }
+  function base64Of(buf) {
+    var u8 = new Uint8Array(buf), s = "";
+    for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function meshConvert(item, target, ctx) {
+    var ext = extOf(item.file.name);
+    return item.file.arrayBuffer().then(function (buf) {
+      ctx.progress(0.3);
+      var m;
+      if (ext === "stl") m = meshFromTris(parseStl(buf));
+      else if (ext === "obj") m = meshFromObj(new TextDecoder("utf-8").decode(buf));
+      else if (ext === "glb" || ext === "gltf") m = gltfMesh(buf, ext === "glb");
+      else throw KError(t("unknownType"));
+      ctx.progress(0.7);
+      var note = m.idx.length / 3 + " segitiga, " + m.pos.length / 3 + " vertex. Material, tekstur, rig, dan animasi tidak ikut.";
+      var base = baseName(item.file.name);
+      if (target === "stl") {
+        return { blob: new Blob([meshStl(m)], { type: MESH_MIME.stl }), name: base + ".stl", note: note };
+      }
+      if (target === "obj") return textOut(item, "obj", meshObjText(m), MESH_MIME.obj, note);
+      var g = meshGltf(m);
+      if (target === "glb") {
+        return { blob: new Blob([encodeGlb(g.json, g.bin)], { type: MESH_MIME.glb }), name: base + ".glb", note: note };
+      }
+      g.json.buffers[0].uri = "data:application/octet-stream;base64," + base64Of(g.bin);
+      return textOut(item, "gltf", JSON.stringify(g.json), MESH_MIME.gltf, note);
+    });
+  }
+
   // ---- hash file: dihitung di browser lewat Web Crypto ----
   function hexOf(buf) {
     return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
@@ -3255,6 +3541,7 @@
       if (sheetOps[cfg.op]) return sheetOps[cfg.op](it, o, ctx);
       if (cfg.op === "audio-convert") return audioConvert(it, o, ctx);
       if (cfg.op === "video-convert") return videoConvert(it, o, ctx);
+      if (cfg.op === "mesh-convert") return meshConvert(it, cfg.out, ctx);
       if (cfg.op === "server") return serverJob(it, o, ctx, cfg);
       return Promise.reject(KError("Tool tidak dikenal."));
     }
