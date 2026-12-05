@@ -25,6 +25,8 @@
       webpUnsupported: "Browser kamu belum bisa membuat WEBP. Pilih JPG atau PNG, atau pakai browser yang lebih baru.",
       audioTooLong: "Audio berdurasi {min} menit. Batas gratis 10 menit.",
       audioFail: "Audio tidak bisa diproses. File mungkin rusak atau memakai codec yang belum didukung.",
+      videoTooLong: "Video berdurasi {min} menit. Batas gratis 10 menit.",
+      videoFail: "Video tidak bisa diproses. File mungkin rusak atau memakai codec yang belum didukung.",
       ffmpegLoad: "Pemuat audio gagal diunduh. Cek koneksi internet lalu coba lagi.",
       loadingEngine: "Mengunduh pemuat audio (sekitar 30 MB, sekali saja)...",
       targetMiss: "Target {t} KB belum tercapai. Hasil terkecil yang bisa dibuat {size}.",
@@ -796,6 +798,51 @@
         ff.deleteFile(inName).catch(function () {});
         ff.deleteFile(outName).catch(function () {});
         if (!data || !data.length) throw KError(t("audioFail"));
+        return { blob: new Blob([data], { type: spec.mime }), name: baseName(item.file.name) + "." + o.format };
+      });
+    }).finally(function () { ffState.onProgress = null; });
+  }
+
+  // ---------- video (ffmpeg.wasm) ----------
+  // Satu tujuan per tool. Video di-encode ulang. Hanya jalur video pertama dan audio pertama yang diambil.
+  var VIDEO = {
+    mp4: { mime: "video/mp4", args: ["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"] },
+    mkv: { mime: "video/x-matroska", args: ["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k"] },
+    webm: { mime: "video/webm", args: ["-c:v", "libvpx", "-b:v", "0", "-crf", "34", "-deadline", "realtime", "-cpu-used", "5", "-c:a", "libopus", "-b:a", "128k"] },
+    avi: { mime: "video/x-msvideo", args: ["-c:v", "mpeg4", "-q:v", "5", "-c:a", "libmp3lame", "-b:a", "192k"] }
+  };
+  function videoConvert(item, o, ctx) {
+    var spec = VIDEO[o.format], dur = 0;
+    return audioDuration(item.file).then(function (d) {
+      dur = d;
+      if (d > 600) throw KError(t("videoTooLong", { min: Math.round(d / 60) }));
+      return getFFmpeg(ctx.note);
+    }).then(function (ff) {
+      ctx.note("");
+      ctx.setCancel(function () { ff.terminate(); ffState.ff = null; ffState.loading = null; });
+      ffState.onProgress = ctx.progress;
+      var inName = "in." + (extOf(item.file.name) || "bin"), outName = "out." + o.format;
+      return item.file.arrayBuffer().then(function (buf) {
+        return ff.writeFile(inName, new Uint8Array(buf));
+      }).then(function () {
+        if (dur > 0) return;
+        return probeSeconds(ff, inName).then(function (sec) {
+          if (sec > 600) throw KError(t("videoTooLong", { min: Math.round(sec / 60) }));
+        });
+      }).then(function () {
+        var args = ["-i", inName];
+        if (o.ts > 0) args.push("-ss", String(o.ts));
+        if (o.te > 0) args.push("-to", String(o.te));
+        args.push("-map", "0:v:0", "-map", "0:a:0?");
+        args = args.concat(spec.args, [outName]);
+        return ff.exec(args);
+      }).then(function (code) {
+        if (code !== 0) throw KError(t("videoFail"));
+        return ff.readFile(outName);
+      }).then(function (data) {
+        ff.deleteFile(inName).catch(function () {});
+        ff.deleteFile(outName).catch(function () {});
+        if (!data || !data.length) throw KError(t("videoFail"));
         return { blob: new Blob([data], { type: spec.mime }), name: baseName(item.file.name) + "." + o.format };
       });
     }).finally(function () { ffState.onProgress = null; });
@@ -3207,6 +3254,7 @@
       if (fileOps[cfg.op]) return fileOps[cfg.op](it, o, ctx);
       if (sheetOps[cfg.op]) return sheetOps[cfg.op](it, o, ctx);
       if (cfg.op === "audio-convert") return audioConvert(it, o, ctx);
+      if (cfg.op === "video-convert") return videoConvert(it, o, ctx);
       if (cfg.op === "server") return serverJob(it, o, ctx, cfg);
       return Promise.reject(KError("Tool tidak dikenal."));
     }

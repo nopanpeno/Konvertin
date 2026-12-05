@@ -354,7 +354,7 @@ ${catBlocks}
 write("index.html", index);
 
 // ---------- halaman tool ----------
-const FORMAT_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", mp3: "MP3", wav: "WAV", m4a: "M4A", ogg: "OGG", flac: "FLAC" };
+const FORMAT_LABEL = { jpg: "JPG", png: "PNG", webp: "WEBP", mp3: "MP3", wav: "WAV", m4a: "M4A", ogg: "OGG", flac: "FLAC", mp4: "MP4", webm: "WEBM", avi: "AVI", mkv: "MKV" };
 const catLabel = Object.fromEntries(cats.map((c) => [c.id, c.label]));
 
 function optionsHtml(t) {
