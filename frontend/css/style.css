@@ -107,12 +107,12 @@ p { margin: 0 0 1em; }
 .nav ul a.btn { color: var(--on-accent); }
 .account-menu { position: relative; }
 .account-menu summary {
-  display: flex; align-items: center; gap: 8px; max-width: 220px; cursor: pointer;
-  list-style: none; font-weight: 800; overflow-wrap: anywhere;
+  position: relative; display: block; max-width: 220px; padding-right: 26px; cursor: pointer;
+  list-style: none; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .account-menu summary::-webkit-details-marker { display: none; }
 .account-menu summary::after {
-  content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor;
+  content: ""; position: absolute; right: 10px; top: 50%; margin-top: -6px; width: 7px; height: 7px; border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg);
 }
 .account-menu[open] summary::after { transform: translateY(2px) rotate(225deg); }
