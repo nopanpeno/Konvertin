@@ -59,6 +59,33 @@ def normalize_public_base_url(value: str) -> str:
 
 
 PUBLIC_BASE_URL = normalize_public_base_url(os.environ.get("KONVERTIN_PUBLIC_BASE_URL", ""))
+
+
+def origin_of(url: str) -> str:
+    """'https://host:port' dalam huruf kecil, atau '' jika bukan URL absolut."""
+    from urllib.parse import urlsplit
+    parts = urlsplit(url or "")
+    if not parts.scheme or not parts.netloc:
+        return ""
+    return f"{parts.scheme}://{parts.netloc}".lower()
+
+
+APP_BASE_URL_ENV = normalize_public_base_url(os.environ.get("KONVERTIN_APP_BASE_URL", ""))
+
+
+def app_base_url() -> str:
+    """Origin frontend untuk redirect akun. Kosong di env = sama dengan PUBLIC_BASE_URL."""
+    return APP_BASE_URL_ENV or PUBLIC_BASE_URL
+
+
+def cross_site() -> bool:
+    """True jika frontend beda origin dengan backend: cookie sesi memakai SameSite=None; Secure."""
+    app = origin_of(app_base_url())
+    return bool(app) and app != origin_of(PUBLIC_BASE_URL)
+
+
+if cross_site() and origin_of(app_base_url()) not in CORS_ORIGINS:
+    CORS_ORIGINS.append(origin_of(app_base_url()))
 SMTP_HOST = os.environ.get("KONVERTIN_SMTP_HOST", "").strip()
 SMTP_PORT = _int("SMTP_PORT", 587)
 SMTP_USERNAME = os.environ.get("KONVERTIN_SMTP_USERNAME", "")

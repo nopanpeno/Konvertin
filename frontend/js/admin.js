@@ -10,7 +10,7 @@
   }
   function request(path, options) {
     options = options || {};
-    options.credentials = "same-origin";
+    options.credentials = "include";
     options.headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
     return fetch(api + path, options).then(function (response) {
       return response.json().catch(function () { return {}; }).then(function (data) {

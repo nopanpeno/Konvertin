@@ -3292,7 +3292,7 @@
       var xhr = new XMLHttpRequest(), aborted = false, jobId = null, timer = null;
       ctx.setCancel(function () {
         aborted = true; clearTimeout(timer); xhr.abort();
-        if (jobId) fetch(api + "/api/jobs/" + jobId, { method: "DELETE" }).catch(function () {});
+        if (jobId) fetch(api + "/api/jobs/" + jobId, { method: "DELETE", credentials: "include" }).catch(function () {});
         reject(KError(t("cancelled")));
       });
       var fd = new FormData();
@@ -3300,6 +3300,7 @@
       fd.append("options", JSON.stringify(o.server || {}));
       fd.append("file", item.file, item.file.name);
       xhr.open("POST", api + "/api/jobs");
+      xhr.withCredentials = true;
       xhr.upload.onprogress = function (e) { if (e.lengthComputable) ctx.progress(0.4 * e.loaded / e.total); };
       xhr.upload.onload = function () { ctx.note(t("queued")); };
       xhr.onerror = function () { reject(KError(t("serverDown"))); };
@@ -3311,11 +3312,11 @@
         var started = Date.now();
         (function poll() {
           if (aborted) return;
-          fetch(api + "/api/jobs/" + jobId).then(function (r) { return r.json(); }).then(function (j) {
+          fetch(api + "/api/jobs/" + jobId, { credentials: "include" }).then(function (r) { return r.json(); }).then(function (j) {
             if (aborted) return;
             if (j.status === "failed") return reject(KError(j.error || j.error_message || t("generic")));
             if (j.status === "done") {
-              return fetch(api + "/api/jobs/" + jobId + "/download").then(function (r) {
+              return fetch(api + "/api/jobs/" + jobId + "/download", { credentials: "include" }).then(function (r) {
                 if (!r.ok) throw KError(t("serverDown"));
                 return r.blob();
               }).then(function (blob) {
