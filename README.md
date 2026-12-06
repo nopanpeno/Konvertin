@@ -30,7 +30,7 @@ Status: **355 tool** terdaftar. 352 jalan di browser, 3 memakai server. Daftar l
 
 ## Struktur
 - `frontend/`: situs statis (HTML/CSS/JS polos). Halaman HTML dibuat dari `scripts/tools.json` dan `scripts/guides.json` oleh `scripts/build.mjs`. Logika konversi browser ada di `frontend/js/app.js`, gaya di `frontend/css/style.css`.
-- `frontend/vendor/`: library yang disalin ke repo, dimuat dari situs ini (tanpa CDN secara default): ffmpeg (audio), heic2any (HEIC), JSZip (ZIP), pdf.js dan pdf-lib (PDF), SheetJS (xlsx), js-yaml dan smol-toml (YAML dan TOML), TensorFlow.js dan upscaler (upscale gambar). Lisensi disertakan untuk sebagian library.
+- `frontend/vendor/`: library yang disalin ke repo, dimuat dari situs ini (tanpa CDN secara default): ffmpeg (audio), heic2any (HEIC), JSZip (ZIP), pdf.js dan pdf-lib (PDF), SheetJS (xlsx), js-yaml dan smol-toml (YAML dan TOML), TensorFlow.js dan upscaler (upscale gambar). Lisensi disertakan untuk semua library (`*.LICENSE*` di folder itu).
 - `scripts/`: `tools.json` (daftar tool; `side` menentukan browser atau server), `guides.json` (panduan), `build.mjs` (pembangun halaman).
 - `backend/app/`: FastAPI. `validation.py` (magic bytes, anti zip-bomb), `converters.py` (proses terpisah, timeout 120 dtk; kompres DOCX/PPTX memakai Pillow), `jobs.py` (SQLite + thread pool, hapus otomatis 1 jam), `ratelimit.py`.
 - `docker-compose.yml`: satu wadah API yang juga menyajikan `frontend/`.
@@ -118,7 +118,6 @@ Endpoint akun utama: `POST /api/auth/register`, `POST /api/auth/login`, `POST /a
 ## Sebelum rilis (TODO)
 - Kontak: set env `EMAIL` saat build ke alamat resmi. Tanpa `EMAIL`, halaman privasi memakai teks umum tanpa alamat. Isi `SITE_URL` untuk sitemap, lalu build ulang.
 - Tes otomatis: tool browser belum punya tes di repo. Pengujian sejauh ini manual dengan Playwright (Chromium). Prioritas: audio (D) dan HEIC (B2). Tes backend ada di `backend/tests/`.
-- Lisensi: belum ada file lisensi untuk heic2any, JSZip, dan ffmpeg di `frontend/vendor/`.
 - SheetJS di `frontend/vendor/` masih 0.18.5, yang punya celah keamanan yang sudah diperbaiki di versi lebih baru. Upgrade, lalu tes ulang tool xlsx dan csv.
 - HTTPS lewat reverse proxy, uji beban, Sentry, wireframe/warna aksen final.
 - Iklan hanya di Fase 4 (slot `ad-slot` sudah ada di template, aktif dengan `ADS=1`).
