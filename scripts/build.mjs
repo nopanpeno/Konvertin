@@ -25,8 +25,9 @@ if (API_BASE && API_BASE !== "/") {
     throw new Error("API_BASE publik harus memakai HTTPS; HTTP hanya diizinkan untuk localhost.");
   }
 }
-// Akun dan sesi saat ini hanya mendukung API satu origin; jangan tampilkan UI akun pada build statis.
-const ACCOUNT_UI = API_BASE === "/";
+// UI akun tampil pada build satu origin (API_BASE="/"). Build lintas origin (mis. Pages + backend Render) butuh ACCOUNT_UI=1 dan backend dengan KONVERTIN_APP_BASE_URL.
+const ACCOUNT_UI = API_BASE === "/" || process.env.ACCOUNT_UI === "1";
+if (process.env.ACCOUNT_UI === "1" && !API_BASE) throw new Error("ACCOUNT_UI=1 butuh API_BASE (URL backend).");
 const STATIC_MODE = !API_BASE;
 const ADS = process.env.ADS === "1";
 const SITE_URL = (process.env.SITE_URL || "").replace(/\/$/, "");

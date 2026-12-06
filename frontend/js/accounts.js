@@ -10,7 +10,7 @@
   function request(path, options) {
     options = options || {};
     options.headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
-    options.credentials = "same-origin";
+    options.credentials = "include";
     return fetch(api + path, options).then(function (response) {
       return response.json().catch(function () { return {}; }).then(function (data) {
         if (!response.ok) throw new Error(data.error || "Permintaan gagal. Coba lagi.");

@@ -16,7 +16,7 @@ def create_snap_transaction(order_id: str, email: str, customer_name: str, plan_
         "transaction_details": {"order_id": order_id, "gross_amount": amount},
         "item_details": [{"id": plan_name[:50], "price": amount, "quantity": 1, "name": f"Konvertin {plan_name}"[:50]}],
         "customer_details": {"first_name": customer_name[:50], "email": email},
-        "callbacks": {"finish": f"{config.PUBLIC_BASE_URL}/profil.html#billing"} if config.PUBLIC_BASE_URL else {},
+        "callbacks": {"finish": f"{config.app_base_url()}/profil.html#billing"} if config.app_base_url() else {},
     }
     request = Request(
         f"{api_url}/snap/v1/transactions",

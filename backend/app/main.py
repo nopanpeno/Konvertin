@@ -39,7 +39,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Konvertin API", version="0.1.0", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
 
 if config.CORS_ORIGINS:
-    app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["*"])
+    app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_credentials=True,
+                       allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["*"])
 
 
 @app.middleware("http")
@@ -92,12 +93,20 @@ def _superadmin_user(request: Request):
 
 
 def _same_origin(request: Request) -> None:
+    # Origin harus sama dengan host, atau berasal dari daftar CORS (frontend lintas origin yang dipercaya).
     origin = request.headers.get("origin")
     if origin:
-        from urllib.parse import urlsplit
-        parsed = urlsplit(origin)
-        if parsed.netloc.lower() != request.headers.get("host", "").lower():
-            raise ConvertError("Permintaan lintas situs ditolak.", 403)
+        if config.origin_of(origin) and config.origin_of(origin).split("://", 1)[1] == request.headers.get("host", "").lower():
+            return
+        if config.origin_of(origin) in {o.lower() for o in config.CORS_ORIGINS}:
+            return
+        raise ConvertError("Permintaan lintas situs ditolak.", 403)
+
+
+def _session_cookie_opts() -> dict:
+    if config.cross_site():
+        return {"secure": True, "samesite": "none"}
+    return {"secure": config.SESSION_COOKIE_SECURE, "samesite": "lax"}
 
 
 def _user_json(user):
@@ -132,8 +141,7 @@ def _user_by_id(user_id: int):
 
 def _set_session(response, token: str):
     response.set_cookie(accounts.COOKIE, token, max_age=config.SESSION_TTL_SEC,
-                        httponly=True, secure=config.SESSION_COOKIE_SECURE,
-                        samesite="lax", path="/")
+                        httponly=True, path="/", **_session_cookie_opts())
 
 
 async def _body(request: Request):
@@ -195,7 +203,7 @@ async def register(request: Request):
 def verify_email(token: str):
     if len(token) > 200 or not accounts.verify_email_token(token):
         raise ConvertError("Tautan verifikasi tidak valid atau sudah kedaluwarsa.", 400)
-    return RedirectResponse(f"{config.PUBLIC_BASE_URL}/akun.html?verified=1", status_code=303)
+    return RedirectResponse(f"{config.app_base_url()}/akun.html?verified=1", status_code=303)
 
 
 @app.post("/api/auth/verification/resend")
@@ -284,7 +292,7 @@ def google_callback(request: Request, code: str = "", state: str = "", error: st
     if user["role"] in ("admin", "superadmin"):
         accounts.audit(user["user_id"], "admin.google.login", user["email"], "google_oidc")
     destination = "/admin.html" if user["role"] in ("admin", "superadmin") else "/profil.html"
-    response = RedirectResponse(f"{config.PUBLIC_BASE_URL}{destination}", status_code=303)
+    response = RedirectResponse(f"{config.app_base_url()}{destination}", status_code=303)
     response.delete_cookie("konvertin_google_state", path="/api/auth/google")
     response.delete_cookie("konvertin_google_verifier", path="/api/auth/google")
     response.delete_cookie("konvertin_google_nonce", path="/api/auth/google")
@@ -301,7 +309,7 @@ def logout(request: Request):
         accounts.audit(user["user_id"], "admin.logout", user["email"])
     accounts.delete_session(request.cookies.get(accounts.COOKIE))
     response = JSONResponse({"ok": True})
-    response.delete_cookie(accounts.COOKIE, path="/", httponly=True, secure=config.SESSION_COOKIE_SECURE, samesite="lax")
+    response.delete_cookie(accounts.COOKIE, path="/", httponly=True, **_session_cookie_opts())
     response.headers["Cache-Control"] = "no-store"
     return response
 

@@ -651,3 +651,26 @@ def test_expired_subscription_reverts_to_free_and_notifies_once(client):
         assert c.execute("SELECT status FROM subscriptions WHERE user_id=?", (user_id,)).fetchone()["status"] == "expired"
         assert c.execute("SELECT count(*) FROM user_notifications WHERE user_id=? AND title='Langganan Premium berakhir'",
                          (user_id,)).fetchone()[0] == 1
+
+
+def test_cross_site_frontend_uses_samesite_none_and_allowlisted_origin(client, monkeypatch):
+    from app import config, main
+
+    client.cookies.clear()
+    monkeypatch.setattr(config, "PUBLIC_BASE_URL", "https://api.konvertin.test")
+    monkeypatch.setattr(config, "APP_BASE_URL_ENV", "https://app.konvertin.test")
+    monkeypatch.setattr(config, "CORS_ORIGINS", ["https://app.konvertin.test"])
+    monkeypatch.setattr(config, "SESSION_COOKIE_SECURE", False)
+    assert config.cross_site() is True
+    assert main._session_cookie_opts() == {"secure": True, "samesite": "none"}
+
+    # Origin frontend yang dipercaya lolos cek origin.
+    ok = client.post("/api/auth/logout", headers={"Origin": "https://app.konvertin.test", "Host": "api.konvertin.test"})
+    assert ok.status_code == 200
+    # Origin asing ditolak (CSRF).
+    evil = client.post("/api/auth/logout", headers={"Origin": "https://evil.example", "Host": "api.konvertin.test"})
+    assert evil.status_code == 403
+
+    monkeypatch.setattr(config, "APP_BASE_URL_ENV", "")
+    assert config.cross_site() is False
+    assert main._session_cookie_opts() == {"secure": False, "samesite": "lax"}
