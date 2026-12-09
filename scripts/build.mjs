@@ -29,6 +29,20 @@ if (API_BASE && API_BASE !== "/") {
 const ACCOUNT_UI = API_BASE === "/" || process.env.ACCOUNT_UI === "1";
 if (process.env.ACCOUNT_UI === "1" && !API_BASE) throw new Error("ACCOUNT_UI=1 butuh API_BASE (URL backend).");
 const STATIC_MODE = !API_BASE;
+// Mode Supabase: login dan riwayat lewat Supabase, tanpa backend sendiri. Cukup SUPABASE_URL dan SUPABASE_KEY (publishable/anon key, bukan secret).
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
+const SUPABASE_KEY = process.env.SUPABASE_KEY || "";
+const SUPABASE_GOOGLE = process.env.SUPABASE_GOOGLE === "1";
+const SB_UI = !!(SUPABASE_URL && SUPABASE_KEY);
+if (SB_UI) {
+  let sbUrl;
+  try { sbUrl = new URL(SUPABASE_URL); } catch { throw new Error("SUPABASE_URL harus berupa URL project, mis. https://xxxx.supabase.co"); }
+  if (sbUrl.protocol !== "https:" || sbUrl.pathname !== "/") throw new Error("SUPABASE_URL harus HTTPS dan tanpa path (hapus /rest/v1/).");
+  if (/^sb_secret_|service_role/.test(SUPABASE_KEY) || SUPABASE_KEY.split(".").length === 3 && /service_role/.test(Buffer.from(SUPABASE_KEY.split(".")[1], "base64").toString())) {
+    throw new Error("SUPABASE_KEY tidak boleh secret/service_role. Pakai publishable atau anon key.");
+  }
+  if (ACCOUNT_UI) throw new Error("Mode Supabase tidak bisa dipakai bersama akun backend (API_BASE='/' atau ACCOUNT_UI=1).");
+}
 const ADS = process.env.ADS === "1";
 const SITE_URL = (process.env.SITE_URL || "").replace(/\/$/, "");
 const EMAIL = process.env.EMAIL || "";
@@ -106,6 +120,16 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
             </div>
           </details>
         </li>` : ""}
+        ${SB_UI ? `<li id="account-login-item"><a id="account-link" href="${rootHref}akun.html">Masuk</a></li>
+        <li id="account-menu-item" hidden>
+          <details class="account-menu">
+            <summary id="account-menu-name">Akun</summary>
+            <div class="account-menu-panel">
+              <a href="${rootHref}riwayat.html">Riwayat konversi</a>
+              <button id="account-menu-logout" data-account-logout type="button">Keluar</button>
+            </div>
+          </details>
+        </li>` : ""}
         <li><a class="btn small" href="${homeHref}#tool">Mulai konversi</a></li>
       </ul>
     </nav>
@@ -144,6 +168,8 @@ ${body}
 </footer>
 <script src="${rootHref}js/config.js"></script>
 ${ACCOUNT_UI ? `<script src="${rootHref}js/accounts.js?v=${ver("js/accounts.js")}" defer></script>` : ""}
+${SB_UI ? `<script src="${rootHref}vendor/supabase.js?v=${ver("vendor/supabase.js")}" defer></script>
+<script src="${rootHref}js/supabase-accounts.js?v=${ver("js/supabase-accounts.js")}" defer></script>` : ""}
 <script src="${rootHref}js/app.js?v=${ver("js/app.js")}" defer></script>
 ${scripts}
 </body>
@@ -199,7 +225,7 @@ const index = layout({
           <b class="slot" id="swap-to">${toLabels.map((l, i) => `<span${i === 0 ? ' class="on"' : ""}>${l}</span>`).join("")}</b>
         </div>
       </div>
-      <p class="lead">${STATIC_MODE ? "Tool yang tersedia di GitHub Pages diproses di browser, jadi file tidak keluar dari perangkatmu. Tool yang membutuhkan server belum aktif di versi ini." : ACCOUNT_UI ? "Gambar dan audio diproses di browser. Konversi Office, spreadsheet, dan presentasi tertentu diproses di server lalu file dihapus paling lama 1 jam setelah selesai. Pakai tanpa akun, atau masuk untuk menyimpan riwayat." : "Gambar dan audio diproses di browser; tool dokumen dan Office tertentu diunggah ke server lalu dihapus otomatis. Versi ini belum menyediakan akun atau riwayat."}</p>
+      <p class="lead">${STATIC_MODE ? "Tool yang tersedia di GitHub Pages diproses di browser, jadi file tidak keluar dari perangkatmu. Tool yang membutuhkan server belum aktif di versi ini." + (SB_UI ? " Masuk untuk menyimpan riwayat." : "") : ACCOUNT_UI ? "Gambar dan audio diproses di browser. Konversi Office, spreadsheet, dan presentasi tertentu diproses di server lalu file dihapus paling lama 1 jam setelah selesai. Pakai tanpa akun, atau masuk untuk menyimpan riwayat." : "Gambar dan audio diproses di browser; tool dokumen dan Office tertentu diunggah ke server lalu dihapus otomatis. Versi ini belum menyediakan akun atau riwayat."}</p>
       <div class="hero-go">
         <a class="btn" href="#tool">Jelajahi semua tool <span aria-hidden="true">→</span></a>
         <a class="btn ghost" href="#cara-kerja">Lihat cara kerja</a>
@@ -688,12 +714,53 @@ const accountPages = [
   </section>
 </div>`],
 ];
+const sbPages = [
+  ["akun.html", "Akun | Konvertin", `
+<div class="wrap account-wrap">
+  <p class="eyebrow">Ruang kerja Konvertin</p><h1>Akun Konvertin</h1>
+  <p id="account-message" class="notice" role="status" hidden></p>
+  <section id="account-signed-in" class="account-card" hidden>
+    <h2 id="welcome-name"></h2><p>Riwayat konversi browser tersimpan di akunmu. File tidak disimpan.</p>
+    <p><a class="btn" href="./riwayat.html">Buka riwayat konversi</a>
+    <button class="btn ghost" id="logout-button" data-account-logout type="button">Keluar</button></p>
+  </section>
+  <div id="account-forms" class="account-columns">
+    <form id="login-form" class="account-card">
+      <p class="eyebrow">Selamat datang kembali</p><h2>Masuk</h2>
+      <label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
+      <button class="btn" type="submit">Masuk ke akun</button>
+      ${SUPABASE_GOOGLE ? `<div class="login-divider"><span>atau</span></div>
+      <button class="btn google-login" id="google-login" type="button">Masuk atau daftar dengan Google</button>` : ""}
+    </form>
+    <form id="register-form" class="account-card">
+      <p class="eyebrow">Mulai gratis</p><h2>Buat akun</h2>
+      <label>Nama lengkap<input type="text" name="display_name" autocomplete="name" required maxlength="80"></label>
+      <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      <label>Password<input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="256"><span class="hint">Minimal 8 karakter.</span></label>
+      <button class="btn" type="submit">Buat akun gratis</button>
+    </form>
+  </div>
+  <p class="muted">Riwayat menyimpan jenis tool dan waktu, bukan nama atau isi file.</p>
+</div>`],
+  ["riwayat.html", "Riwayat konversi | Konvertin", `
+<div class="wrap account-wrap">
+  <p class="eyebrow">Aktivitas akun</p><h1>Riwayat konversi</h1>
+  <p id="account-message" class="notice" role="status" hidden></p>
+  <div class="section-heading"><p class="muted">Aktivitas konversi browser yang tercatat saat kamu masuk.</p><button class="btn ghost" id="clear-history" type="button">Hapus semua riwayat</button></div>
+  <div id="history-list" class="account-card"><p>Memuat riwayat...</p></div>
+  <p class="muted">Riwayat tidak menyimpan file. File hasil langsung diunduh ke perangkatmu.</p>
+</div>`],
+];
 for (const [path, title, body] of accountPages) {
   if (ACCOUNT_UI) write(path, layout({
     title, desc: title, path: `/${path}`, body, noindex: true,
     scripts: path === "admin.html" ? `<script src="./js/admin.js?v=${ver("js/admin.js")}" defer></script>` : "",
   }));
   else if (existsSync(join(root, path))) unlinkSync(join(root, path));
+}
+if (SB_UI) for (const [path, title, body] of sbPages) {
+  write(path, layout({ title, desc: title, path: `/${path}`, body, noindex: true, scripts: "" }));
 }
 
 write("privasi.html", layout({
@@ -713,7 +780,7 @@ ${!STATIC_MODE ? `<ul>
 </ul>` : `<p>Tool browser memproses file di perangkatmu. File tidak dikirim ke server Konvertin.</p>`}
 <h2>Akun</h2>
 ${ACCOUNT_UI ? `<p>Kamu dapat memakai tool tanpa akun. Sistem mencatat jumlah konversi browser dan server secara agregat, termasuk penggunaan tanpa akun. Jika mendaftar, kami menyimpan email, nama tampilan, dan hash password untuk mengelola akun. Sesi masuk disimpan dalam cookie HttpOnly. Untuk akun login, riwayat mencatat jenis tool, sumber proses (browser/server), status, dan waktu; nama file serta isi file tidak dicatat. Riwayat disimpan sampai 1 tahun. File hasil tetap dihapus otomatis paling lama 1 jam setelah selesai.</p>
-<p>Admin hanya dapat melihat jumlah penggunaan agregat per hari dan jenis tool, tanpa akses ke file atau riwayat per pengguna.</p>` : `<p>Fitur akun, riwayat, dan dashboard admin belum tersedia di situs GitHub Pages ini.</p>`}
+<p>Admin hanya dapat melihat jumlah penggunaan agregat per hari dan jenis tool, tanpa akses ke file atau riwayat per pengguna.</p>` : SB_UI ? `<p>Kamu dapat memakai tool tanpa akun. Jika mendaftar, email, nama tampilan, dan hash password disimpan oleh Supabase untuk mengelola akun. Untuk akun login, riwayat mencatat jenis tool dan waktu konversi di browser; nama file serta isi file tidak dicatat.</p>` : `<p>Fitur akun, riwayat, dan dashboard admin belum tersedia di situs GitHub Pages ini.</p>`}
 <h2>Iklan dan cookie</h2>
 <p>Situs ini direncanakan menampilkan iklan lewat Google AdSense. Saat iklan aktif, Google dapat memakai cookie untuk menampilkan iklan, dan kami akan menampilkan banner persetujuan cookie. Bagian ini harus diperbarui saat iklan dipasang.</p>
 <h2>Kontak</h2>
@@ -727,7 +794,7 @@ write("tentang.html", layout({
 <h1>Tentang Konvertin</h1>
 <p>Konvertin adalah konverter file berbahasa Indonesia untuk pekerjaan sehari-hari: mengubah format gambar dan audio, memperkecil ukuran gambar, serta mengubah dokumen PDF, Word, PowerPoint, dan Excel.</p>
 <h2>Kenapa dibuat</h2>
-<p>${ACCOUNT_UI ? "Konvertin bisa dipakai tanpa akun, dan sebisa mungkin file tidak meninggalkan perangkatmu. Akun opsional menyimpan riwayat metadata konversi, bukan file." : STATIC_MODE ? "Versi GitHub Pages ini memakai tool browser dan tidak menyediakan akun. File yang diproses tool browser tidak diunggah ke server." : "Gambar dan audio diproses di browser; dokumen dikirim ke backend untuk diproses. Versi ini belum menyediakan akun."}</p>
+<p>${ACCOUNT_UI ? "Konvertin bisa dipakai tanpa akun, dan sebisa mungkin file tidak meninggalkan perangkatmu. Akun opsional menyimpan riwayat metadata konversi, bukan file." : SB_UI ? "Versi ini memakai tool browser. Akun opsional lewat Supabase menyimpan riwayat metadata konversi, bukan file." : STATIC_MODE ? "Versi GitHub Pages ini memakai tool browser dan tidak menyediakan akun. File yang diproses tool browser tidak diunggah ke server." : "Gambar dan audio diproses di browser; dokumen dikirim ke backend untuk diproses. Versi ini belum menyediakan akun."}</p>
 <h2>Cara kerjanya</h2>
 <ul>
 <li><b>Gambar dan audio</b> diproses di browser. File tidak diunggah ke server kami.</li>
@@ -886,6 +953,8 @@ write("syarat.html", layout({
 write("js/config.js", `// Dibuat oleh scripts/build.mjs. Ubah lewat env API_BASE dan ADS, lalu build ulang.
 window.KONVERTIN = {
   apiBase: ${JSON.stringify(API_BASE)},
+  supabaseUrl: ${JSON.stringify(SB_UI ? SUPABASE_URL : "")},
+  supabaseKey: ${JSON.stringify(SB_UI ? SUPABASE_KEY : "")},
   ads: ${ADS},
   ffmpegCoreBase: ${JSON.stringify(FFMPEG_CORE_BASE)}
 };
