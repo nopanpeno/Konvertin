@@ -977,5 +977,3 @@ footer a { color: var(--foot-link); font-weight: 600; }
 .profile-facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .profile-danger { margin-top: 20px; }
 @media (max-width: 680px) { .profile-grid { grid-template-columns: 1fr; } }
-/* halaman akun dan riwayat: tombol Mulai konversi disembunyikan di mobile */
-@media (max-width: 680px) { .account-page .nav-cta { display: none; } }

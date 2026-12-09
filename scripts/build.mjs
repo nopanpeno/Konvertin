@@ -131,7 +131,6 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
             </div>
           </details>
         </li>` : ""}
-        <li class="nav-cta"><a class="btn small" href="${homeHref}#tool">Mulai konversi</a></li>
       </ul>
     </nav>
   </div>
