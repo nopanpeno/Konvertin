@@ -118,7 +118,7 @@ p { margin: 0 0 1em; }
 .account-menu[open] summary::after { transform: translateY(2px) rotate(225deg); }
 .account-menu-panel {
   position: absolute; top: calc(100% + 14px); right: 0; z-index: 110;
-  display: grid; min-width: 200px; padding: 8px;
+  display: grid; width: max(100%, 130px); padding: 8px;
   background: var(--paper); border: var(--bw) solid var(--ink); box-shadow: var(--sh);
 }
 .account-menu-panel a, .account-menu-panel button {
@@ -833,7 +833,6 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .home-page .nav ul #account-login-item > a { padding-inline: 9px; }
   .home-page .nav ul a.btn.small { min-height: 38px; padding: 8px 10px; font-size: 0.78rem; }
   .account-menu summary { max-width: 130px; }
-  .account-menu-panel { right: -70px; }
   .dropzone { padding: 48px 16px; }
   .hero { padding-block: 42px 34px; }
   .hero-eyebrow { margin-bottom: 16px; font-size: 0.72rem; }
