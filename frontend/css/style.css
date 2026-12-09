@@ -947,3 +947,17 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .plan-card-heading { align-items: flex-start; flex-direction: column; }
   .usage-mix { grid-template-columns: 1fr; }
 }
+
+/* halaman akun Supabase: latar dekoratif statis */
+.auth-stage { position: relative; overflow: hidden; isolation: isolate; }
+.auth-blobs { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+.auth-blobs i { position: absolute; display: block; border-radius: 50%; filter: blur(60px); opacity: 0.45; }
+.auth-blobs .b1 { width: 380px; height: 380px; top: -120px; left: -90px; background: var(--sky); }
+.auth-blobs .b2 { width: 320px; height: 320px; bottom: -100px; right: -70px; background: var(--light); }
+.auth-wrap { position: relative; z-index: 1; }
+.auth-head { text-align: center; margin-bottom: 28px; }
+.auth-head h1 { margin: 0 0 10px; }
+.auth-head .muted { max-width: 520px; margin: 0 auto; }
+.auth-foot { text-align: center; margin-top: 24px; }
+.account-card .google-login { width: 100%; margin: 0 0 4px; }
+@media (max-width: 680px) { .auth-blobs i { filter: blur(40px); } }

@@ -37,6 +37,10 @@
   function dateLabel(iso) {
     return iso ? new Date(iso).toLocaleString("id-ID") : "—";
   }
+  function setStat(id, text) {
+    var node = $(id);
+    if (node) node.textContent = text;
+  }
   function el(tag, text, className) {
     var node = document.createElement(tag);
     if (text != null) node.textContent = text;
@@ -123,8 +127,18 @@
       sb.from("riwayat").select("id, tool, created_at").order("created_at", { ascending: false }).limit(200)
         .then(function (result) {
           if (result.error) throw result.error;
+          var rows = result.data;
+          var weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+          var counts = {};
+          rows.forEach(function (row) { counts[row.tool] = (counts[row.tool] || 0) + 1; });
+          var top = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
+          setStat("stat-total", rows.length >= 200 ? "200+" : String(rows.length));
+          setStat("stat-week", String(rows.filter(function (row) {
+            return new Date(row.created_at).getTime() >= weekAgo;
+          }).length));
+          setStat("stat-top", top ? String(top).replace(/-/g, " ") : "—");
           list.textContent = "";
-          if (!result.data.length) {
+          if (!rows.length) {
             list.appendChild(el("p", "Belum ada riwayat. Setelah konversi, aktivitas akan muncul di sini."));
             return;
           }

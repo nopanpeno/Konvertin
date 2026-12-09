@@ -716,40 +716,62 @@ const accountPages = [
 ];
 const sbPages = [
   ["akun.html", "Akun | Konvertin", `
-<div class="wrap account-wrap">
-  <p class="eyebrow">Ruang kerja Konvertin</p><h1>Akun Konvertin</h1>
-  <p id="account-message" class="notice" role="status" hidden></p>
-  <section id="account-signed-in" class="account-card" hidden>
-    <h2 id="welcome-name"></h2><p>Riwayat konversi browser tersimpan di akunmu. File tidak disimpan.</p>
-    <p><a class="btn" href="./riwayat.html">Buka riwayat konversi</a>
-    <button class="btn ghost" id="logout-button" data-account-logout type="button">Keluar</button></p>
-  </section>
-  <div id="account-forms" class="account-columns">
-    <form id="login-form" class="account-card">
-      <p class="eyebrow">Selamat datang kembali</p><h2>Masuk</h2>
-      <label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>
-      <label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
-      <button class="btn" type="submit">Masuk ke akun</button>
-      ${SUPABASE_GOOGLE ? `<div class="login-divider"><span>atau</span></div>
-      <button class="btn google-login" id="google-login" type="button">Masuk atau daftar dengan Google</button>` : ""}
-    </form>
-    <form id="register-form" class="account-card">
-      <p class="eyebrow">Mulai gratis</p><h2>Buat akun</h2>
-      <label>Nama lengkap<input type="text" name="display_name" autocomplete="name" required maxlength="80"></label>
-      <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
-      <label>Password<input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="256"><span class="hint">Minimal 8 karakter.</span></label>
-      <button class="btn" type="submit">Buat akun gratis</button>
-    </form>
+<div class="auth-stage">
+  <div class="auth-blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
+  <div class="wrap account-wrap auth-wrap">
+    <div class="auth-head">
+      <p class="eyebrow">Akun Konvertin</p>
+      <h1>Selamat datang kembali</h1>
+      <p class="muted">Masuk untuk menyimpan riwayat konversi. Tanpa akun, semua tool tetap bisa dipakai.</p>
+    </div>
+    <p id="account-message" class="notice" role="status" hidden></p>
+    <section id="account-signed-in" class="account-card" hidden>
+      <h2 id="welcome-name"></h2>
+      <p>Riwayat konversi browser tersimpan di akunmu. File tidak disimpan.</p>
+      <p><a class="btn" href="./riwayat.html">Buka riwayat konversi</a>
+      <button class="btn ghost" id="logout-button" data-account-logout type="button">Keluar</button></p>
+    </section>
+    <div id="account-forms" class="account-columns">
+      <section class="account-card">
+        <p class="eyebrow">Sudah punya akun</p>
+        <h2>Masuk</h2>
+        ${SUPABASE_GOOGLE ? `<button class="btn google-login" id="google-login" type="button">Lanjutkan dengan Google</button>
+        <div class="login-divider"><span>atau</span></div>` : ""}
+        <form id="login-form">
+          <label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>
+          <label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
+          <button class="btn" type="submit">Masuk ke akun</button>
+        </form>
+      </section>
+      <section class="account-card">
+        <p class="eyebrow">Baru di sini</p>
+        <h2>Buat akun</h2>
+        <form id="register-form">
+          <label>Nama lengkap<input type="text" name="display_name" autocomplete="name" required maxlength="80"></label>
+          <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+          <label>Password<input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="256"><span class="hint">Minimal 8 karakter.</span></label>
+          <button class="btn" type="submit">Buat akun gratis</button>
+        </form>
+      </section>
+    </div>
+    <p class="muted auth-foot">Riwayat menyimpan jenis tool dan waktu, bukan nama atau isi file.</p>
   </div>
-  <p class="muted">Riwayat menyimpan jenis tool dan waktu, bukan nama atau isi file.</p>
 </div>`],
   ["riwayat.html", "Riwayat konversi | Konvertin", `
 <div class="wrap account-wrap">
-  <p class="eyebrow">Aktivitas akun</p><h1>Riwayat konversi</h1>
+  <div class="section-heading">
+    <div><p class="eyebrow">Aktivitas terbaru</p><h1>Riwayat konversi</h1></div>
+    <a class="btn ghost" href="./index.html#tool">Konversi baru</a>
+  </div>
   <p id="account-message" class="notice" role="status" hidden></p>
-  <div class="section-heading"><p class="muted">Aktivitas konversi browser yang tercatat saat kamu masuk.</p><button class="btn ghost" id="clear-history" type="button">Hapus semua riwayat</button></div>
+  <div class="stats-grid">
+    <div class="stat-card"><span>Total konversi</span><strong id="stat-total">—</strong><small>tersimpan, maks. 200 terakhir</small></div>
+    <div class="stat-card"><span>7 hari terakhir</span><strong id="stat-week">—</strong><small>dari riwayat tersimpan</small></div>
+    <div class="stat-card"><span>Tool terbanyak</span><strong id="stat-top">—</strong><small>paling sering dipakai</small></div>
+  </div>
+  <div class="section-heading"><h2>Daftar konversi</h2><button class="btn ghost" id="clear-history" type="button">Hapus semua riwayat</button></div>
   <div id="history-list" class="account-card"><p>Memuat riwayat...</p></div>
-  <p class="muted">Riwayat tidak menyimpan file. File hasil langsung diunduh ke perangkatmu.</p>
+  <p class="hint">Riwayat tidak menyimpan file. File hasil langsung diunduh ke perangkatmu.</p>
 </div>`],
 ];
 for (const [path, title, body] of accountPages) {
