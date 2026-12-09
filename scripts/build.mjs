@@ -720,38 +720,36 @@ const sbPages = [
   <div class="auth-blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
   <div class="wrap account-wrap auth-wrap">
     <div class="auth-head">
-      <p class="eyebrow">Akun Konvertin</p>
       <h1>Selamat datang kembali</h1>
-      <p class="muted">Masuk untuk menyimpan riwayat konversi. Tanpa akun, semua tool tetap bisa dipakai.</p>
+      <p class="muted">Masuk ke akun Konvertin untuk menyimpan riwayat konversi.</p>
     </div>
     <p id="account-message" class="notice" role="status" hidden></p>
-    <section id="account-signed-in" class="account-card" hidden>
+    <section id="account-signed-in" class="account-card auth-card" hidden>
       <h2 id="welcome-name"></h2>
       <p>Riwayat konversi browser tersimpan di akunmu. File tidak disimpan.</p>
       <p><a class="btn" href="./riwayat.html">Buka riwayat konversi</a>
       <button class="btn ghost" id="logout-button" data-account-logout type="button">Keluar</button></p>
     </section>
-    <div id="account-forms" class="account-columns">
-      <section class="account-card">
-        <p class="eyebrow">Sudah punya akun</p>
-        <h2>Masuk</h2>
-        ${SUPABASE_GOOGLE ? `<button class="btn google-login" id="google-login" type="button">Lanjutkan dengan Google</button>
+    <div id="account-forms">
+      <section id="login-view" class="account-card auth-card">
+        ${SUPABASE_GOOGLE ? `<button class="btn ghost google-login" id="google-login" type="button">Lanjutkan dengan Google</button>
         <div class="login-divider"><span>atau</span></div>` : ""}
         <form id="login-form">
-          <label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>
-          <label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
-          <button class="btn" type="submit">Masuk ke akun</button>
+          <label>Email<input type="email" name="email" autocomplete="username" placeholder="you@example.com" required maxlength="254"></label>
+          <label>Kata sandi<input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
+          <button class="btn" type="submit">Masuk</button>
         </form>
+        <p class="auth-switch">Belum punya akun? <a href="#daftar" data-switch="register">Daftar</a></p>
       </section>
-      <section class="account-card">
-        <p class="eyebrow">Baru di sini</p>
+      <section id="register-view" class="account-card auth-card" hidden>
         <h2>Buat akun</h2>
         <form id="register-form">
           <label>Nama lengkap<input type="text" name="display_name" autocomplete="name" required maxlength="80"></label>
-          <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
-          <label>Password<input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="256"><span class="hint">Minimal 8 karakter.</span></label>
-          <button class="btn" type="submit">Buat akun gratis</button>
+          <label>Email<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"></label>
+          <label>Kata sandi<input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="256"><span class="hint">Minimal 8 karakter.</span></label>
+          <button class="btn" type="submit">Daftar</button>
         </form>
+        <p class="auth-switch">Sudah punya akun? <a href="#masuk" data-switch="login">Masuk</a></p>
       </section>
     </div>
     <p class="muted auth-foot">Riwayat menyimpan jenis tool dan waktu, bukan nama atau isi file.</p>
