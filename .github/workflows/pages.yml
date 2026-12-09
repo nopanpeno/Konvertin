@@ -18,21 +18,35 @@ jobs:
         with: { node-version: 24 }
       # Isi variable repository KONVERTIN_API_BASE dengan URL layanan backend publik.
       # Tanpa variable tersebut, tool server tetap dinonaktifkan secara jujur.
+      # Login dan riwayat lewat Supabase (opsional). Isi variable KONVERTIN_SUPABASE_URL dan
+      # KONVERTIN_SUPABASE_KEY (publishable/anon key, bukan secret). Kosong = Pages tanpa UI akun.
       - name: Build situs untuk GitHub Pages
         run: npm run build:static
         env:
           API_BASE: ${{ vars.KONVERTIN_API_BASE }}
+          SUPABASE_URL: ${{ vars.KONVERTIN_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.KONVERTIN_SUPABASE_KEY }}
       - name: Verifikasi hasil build
         run: |
           test -f frontend/index.html
           grep -q 'id="tool"' frontend/index.html
-          ! grep -q 'id="account-link"' frontend/index.html
-          ! grep -rq --include='*.html' 'id="account-link"' frontend/
+          # Backend akun lama tidak pernah ikut build Pages.
           ! grep -rq --include='*.html' 'js/accounts.js' frontend/
-          test ! -e frontend/akun.html
           test ! -e frontend/profil.html
-          test ! -e frontend/riwayat.html
           test ! -e frontend/admin.html
+          if [ -n "$SUPABASE_URL" ]; then
+            grep -q 'id="account-link"' frontend/index.html
+            grep -q 'js/supabase-accounts.js' frontend/index.html
+            test -f frontend/akun.html
+            test -f frontend/riwayat.html
+            grep -Fq "supabaseUrl: \"$SUPABASE_URL\"" frontend/js/config.js
+            ! grep -rqE --include='*.html' --include='config.js' 'sb_secret_|service_role' frontend/
+          else
+            ! grep -q 'id="account-link"' frontend/index.html
+            ! grep -rq --include='*.html' 'id="account-link"' frontend/
+            test ! -e frontend/akun.html
+            test ! -e frontend/riwayat.html
+          fi
           test -f frontend/.nojekyll
           for page in kompres-pdf word-ke-pdf pptx-ke-pdf; do
             file="frontend/$page/index.html"
@@ -51,6 +65,7 @@ jobs:
           for f in $(find frontend -name '*.html'); do grep -q '</html>' "$f" || { echo "HTML rusak: $f"; exit 1; }; done
         env:
           API_BASE: ${{ vars.KONVERTIN_API_BASE }}
+          SUPABASE_URL: ${{ vars.KONVERTIN_SUPABASE_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with: { path: frontend }
