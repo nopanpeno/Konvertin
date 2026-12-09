@@ -26,6 +26,7 @@ jobs:
           API_BASE: ${{ vars.KONVERTIN_API_BASE }}
           SUPABASE_URL: ${{ vars.KONVERTIN_SUPABASE_URL }}
           SUPABASE_KEY: ${{ vars.KONVERTIN_SUPABASE_KEY }}
+          SUPABASE_GOOGLE: ${{ vars.KONVERTIN_SUPABASE_GOOGLE }}
       - name: Verifikasi hasil build
         run: |
           test -f frontend/index.html
