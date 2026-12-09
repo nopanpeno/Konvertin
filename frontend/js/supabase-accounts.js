@@ -109,6 +109,20 @@
         location.replace(new URL("./akun.html?logout=1", location.href).href);
       }).catch(function () { logout.disabled = false; message("Gagal keluar. Coba lagi.", true); });
     });
+    function showView(name) {
+      var login = $("login-view"), register = $("register-view");
+      if (!login || !register) return;
+      login.hidden = name !== "login";
+      register.hidden = name !== "register";
+      message("", false);
+    }
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest("[data-switch]");
+      if (!link) return;
+      event.preventDefault();
+      showView(link.getAttribute("data-switch"));
+    });
+    if (location.hash === "#daftar") showView("register");
     if (new URLSearchParams(location.search).get("logout") === "1") message("Kamu berhasil keluar dari akun.", false);
   }
 

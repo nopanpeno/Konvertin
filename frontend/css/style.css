@@ -961,3 +961,11 @@ footer a { color: var(--foot-link); font-weight: 600; }
 .auth-foot { text-align: center; margin-top: 24px; }
 .account-card .google-login { width: 100%; margin: 0 0 4px; }
 @media (max-width: 680px) { .auth-blobs i { filter: blur(40px); } }
+#account-forms { max-width: 440px; margin: 0 auto; }
+.auth-card { margin: 0; padding: 28px; }
+.auth-card h2 { margin: 0 0 12px; }
+.auth-card .btn { width: 100%; margin-top: 8px; }
+.auth-card .google-login { height: 48px; margin-top: 0; }
+.auth-card .login-divider { margin: 18px 0 4px; }
+.auth-switch { margin: 18px 0 0; text-align: center; }
+.auth-switch a { font-weight: 800; color: var(--accent); }
