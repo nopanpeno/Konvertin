@@ -74,7 +74,7 @@ const tools = data.tools;
 const byCat = (id) => tools.filter((t) => t.cat === id);
 
 // ---------- layout ----------
-function layout({ title, desc, body, path, bodyClass = "", scripts = "", noindex = false, hideCta = false }) {
+function layout({ title, desc, body, path, bodyClass = "", scripts = "", noindex = false }) {
   const pathDepth = path.endsWith("/") ? path.split("/").filter(Boolean).length : 0;
   const rootHref = pathDepth ? "../".repeat(pathDepth) : "./";
   const homeHref = `${rootHref}index.html`;
@@ -130,7 +130,6 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
             </div>
           </details>
         </li>` : ""}
-        ${hideCta ? "" : `<li><a class="btn small" href="${homeHref}#tool">Mulai konversi</a></li>`}
       </ul>
     </nav>
   </div>
@@ -780,7 +779,7 @@ for (const [path, title, body] of accountPages) {
   else if (existsSync(join(root, path))) unlinkSync(join(root, path));
 }
 if (SB_UI) for (const [path, title, body] of sbPages) {
-  write(path, layout({ title, desc: title, path: `/${path}`, body, noindex: true, scripts: "", hideCta: path === "akun.html" }));
+  write(path, layout({ title, desc: title, path: `/${path}`, body, noindex: true, scripts: "" }));
 }
 
 write("privasi.html", layout({
