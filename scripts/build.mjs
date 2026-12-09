@@ -125,6 +125,7 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
           <details class="account-menu">
             <summary id="account-menu-name">Akun</summary>
             <div class="account-menu-panel">
+              <a href="${rootHref}profil.html">Profil</a>
               <a href="${rootHref}riwayat.html">Riwayat konversi</a>
               <button id="account-menu-logout" data-account-logout type="button">Keluar</button>
             </div>
@@ -770,6 +771,40 @@ const sbPages = [
   <div class="section-heading"><h2>Daftar konversi</h2><button class="btn ghost" id="clear-history" type="button">Hapus semua riwayat</button></div>
   <div id="history-list" class="account-card"><p>Memuat riwayat...</p></div>
   <p class="hint">Riwayat tidak menyimpan file. File hasil langsung diunduh ke perangkatmu.</p>
+</div>`],
+  ["profil.html", "Profil | Konvertin", `
+<div class="wrap account-wrap">
+  <div class="section-heading">
+    <div><p class="eyebrow">Akun</p><h1>Profil</h1></div>
+    <a class="btn ghost" href="./riwayat.html">Riwayat konversi</a>
+  </div>
+  <p id="account-message" class="notice" role="status" hidden></p>
+  <div class="profile-grid">
+    <section class="account-card">
+      <h2>Data akun</h2>
+      <dl class="profile-facts">
+        <div><dt>Email</dt><dd id="profile-email">—</dd></div>
+        <div><dt>Bergabung</dt><dd id="profile-created">—</dd></div>
+      </dl>
+      <form id="profile-form">
+        <label>Nama tampilan<input type="text" name="display_name" id="profile-name" autocomplete="name" required maxlength="80"></label>
+        <button class="btn" type="submit">Simpan nama</button>
+      </form>
+    </section>
+    <section class="account-card">
+      <h2>Ganti kata sandi</h2>
+      <form id="password-form">
+        <label>Kata sandi baru<input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="256"><span class="hint">Minimal 8 karakter.</span></label>
+        <label>Ulangi kata sandi<input type="password" name="confirm" autocomplete="new-password" required minlength="8" maxlength="256"></label>
+        <button class="btn" type="submit">Ganti kata sandi</button>
+      </form>
+    </section>
+  </div>
+  <section class="account-card profile-danger">
+    <h2>Keluar dari perangkat ini</h2>
+    <p>Sesi di browser ini akan dihapus. Riwayat tetap tersimpan di akunmu.</p>
+    <button class="btn ghost" data-account-logout type="button">Keluar</button>
+  </section>
 </div>`],
 ];
 for (const [path, title, body] of accountPages) {

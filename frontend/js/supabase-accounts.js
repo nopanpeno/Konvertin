@@ -133,6 +133,52 @@
     if (user) $("welcome-name").textContent = "Halo, " + displayName(user);
   }
 
+  function initProfile(user) {
+    var form = $("profile-form");
+    if (!form) return;
+    if (!user) { location.href = "./akun.html"; return; }
+    setText("profile-email", user.email || "—");
+    setText("profile-created", dateLabel(user.created_at));
+    $("profile-name").value = displayName(user);
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var button = form.querySelector("button[type=submit]");
+      var name = String($("profile-name").value || "").trim().slice(0, 80);
+      if (!name) { message("Nama tidak boleh kosong.", true); return; }
+      button.disabled = true;
+      sb.auth.updateUser({ data: { display_name: name } }).then(function (result) {
+        if (result.error) throw result.error;
+        refreshNav(result.data.user);
+        message("Nama tersimpan.", false);
+      }).catch(function (error) {
+        message(errorText(error), true);
+      }).then(function () { button.disabled = false; });
+    });
+
+    var passwordForm = $("password-form");
+    if (passwordForm) passwordForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var password = passwordForm.elements.password.value;
+      var confirm = passwordForm.elements.confirm.value;
+      if (password !== confirm) { message("Kata sandi baru tidak sama.", true); return; }
+      var button = passwordForm.querySelector("button[type=submit]");
+      button.disabled = true;
+      sb.auth.updateUser({ password: password }).then(function (result) {
+        if (result.error) throw result.error;
+        passwordForm.reset();
+        message("Kata sandi sudah diganti.", false);
+      }).catch(function (error) {
+        message(errorText(error), true);
+      }).then(function () { button.disabled = false; });
+    });
+  }
+
+  function setText(id, text) {
+    var node = $(id);
+    if (node) node.textContent = text;
+  }
+
   function initHistory(user) {
     var list = $("history-list");
     if (!list) return;
@@ -197,6 +243,7 @@
       refreshNav(user);
       initAccountPage(user);
       initHistory(user);
+      initProfile(user);
     });
     sb.auth.onAuthStateChange(function (event, session) {
       var user = session ? session.user : null;
