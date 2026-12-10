@@ -780,8 +780,10 @@ const sbPages = [
 </div>`],
   ["profil.html", "Profil saya | Konvertin", `
 <div class="wrap account-wrap dashboard-page profile-page">
-  <p class="eyebrow">Halaman profil</p>
-  <h1>Profil saya</h1>
+  <div class="profile-page-heading">
+    <div><p class="eyebrow">Akun Konvertin</p><h1>Profil saya</h1><p class="muted">Kelola identitas akun dan lihat ringkasan aktivitas konversimu.</p></div>
+    <a class="btn ghost" href="./index.html#tool">Mulai konversi <span aria-hidden="true">→</span></a>
+  </div>
   <p id="account-message" class="notice" role="status" hidden></p>
   <section id="ringkasan" class="account-hero account-card profile-hero">
     <div class="profile-id">
@@ -789,56 +791,56 @@ const sbPages = [
       <div>
         <h2 id="dashboard-welcome">Memuat akun...</h2>
         <p id="dashboard-email" class="muted"></p>
-        <span class="profile-badge">Pengguna</span>
+        <span class="profile-badge">Akun pribadi</span>
       </div>
     </div>
-    <div class="hero-actions"><a class="btn" href="#profile-form">Menu pengaturan</a><button class="btn ghost" data-account-logout type="button">Keluar</button></div>
+    <div class="hero-actions"><a class="btn" href="./riwayat.html">Lihat riwayat <span aria-hidden="true">→</span></a><button class="btn ghost" data-account-logout type="button">Keluar</button></div>
   </section>
   <div class="profile-columns">
     <form id="profile-form" class="account-card profile-identity">
-      <h2>Data identitas</h2>
-      <p class="muted">Edit langsung di sini. Email dikelola lewat akun.</p>
+      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">01</span><div><h2>Data profil</h2><p class="muted">Nama dan kontak yang kamu berikan.</p></div></div>
       <label>Nama lengkap (resmi)<input type="text" name="full_name" autocomplete="name" maxlength="80"></label>
       <label>Email<input type="email" name="email" disabled></label>
       <label>Nama tampilan<input type="text" name="display_name" required maxlength="80"></label>
       <label>Nomor telepon<input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="Opsional"></label>
       <p id="profile-registered" class="hint"></p>
-      <div class="profile-actions"><button class="btn" type="submit">Simpan</button></div>
+      <div class="profile-actions"><button class="btn" type="submit">Simpan perubahan</button></div>
     </form>
-    <section id="langganan" class="account-card profile-plan">
-      <h2>Langganan</h2>
-      <p class="plan-name"><strong>Free</strong></p>
-      <p class="muted">Paket berbayar belum tersedia di versi ini.</p>
+    <section class="account-card profile-privacy">
+      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">02</span><div><h2>Privasi file</h2><p class="muted">File konversimu tetap milikmu.</p></div></div>
+      <div class="privacy-highlight"><span aria-hidden="true">✓</span><strong>Riwayat hanya mencatat metadata</strong></div>
+      <p>Riwayat akun menyimpan jenis tool dan waktu, bukan file. Tool browser memproses file di perangkat; tool server mengikuti kebijakan penghapusan file.</p>
+      <a class="text-link" href="./privasi.html">Baca kebijakan privasi <span aria-hidden="true">→</span></a>
     </section>
   </div>
   <div class="stats-grid user-stats profile-stats">
-    <article class="stat-card"><span>Total konversi</span><strong id="stat-total">—</strong><small>tersimpan, maks. 200 terakhir</small></article>
-    <article class="stat-card"><span>7 hari terakhir</span><strong id="stat-week">—</strong><small>dari riwayat tersimpan</small></article>
-    <article class="stat-card"><span>Tool terbanyak</span><strong id="stat-top">—</strong><small>paling sering dipakai</small></article>
+    <article class="stat-card"><span>Riwayat tersimpan</span><strong id="stat-total">—</strong><small>maksimal 200 aktivitas terbaru</small></article>
+    <article class="stat-card"><span>7 hari terakhir</span><strong id="stat-week">—</strong><small>dari riwayat akunmu</small></article>
+    <article class="stat-card"><span>Tool favorit</span><strong id="stat-top">—</strong><small>paling sering kamu gunakan</small></article>
   </div>
-  <nav class="dashboard-links" aria-label="Pintasan profil">
-    <a href="#ringkasan">Dashboard <span>›</span></a><a href="#riwayat">Riwayat konversi <span>›</span></a><a href="#profile-form">Pengaturan <span>›</span></a>
-  </nav>
   <section id="riwayat" class="dashboard-section">
-    <div class="section-heading"><div><p class="eyebrow">Aktivitas terbaru</p><h2>Riwayat konversi</h2></div><a class="btn ghost" href="./riwayat.html">Lihat semua</a></div>
+    <div class="section-heading"><div><p class="eyebrow">Aktivitas terbaru</p><h2>Riwayat konversi</h2><p class="muted">Lihat tool yang terakhir kamu pakai.</p></div><a class="btn ghost" href="./riwayat.html">Lihat semua <span aria-hidden="true">→</span></a></div>
     <div id="recent-history" class="account-card"><p class="muted">Memuat aktivitas...</p></div>
   </section>
 </div>`],
   ["riwayat.html", "Riwayat konversi | Konvertin", `
 <div class="wrap account-wrap">
-  <div class="section-heading">
-    <div><p class="eyebrow">Aktivitas terbaru</p><h1>Riwayat konversi</h1></div>
+  <div class="history-page-heading">
+    <div><p class="eyebrow">Akun Konvertin</p><h1>Riwayat konversi</h1><p class="muted">Temukan lagi tool yang pernah kamu gunakan.</p></div>
     <a class="btn ghost" href="./index.html#tool">Konversi baru</a>
   </div>
   <p id="account-message" class="notice" role="status" hidden></p>
-  <div class="stats-grid">
-    <div class="stat-card"><span>Total konversi</span><strong id="stat-total">—</strong><small>tersimpan, maks. 200 terakhir</small></div>
-    <div class="stat-card"><span>7 hari terakhir</span><strong id="stat-week">—</strong><small>dari riwayat tersimpan</small></div>
-    <div class="stat-card"><span>Tool terbanyak</span><strong id="stat-top">—</strong><small>paling sering dipakai</small></div>
+  <div class="stats-grid user-stats history-stats">
+    <article class="stat-card"><span>Aktivitas tersimpan</span><strong id="stat-total">—</strong><small>maksimal 200 terbaru</small></article>
+    <article class="stat-card"><span>7 hari terakhir</span><strong id="stat-week">—</strong><small>aktivitas minggu ini</small></article>
+    <article class="stat-card"><span>Tool favorit</span><strong id="stat-top">—</strong><small>paling sering digunakan</small></article>
   </div>
-  <div class="section-heading"><h2>Daftar konversi</h2><button class="btn ghost" id="clear-history" type="button">Hapus semua riwayat</button></div>
-  <div id="history-list" class="account-card"><p>Memuat riwayat...</p></div>
-  <p class="hint">Riwayat tidak menyimpan file. File hasil langsung diunduh ke perangkatmu.</p>
+  <section class="history-panel account-card" aria-labelledby="history-title">
+    <div class="history-panel-heading"><div><p class="eyebrow">Aktivitas akun</p><h2 id="history-title">Semua riwayat</h2><p id="history-count" class="muted" role="status">Memuat riwayat...</p></div><button class="btn ghost history-clear" id="clear-history" type="button">Hapus riwayat</button></div>
+    <div class="history-controls"><label class="history-search-label" for="history-search">Cari aktivitas</label><input id="history-search" type="search" placeholder="Cari tool, mis. jpg ke png" autocomplete="off"><span class="history-search-icon" aria-hidden="true">⌕</span></div>
+    <div id="history-list" class="history-list"><p class="muted">Memuat riwayat...</p></div>
+  </section>
+  <p class="history-privacy-note"><span aria-hidden="true">i</span> Riwayat hanya menyimpan jenis tool dan waktu konversi, bukan nama atau isi file. File hasil tool browser diunduh langsung ke perangkat.</p>
 </div>`],
 ];
 for (const [path, title, body] of accountPages) {

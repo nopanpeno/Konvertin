@@ -14,7 +14,7 @@
 <meta property="og:description" content="Riwayat konversi | Konvertin">
 <meta property="og:type" content="website">
 <link rel="icon" href="./logo-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./css/style.css?v=a9ee6709">
+<link rel="stylesheet" href="./css/style.css?v=34eb78c3">
 </head>
 <body class="">
 <a class="skip" href="#main">Lewati ke isi</a>
@@ -27,31 +27,41 @@
         <li class="nl"><a href="./index.html#cara-kerja">Cara kerja</a></li>
         <li class="nl"><a href="./index.html#privasi">Privasi</a></li>
         <li class="nl"><a href="./index.html#faq">FAQ</a></li>
+
         <li id="account-login-item"><a id="account-link" href="./akun.html">Masuk</a></li>
         <li id="account-menu-item" hidden>
           <details class="account-menu">
             <summary id="account-menu-name">Akun</summary>
             <div class="account-menu-panel">
-              <a id="account-dashboard-link" data-user-href="./profil.html" data-admin-href="./admin.html" href="./profil.html">Dashboard</a>
-              <a id="account-settings-link" data-user-href="./profil.html#settings" data-admin-href="./admin.html#admin-tools" href="./profil.html#settings">Pengaturan</a>
-              <a id="account-history-link" href="./riwayat.html">Riwayat konversi</a>
+              <a href="./profil.html">Profil saya</a>
+              <a href="./riwayat.html">Riwayat konversi</a>
               <button id="account-menu-logout" data-account-logout type="button">Keluar</button>
             </div>
           </details>
         </li>
-        <li><a class="btn small" href="./index.html#tool">Mulai konversi</a></li>
       </ul>
     </nav>
   </div>
 </header>
 <main id="main">
 
-<div class="wrap account-wrap dashboard-page">
-  <p class="eyebrow">Aktivitas akun</p><h1>Riwayat konversi</h1>
+<div class="wrap account-wrap">
+  <div class="history-page-heading">
+    <div><p class="eyebrow">Akun Konvertin</p><h1>Riwayat konversi</h1><p class="muted">Temukan lagi tool yang pernah kamu gunakan.</p></div>
+    <a class="btn ghost" href="./index.html#tool">Konversi baru</a>
+  </div>
   <p id="account-message" class="notice" role="status" hidden></p>
-  <div class="section-heading"><p class="muted">Status terbaru, hasil yang masih tersedia, dan riwayat aktivitasmu.</p><button class="btn ghost" id="clear-history" type="button">Hapus semua riwayat</button></div>
-  <div id="history-list" class="account-card"><p>Memuat riwayat...</p></div>
-  <p class="muted">File hasil server tersedia paling lama satu jam. Riwayat browser tidak menyimpan file; file hasil browser diunduh langsung ke perangkat.</p>
+  <div class="stats-grid user-stats history-stats">
+    <article class="stat-card"><span>Aktivitas tersimpan</span><strong id="stat-total">—</strong><small>maksimal 200 terbaru</small></article>
+    <article class="stat-card"><span>7 hari terakhir</span><strong id="stat-week">—</strong><small>aktivitas minggu ini</small></article>
+    <article class="stat-card"><span>Tool favorit</span><strong id="stat-top">—</strong><small>paling sering digunakan</small></article>
+  </div>
+  <section class="history-panel account-card" aria-labelledby="history-title">
+    <div class="history-panel-heading"><div><p class="eyebrow">Aktivitas akun</p><h2 id="history-title">Semua riwayat</h2><p id="history-count" class="muted" role="status">Memuat riwayat...</p></div><button class="btn ghost history-clear" id="clear-history" type="button">Hapus riwayat</button></div>
+    <div class="history-controls"><label class="history-search-label" for="history-search">Cari aktivitas</label><input id="history-search" type="search" placeholder="Cari tool, mis. jpg ke png" autocomplete="off"><span class="history-search-icon" aria-hidden="true">⌕</span></div>
+    <div id="history-list" class="history-list"><p class="muted">Memuat riwayat...</p></div>
+  </section>
+  <p class="history-privacy-note"><span aria-hidden="true">i</span> Riwayat hanya menyimpan jenis tool dan waktu konversi, bukan nama atau isi file. File hasil tool browser diunduh langsung ke perangkat.</p>
 </div>
 </main>
 <footer>
@@ -74,6 +84,8 @@
         <li><a href="./tentang.html">Tentang</a></li>
         <li><a href="./privasi.html">Kebijakan privasi</a></li>
         <li><a href="./syarat.html">Syarat penggunaan</a></li>
+        <li><a href="./bantuan.html">Bantuan</a></li>
+        <li><a href="./blog.html">Blog</a></li>
         <li><a href="./kontak.html">Kontak</a></li>
       </ul>
       <span>© 2026 Konvertin</span>
@@ -81,8 +93,10 @@
   </div>
 </footer>
 <script src="./js/config.js"></script>
-<script src="./js/accounts.js?v=b13ca411" defer></script>
-<script src="./js/app.js?v=c9a474cd" defer></script>
+
+<script src="./vendor/supabase.js?v=834c9406" defer></script>
+<script src="./js/supabase-accounts.js?v=89705cd1" defer></script>
+<script src="./js/app.js?v=f407beb8" defer></script>
 
 </body>
 </html>
