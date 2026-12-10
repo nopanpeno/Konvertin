@@ -202,6 +202,12 @@
       $("account-quota-remaining").textContent = quota.remaining_today.toLocaleString("id-ID");
       $("account-quota-detail").textContent = quota.used_today.toLocaleString("id-ID") + " dari " + quota.daily_limit.toLocaleString("id-ID") + " penggunaan hari ini";
       $("account-file-limit").textContent = quota.max_file_mb + " MB";
+      var fill = $("quota-fill");
+      if (fill && quota.daily_limit > 0) {
+        var percent = Math.min(100, Math.round(quota.used_today / quota.daily_limit * 100));
+        fill.style.width = percent + "%";
+        if (fill.parentNode) fill.parentNode.setAttribute("aria-valuenow", String(percent));
+      }
       renderAnnouncements(root, data.announcements);
       renderUserNotifications(data.notifications || []);
       renderPlans(billing, account);
@@ -295,6 +301,8 @@
     var profile = $("profile-form");
     if (profile) profile.addEventListener("submit", function (event) {
       event.preventDefault();
+      var saveButton = profile.querySelector("button[type=submit]");
+      if (saveButton) saveButton.disabled = true;
       request("/api/auth/profile", { method: "PATCH", body: JSON.stringify({
         display_name: profile.elements.display_name.value,
         full_name: profile.elements.full_name ? profile.elements.full_name.value : "",
@@ -306,7 +314,8 @@
           setAvatar(data.user.display_name);
           message("Profil berhasil disimpan.", false);
         })
-        .catch(function (error) { message(error.message, true); });
+        .catch(function (error) { message(error.message, true); })
+        .then(function () { if (saveButton) saveButton.disabled = false; });
     });
     var preferences = $("preferences-form");
     if (preferences) preferences.addEventListener("submit", function (event) {

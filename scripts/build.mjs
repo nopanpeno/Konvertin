@@ -596,14 +596,15 @@ const accountPages = [
       <p class="plan-name"><strong id="account-plan-name">—</strong></p>
       <p id="account-plan-status" class="muted"></p>
       <p class="muted">Kuota hari ini: <strong id="account-quota-remaining">—</strong> <span id="account-quota-detail"></span></p>
+      <div class="quota-bar" role="progressbar" aria-label="Pemakaian kuota hari ini" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="quota-fill"></i></div>
       <p class="muted">Maksimum file: <strong id="account-file-limit">—</strong></p>
       <div class="profile-actions"><a class="btn" href="#billing">Kelola paket</a><a class="btn ghost" href="#billing">Info paket</a></div>
     </section>
   </div>
   <div class="stats-grid user-stats profile-stats">
     <article class="stat-card"><span>Total konversi</span><strong id="profile-total">—</strong><small>Semua tool, sejak bergabung</small></article>
-    <article class="stat-card"><span>Berhasil</span><strong id="profile-success">—</strong><small>File selesai dikonversi</small></article>
-    <article class="stat-card"><span>Gagal</span><strong id="profile-failed">—</strong><small>Umumnya file terproteksi/rusak</small></article>
+    <article class="stat-card stat-ok"><span>Berhasil</span><strong id="profile-success">—</strong><small>File selesai dikonversi</small></article>
+    <article class="stat-card stat-bad"><span>Gagal</span><strong id="profile-failed">—</strong><small>Umumnya file terproteksi/rusak</small></article>
   </div>
   <nav class="dashboard-links" aria-label="Pintasan profil">
     <a href="#ringkasan">Dashboard <span>›</span></a><a href="#recent-activity">Riwayat konversi <span>›</span></a><a href="#settings">Pengaturan <span>›</span></a>
