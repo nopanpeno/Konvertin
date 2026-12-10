@@ -33,13 +33,14 @@ jobs:
           grep -q 'id="tool"' frontend/index.html
           # Backend akun lama tidak pernah ikut build Pages.
           ! grep -rq --include='*.html' 'js/accounts.js' frontend/
-          test ! -e frontend/profil.html
           test ! -e frontend/admin.html
           if [ -n "$SUPABASE_URL" ]; then
             grep -q 'id="account-link"' frontend/index.html
             grep -q 'js/supabase-accounts.js' frontend/index.html
             test -f frontend/akun.html
             test -f frontend/riwayat.html
+            test -f frontend/profil.html
+            grep -q 'id="profile-form"' frontend/profil.html
             grep -Fq "supabaseUrl: \"$SUPABASE_URL\"" frontend/js/config.js
             ! grep -rqE --include='*.html' --include='config.js' 'sb_secret_|service_role' frontend/
           else
@@ -47,6 +48,7 @@ jobs:
             ! grep -rq --include='*.html' 'id="account-link"' frontend/
             test ! -e frontend/akun.html
             test ! -e frontend/riwayat.html
+            test ! -e frontend/profil.html
           fi
           test -f frontend/.nojekyll
           for page in kompres-pdf word-ke-pdf pptx-ke-pdf; do
