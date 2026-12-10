@@ -48,13 +48,20 @@
     return node;
   }
 
-  // Dipanggil app.js setelah konversi browser selesai. Gagal catat tidak boleh mengganggu hasil.
+  // Dipanggil app.js setelah konversi browser selesai. Error dicatat dan ditampilkan tanpa membatalkan hasil.
   window.konvertinCheckUsage = function () { return Promise.resolve(); };
   window.konvertinRecordHistory = function (toolType) {
     return sb.auth.getSession().then(function (result) {
-      if (!result.data.session) return null;
-      return sb.from("riwayat").insert({ tool: String(toolType).slice(0, 80) });
-    }).then(function () { return null; }, function () { return null; });
+      if (result.error) throw result.error;
+      if (!result.data.session) throw new Error("Sesi Supabase tidak ditemukan. Masuk kembali ke akunmu lalu coba lagi.");
+      return sb.from("riwayat").insert({ tool: String(toolType).slice(0, 80) }).then(function (insertResult) {
+        if (insertResult.error) throw insertResult.error;
+        return null;
+      });
+    }).catch(function (error) {
+      console.error("Riwayat konversi gagal disimpan:", error);
+      throw new Error("Konversi berhasil, tetapi riwayat gagal disimpan. Coba masuk kembali. Detail: " + (error.message || "koneksi ke Supabase gagal"));
+    });
   };
 
   function bindForm(id, action) {
