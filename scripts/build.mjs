@@ -125,6 +125,7 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
           <details class="account-menu">
             <summary id="account-menu-name">Akun</summary>
             <div class="account-menu-panel">
+              <a href="${rootHref}profil.html">Profil saya</a>
               <a href="${rootHref}riwayat.html">Riwayat konversi</a>
               <button id="account-menu-logout" data-account-logout type="button">Keluar</button>
             </div>
@@ -775,6 +776,52 @@ const sbPages = [
     </div>
     <p class="muted auth-foot">Riwayat menyimpan jenis tool dan waktu, bukan nama atau isi file.</p>
   </div>
+</div>`],
+  ["profil.html", "Profil saya | Konvertin", `
+<div class="wrap account-wrap dashboard-page profile-page">
+  <p class="eyebrow">Halaman profil</p>
+  <h1>Profil saya</h1>
+  <p id="account-message" class="notice" role="status" hidden></p>
+  <section id="ringkasan" class="account-hero account-card profile-hero">
+    <div class="profile-id">
+      <span id="profile-avatar" class="profile-avatar" aria-hidden="true">N</span>
+      <div>
+        <h2 id="dashboard-welcome">Memuat akun...</h2>
+        <p id="dashboard-email" class="muted"></p>
+        <span class="profile-badge">Pengguna</span>
+      </div>
+    </div>
+    <div class="hero-actions"><a class="btn" href="#profile-form">Menu pengaturan</a><button class="btn ghost" data-account-logout type="button">Keluar</button></div>
+  </section>
+  <div class="profile-columns">
+    <form id="profile-form" class="account-card profile-identity">
+      <h2>Data identitas</h2>
+      <p class="muted">Edit langsung di sini. Email dikelola lewat akun.</p>
+      <label>Nama lengkap (resmi)<input type="text" name="full_name" autocomplete="name" maxlength="80"></label>
+      <label>Email<input type="email" name="email" disabled></label>
+      <label>Nama tampilan<input type="text" name="display_name" required maxlength="80"></label>
+      <label>Nomor telepon<input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="Opsional"></label>
+      <p id="profile-registered" class="hint"></p>
+      <div class="profile-actions"><button class="btn" type="submit">Simpan</button></div>
+    </form>
+    <section id="langganan" class="account-card profile-plan">
+      <h2>Langganan</h2>
+      <p class="plan-name"><strong>Free</strong></p>
+      <p class="muted">Paket berbayar belum tersedia di versi ini.</p>
+    </section>
+  </div>
+  <div class="stats-grid user-stats profile-stats">
+    <article class="stat-card"><span>Total konversi</span><strong id="stat-total">—</strong><small>tersimpan, maks. 200 terakhir</small></article>
+    <article class="stat-card"><span>7 hari terakhir</span><strong id="stat-week">—</strong><small>dari riwayat tersimpan</small></article>
+    <article class="stat-card"><span>Tool terbanyak</span><strong id="stat-top">—</strong><small>paling sering dipakai</small></article>
+  </div>
+  <nav class="dashboard-links" aria-label="Pintasan profil">
+    <a href="#ringkasan">Dashboard <span>›</span></a><a href="#riwayat">Riwayat konversi <span>›</span></a><a href="#profile-form">Pengaturan <span>›</span></a>
+  </nav>
+  <section id="riwayat" class="dashboard-section">
+    <div class="section-heading"><div><p class="eyebrow">Aktivitas terbaru</p><h2>Riwayat konversi</h2></div><a class="btn ghost" href="./riwayat.html">Lihat semua</a></div>
+    <div id="recent-history" class="account-card"><p class="muted">Memuat aktivitas...</p></div>
+  </section>
 </div>`],
   ["riwayat.html", "Riwayat konversi | Konvertin", `
 <div class="wrap account-wrap">

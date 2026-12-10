@@ -133,6 +133,106 @@
     if (user) $("welcome-name").textContent = "Halo, " + displayName(user);
   }
 
+  function historyRows() {
+    return sb.from("riwayat").select("id, tool, created_at").order("created_at", { ascending: false }).limit(200)
+      .then(function (result) {
+        if (result.error) throw result.error;
+        return result.data;
+      });
+  }
+  function fillStats(rows) {
+    var weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    var counts = {};
+    rows.forEach(function (row) { counts[row.tool] = (counts[row.tool] || 0) + 1; });
+    var top = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
+    setStat("stat-total", rows.length >= 200 ? "200+" : String(rows.length));
+    setStat("stat-week", String(rows.filter(function (row) {
+      return new Date(row.created_at).getTime() >= weekAgo;
+    }).length));
+    setStat("stat-top", top ? String(top).replace(/-/g, " ") : "—");
+  }
+  function setAvatar(name) {
+    var avatar = $("profile-avatar");
+    if (avatar) avatar.textContent = (name || "?").trim().charAt(0).toUpperCase() || "?";
+  }
+
+  // Halaman profil: data dari metadata akun Supabase, riwayat dari tabel riwayat.
+  function initProfilePage(user) {
+    var form = $("profile-form");
+    if (!form) return;
+    if (!user) { location.href = "./akun.html"; return; }
+    var meta = user.user_metadata || {};
+    var name = displayName(user);
+    $("dashboard-welcome").textContent = name;
+    $("dashboard-email").textContent = user.email || "";
+    setAvatar(name);
+    form.elements.full_name.value = meta.full_name || "";
+    form.elements.email.value = user.email || "";
+    form.elements.display_name.value = meta.display_name || "";
+    form.elements.phone.value = meta.phone || "";
+    var registered = $("profile-registered");
+    if (registered && user.created_at) {
+      registered.textContent = "Terdaftar sejak " + new Date(user.created_at).toLocaleString("id-ID", {
+        day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+      }) + ".";
+    }
+    bindProfileForm(form);
+    loadProfile();
+  }
+  function bindProfileForm(form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var displayValue = form.elements.display_name.value.trim();
+      if (!displayValue) { message("Nama tampilan wajib diisi.", true); return; }
+      var button = form.querySelector("button[type=submit]");
+      button.disabled = true;
+      message("", false);
+      sb.auth.updateUser({ data: {
+        display_name: displayValue.slice(0, 80),
+        full_name: form.elements.full_name.value.trim().slice(0, 80),
+        phone: form.elements.phone.value.trim().slice(0, 30),
+      } }).then(function (result) {
+        if (result.error) throw result.error;
+        var name = displayName(result.data.user);
+        $("dashboard-welcome").textContent = name;
+        setAvatar(name);
+        refreshNav(result.data.user);
+        message("Profil berhasil disimpan.", false);
+      }).catch(function (error) {
+        message(errorText(error), true);
+      }).then(function () { button.disabled = false; });
+    });
+  }
+  function loadProfile() {
+    var recent = $("recent-history");
+    historyRows().then(function (rows) {
+      fillStats(rows);
+      if (!recent) return;
+      recent.textContent = "";
+      if (!rows.length) {
+        recent.appendChild(el("p", "Belum ada riwayat. Setelah konversi, aktivitas akan muncul di sini."));
+        return;
+      }
+      var wrap = el("div", null, "table-scroll");
+      var table = el("table");
+      var head = el("tr");
+      ["Tool", "Waktu"].forEach(function (name) { head.appendChild(el("th", name)); });
+      table.appendChild(el("thead")).appendChild(head);
+      var body = el("tbody");
+      rows.slice(0, 5).forEach(function (row) {
+        var tr = el("tr");
+        tr.appendChild(el("td", String(row.tool).replace(/-/g, " ")));
+        tr.appendChild(el("td", dateLabel(row.created_at)));
+        body.appendChild(tr);
+      });
+      table.appendChild(body);
+      wrap.appendChild(table);
+      recent.appendChild(wrap);
+    }).catch(function () {
+      if (recent) recent.textContent = "Riwayat belum bisa dimuat. Coba muat ulang halaman.";
+    });
+  }
+
   function initHistory(user) {
     var list = $("history-list");
     if (!list) return;
@@ -142,15 +242,7 @@
         .then(function (result) {
           if (result.error) throw result.error;
           var rows = result.data;
-          var weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-          var counts = {};
-          rows.forEach(function (row) { counts[row.tool] = (counts[row.tool] || 0) + 1; });
-          var top = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
-          setStat("stat-total", rows.length >= 200 ? "200+" : String(rows.length));
-          setStat("stat-week", String(rows.filter(function (row) {
-            return new Date(row.created_at).getTime() >= weekAgo;
-          }).length));
-          setStat("stat-top", top ? String(top).replace(/-/g, " ") : "—");
+          fillStats(rows);
           list.textContent = "";
           if (!rows.length) {
             list.appendChild(el("p", "Belum ada riwayat. Setelah konversi, aktivitas akan muncul di sini."));
@@ -213,6 +305,7 @@
       refreshNav(user);
       initAccountPage(user);
       initHistory(user);
+      initProfilePage(user);
     });
     sb.auth.onAuthStateChange(function (event, session) {
       var user = session ? session.user : null;
