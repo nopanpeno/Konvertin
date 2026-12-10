@@ -30,7 +30,7 @@ Status: **355 tool** terdaftar. 352 jalan di browser, 3 memakai server. Daftar l
 
 ## Struktur
 - `frontend/`: situs statis (HTML/CSS/JS polos). Halaman HTML dibuat dari `scripts/tools.json` dan `scripts/guides.json` oleh `scripts/build.mjs`. Logika konversi browser ada di `frontend/js/app.js`, gaya di `frontend/css/style.css`.
-- `frontend/vendor/`: library yang disalin ke repo, dimuat dari situs ini (tanpa CDN secara default): ffmpeg (audio), heic2any (HEIC), JSZip (ZIP), pdf.js dan pdf-lib (PDF), SheetJS (xlsx), js-yaml dan smol-toml (YAML dan TOML), TensorFlow.js dan upscaler (upscale gambar). Lisensi disertakan untuk semua library (`*.LICENSE*` di folder itu).
+- `frontend/vendor/`: library yang disalin ke repo dan dimuat dari situs ini (tanpa CDN secara default), termasuk ffmpeg (audio/video), pemroses 3D, Supabase JS, heic2any, JSZip, pdf.js/pdf-lib, SheetJS, js-yaml, smol-toml, dan upscaler. Lisensi tersedia untuk library di file `*.LICENSE*`.
 - `scripts/`: `tools.json` (daftar tool; `side` menentukan browser atau server), `guides.json` (panduan), `build.mjs` (pembangun halaman).
 - `backend/app/`: FastAPI. `validation.py` (magic bytes, anti zip-bomb), `converters.py` (proses terpisah, timeout 120 dtk; kompres DOCX/PPTX memakai Pillow), `jobs.py` (SQLite + thread pool, hapus otomatis 1 jam), `ratelimit.py`.
 - `docker-compose.yml`: satu wadah API yang juga menyajikan `frontend/`.
@@ -68,7 +68,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Batas lokal default adalah 25 MB per dokumen, 200 halaman PDF, dan waktu proses yang dibatasi. Jika mesinmu mampu memproses file lebih besar, naikkan `KONVERTIN_MAX_DOC_MB`, `KONVERTIN_MAX_PDF_PAGES`, atau `KONVERTIN_JOB_TIMEOUT_SEC` di environment sebelum menyalakan backend. Memproses file tanpa batas tidak aman atau realistis: kebutuhan RAM/waktu bergantung pada isi file dan kapasitas komputer.
 
-Workflow `.github/workflows/pages.yml` membangun situs statis dari `main`. Agar semua tool server aktif di GitHub Pages, atur variable `KONVERTIN_API_BASE` ke URL HTTPS backend publik di GitHub Actions. UI akun memerlukan API satu origin (`API_BASE=/`) dan tidak ditampilkan pada situs statis dengan backend lintas domain.
+Workflow `.github/workflows/pages.yml` membangun situs statis dari `main`. Untuk mengaktifkan tiga tool yang memerlukan server, atur variable `KONVERTIN_API_BASE` ke URL HTTPS backend publik. GitHub Pages juga dapat mengaktifkan akun opsional lewat Supabase; lihat bagian **Akun di GitHub Pages (Supabase)**. UI akun FastAPI lama hanya untuk mode akun backend dan berbeda dari mode Supabase.
 
 ## Aktifkan tool server di GitHub Pages
 GitHub Pages hanya menyajikan file statis; ia tidak bisa menjalankan API Python. Repo ini menyediakan [Render Blueprint](./render.yaml) untuk menjalankan backend terpisah, sementara frontend tetap dipublikasikan melalui GitHub Pages:
@@ -89,7 +89,23 @@ Kompres DOCX dan PPTX jalan di browser (`kompres-word`, `kompres-pptx`). Hanya g
 ## API
 `POST /api/jobs` (file + type) -> 202 `{job_id}` · `GET /api/jobs/{id}` · `GET /api/jobs/{id}/download` · `DELETE /api/jobs/{id}` (batal) · `POST /api/detect` · `GET /api/conversions`
 
-## Akun, riwayat, dan statistik admin
+## Akun di GitHub Pages (Supabase)
+
+Mode ini menyediakan akun opsional untuk login dan menyimpan riwayat tool browser. File yang diproses tetap berada di browser; Supabase menyimpan data akun dan metadata riwayat, bukan file.
+
+1. Jalankan isi `supabase/schema.sql` di SQL Editor project Supabase. Tabel `riwayat` mengaktifkan Row Level Security (RLS) dan membatasi baca, tambah, serta hapus ke baris milik pengguna yang sedang login.
+2. Di GitHub, buka **Settings → Secrets and variables → Actions → Variables**, lalu atur:
+   - `KONVERTIN_SUPABASE_URL`: URL project Supabase, misalnya `https://xxxx.supabase.co`.
+   - `KONVERTIN_SUPABASE_KEY`: publishable key atau anon key project. Key ini memang dipakai di frontend; jangan gunakan `service_role` atau secret key.
+   - `KONVERTIN_SUPABASE_GOOGLE`: opsional, isi `1` untuk menampilkan tombol Google. Konfigurasikan provider Google dan URL redirect di Supabase Auth.
+3. Pastikan **Site URL** dan daftar **Redirect URLs** di Supabase Auth mengizinkan alamat situs GitHub Pages, termasuk halaman `akun.html`.
+4. Jalankan workflow **Pages** di tab **Actions**. Workflow membangun halaman akun, profil, dan riwayat jika URL serta key Supabase tersedia. Jika variabelnya kosong, halaman tetap tanpa UI akun.
+5. Login email/password dan Google (jika diaktifkan), profil dasar, serta riwayat konversi browser tersedia dalam mode ini. Mode Supabase ini tidak menyediakan dashboard admin, paket, pembayaran, atau akun FastAPI.
+6. Jika ingin tiga tool server tetap aktif, atur juga `KONVERTIN_API_BASE` ke URL backend FastAPI publik. Tanpa itu, tool server akan tampil sebagai **Segera**.
+
+Riwayat hanya berisi nama tool dan waktu konversi; skema saat ini tidak menetapkan penghapusan otomatis berdasarkan umur. Supabase key yang dipublikasikan harus berupa publishable/anon key, dan keamanan akses baris bergantung pada RLS.
+
+## Akun backend FastAPI (mode satu origin atau lintas domain)
 
 - Pendaftaran/login memakai email dan password (hash PBKDF2); sesi ada di cookie HttpOnly, SameSite=Lax. HTTPS wajib di produksi.
 - `/akun.html` menyediakan login email/password serta login/daftar Google. Akun Google terverifikasi otomatis dibuat sebagai user dan diarahkan ke `/profil.html`; akun Google `admin@konvertin.com` mendapat role admin hanya jika secret admin diaktifkan. Dua email Google pemilik diarahkan ke pusat admin `/admin.html` sebagai superadmin.
