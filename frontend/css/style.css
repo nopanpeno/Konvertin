@@ -1061,3 +1061,82 @@ footer a { color: var(--foot-link); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .profile-page *, .profile-page *::before, .profile-page *::after { transition: none !important; }
 }
+
+/* Supabase profile and history pages */
+.profile-page-heading,
+.history-page-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.profile-page-heading h1,
+.history-page-heading h1 { margin: 0 0 8px; }
+.profile-page-heading .muted,
+.history-page-heading .muted { margin: 0; max-width: 610px; }
+.profile-page-heading > .btn,
+.history-page-heading > .btn { flex: none; }
+.profile-page .profile-hero { margin-top: 0; }
+.profile-page .profile-columns { grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr); margin-top: 22px; }
+.profile-card-heading { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+.profile-card-heading h2 { margin: 0 0 5px; font-size: clamp(1.35rem, 2vw, 1.7rem); }
+.profile-card-heading p { margin: 0; }
+.profile-section-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; background: var(--sky); border: 2px solid var(--ink); font: 800 0.78rem/1 var(--mono); }
+.profile-privacy { display: flex; flex-direction: column; min-height: 100%; }
+.privacy-highlight { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; padding: 14px; background: #e7f7ed; border: 2px solid var(--ink); }
+.privacy-highlight > span { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border: 2px solid var(--ink); background: #fff; color: var(--ok); font-weight: 900; }
+.profile-privacy > p { color: var(--muted); }
+.text-link { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 14px; font-weight: 800; }
+.profile-page .profile-stats { margin-top: 24px; }
+.profile-page .dashboard-section { margin-top: 34px; }
+.profile-page .section-heading { align-items: end; }
+.profile-page .section-heading .eyebrow { margin-bottom: 5px; }
+.profile-page .section-heading .muted { margin: 8px 0 0; }
+
+.history-page-heading { padding-bottom: 4px; }
+.history-stats { margin: 18px 0 26px; }
+.history-panel { padding: 0; overflow: hidden; }
+.history-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 24px 18px; border-bottom: 2px solid var(--ink); }
+.history-panel-heading h2 { margin: 0 0 6px; font-size: clamp(1.45rem, 2.6vw, 1.9rem); }
+.history-panel-heading .eyebrow { margin-bottom: 5px; }
+.history-panel-heading .muted { margin: 0; }
+.history-clear { flex: none; }
+.history-controls { position: relative; max-width: 560px; margin: 20px 24px; }
+.history-search-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.history-controls input { width: 100%; min-height: 50px; padding: 11px 46px 11px 14px; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font: inherit; }
+.history-controls input:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; box-shadow: var(--sh-sm); }
+.history-search-icon { position: absolute; top: 50%; right: 14px; transform: translateY(-54%); color: var(--muted); font-size: 1.7rem; line-height: 1; pointer-events: none; }
+.history-list { min-height: 120px; padding: 0 24px 16px; }
+.history-list .table-scroll { margin: 0; overflow-x: auto; }
+.history-table { width: 100%; min-width: 420px; border-collapse: collapse; }
+.history-table th { color: var(--muted); font: 800 0.76rem/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.history-table td { padding: 14px 12px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.history-table tbody tr:last-child td { border-bottom: 0; }
+.history-table tbody tr:hover { background: #f4f8ff; }
+.history-table td:last-child { width: 1%; white-space: nowrap; color: var(--muted); font-size: 0.9rem; }
+.history-tool { display: inline-flex; align-items: center; gap: 12px; min-width: 0; font-weight: 800; text-transform: capitalize; }
+.history-tool-mark { display: grid; place-items: center; width: 34px; height: 34px; flex: none; background: var(--accent-soft); border: 2px solid var(--ink); font: 800 0.82rem/1 var(--mono); text-transform: uppercase; }
+.history-tool-name { overflow-wrap: anywhere; }
+.history-empty { display: grid; justify-items: center; gap: 8px; padding: 34px 16px 28px; text-align: center; }
+.history-empty-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 4px; background: var(--sky-soft); border: 2px solid var(--ink); box-shadow: var(--sh-sm); font-size: 1.6rem; font-weight: 800; }
+.history-empty h3 { margin: 0; }
+.history-empty p { max-width: 430px; margin: 0 0 8px; color: var(--muted); }
+.history-privacy-note { display: flex; align-items: flex-start; gap: 10px; margin: 18px 0 0; color: var(--muted); font-size: 0.9rem; }
+.history-privacy-note > span { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border: 1px solid currentColor; border-radius: 50%; font: 700 0.8rem/1 var(--mono); }
+@media (max-width: 680px) {
+  .profile-page-heading, .history-page-heading { align-items: stretch; flex-direction: column; gap: 16px; }
+  .profile-page-heading > .btn, .history-page-heading > .btn { width: 100%; }
+  .profile-page .profile-columns { grid-template-columns: 1fr; }
+  .history-panel-heading { align-items: stretch; flex-direction: column; padding: 18px; }
+  .history-clear { width: 100%; }
+  .history-controls { margin: 18px; }
+  .history-list { padding-inline: 18px; }
+  .history-table { min-width: 0; }
+  .history-table th, .history-table td { padding: 11px 8px; }
+  .history-table th:last-child, .history-table td:last-child { width: auto; white-space: normal; }
+  .history-tool { gap: 8px; }
+  .history-tool-mark { width: 30px; height: 30px; }
+  .history-table td:last-child { font-size: 0.82rem; }
+}
+@media (max-width: 420px) {
+  .profile-page .profile-hero { align-items: stretch; }
+  .profile-page .profile-id { flex-direction: row; align-items: center; }
+  .profile-page .hero-actions { display: grid; grid-template-columns: 1fr; }
+  .profile-page .hero-actions .btn { width: 100%; }
+  .history-table th:last-child, .history-table td:last-child { max-width: 130px; overflow-wrap: anywhere; }
+}

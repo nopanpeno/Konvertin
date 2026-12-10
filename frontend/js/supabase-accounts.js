@@ -156,6 +156,52 @@
     if (avatar) avatar.textContent = (name || "?").trim().charAt(0).toUpperCase() || "?";
   }
 
+  function historyToolName(row) {
+    return String(row.tool || "Tool konversi").replace(/-/g, " ");
+  }
+  function renderHistoryRows(container, rows, emptyText, actionText, actionHref) {
+    container.textContent = "";
+    if (!rows.length) {
+      var empty = el("div", null, "history-empty");
+      empty.appendChild(el("span", "↗", "history-empty-icon"));
+      empty.appendChild(el("h3", emptyText));
+      empty.appendChild(el("p", "Setelah kamu memakai tool browser, aktivitasnya akan muncul di sini."));
+      var action = el("a", actionText, "btn ghost");
+      action.href = actionHref;
+      empty.appendChild(action);
+      container.appendChild(empty);
+      return;
+    }
+    var wrap = el("div", null, "table-scroll history-table-scroll");
+    var table = el("table");
+    table.className = "history-table";
+    table.setAttribute("aria-label", "Riwayat konversi");
+    var head = el("tr");
+    ["Tool", "Waktu"].forEach(function (name) { head.appendChild(el("th", name)); });
+    table.appendChild(el("thead")).appendChild(head);
+    var body = el("tbody");
+    rows.forEach(function (row) {
+      var tr = el("tr");
+      var toolCell = el("td");
+      var tool = historyToolName(row);
+      var identity = el("span", null, "history-tool");
+      identity.appendChild(el("span", tool.charAt(0).toUpperCase(), "history-tool-mark"));
+      identity.appendChild(el("span", tool, "history-tool-name"));
+      toolCell.appendChild(identity);
+      tr.appendChild(toolCell);
+      var timeCell = el("td");
+      var time = document.createElement("time");
+      time.dateTime = row.created_at || "";
+      time.textContent = dateLabel(row.created_at);
+      timeCell.appendChild(time);
+      tr.appendChild(timeCell);
+      body.appendChild(tr);
+    });
+    table.appendChild(body);
+    wrap.appendChild(table);
+    container.appendChild(wrap);
+  }
+
   // Halaman profil: data dari metadata akun Supabase, riwayat dari tabel riwayat.
   function initProfilePage(user) {
     var form = $("profile-form");
@@ -208,26 +254,7 @@
     historyRows().then(function (rows) {
       fillStats(rows);
       if (!recent) return;
-      recent.textContent = "";
-      if (!rows.length) {
-        recent.appendChild(el("p", "Belum ada riwayat. Setelah konversi, aktivitas akan muncul di sini."));
-        return;
-      }
-      var wrap = el("div", null, "table-scroll");
-      var table = el("table");
-      var head = el("tr");
-      ["Tool", "Waktu"].forEach(function (name) { head.appendChild(el("th", name)); });
-      table.appendChild(el("thead")).appendChild(head);
-      var body = el("tbody");
-      rows.slice(0, 5).forEach(function (row) {
-        var tr = el("tr");
-        tr.appendChild(el("td", String(row.tool).replace(/-/g, " ")));
-        tr.appendChild(el("td", dateLabel(row.created_at)));
-        body.appendChild(tr);
-      });
-      table.appendChild(body);
-      wrap.appendChild(table);
-      recent.appendChild(wrap);
+      renderHistoryRows(recent, rows.slice(0, 5), "Belum ada riwayat konversi", "Jelajahi tool", "./index.html#tool");
     }).catch(function () {
       if (recent) recent.textContent = "Riwayat belum bisa dimuat. Coba muat ulang halaman.";
     });
@@ -237,37 +264,49 @@
     var list = $("history-list");
     if (!list) return;
     if (!user) { location.href = "./akun.html"; return; }
+    var search = $("history-search");
+    var count = $("history-count");
     function render() {
       sb.from("riwayat").select("id, tool, created_at").order("created_at", { ascending: false }).limit(200)
         .then(function (result) {
           if (result.error) throw result.error;
           var rows = result.data;
           fillStats(rows);
-          list.textContent = "";
-          if (!rows.length) {
-            list.appendChild(el("p", "Belum ada riwayat. Setelah konversi, aktivitas akan muncul di sini."));
-            return;
+          if (clear) clear.disabled = !rows.length;
+          function draw() {
+            var term = search ? search.value.trim().toLowerCase() : "";
+            var filtered = term ? rows.filter(function (row) {
+              return historyToolName(row).toLowerCase().indexOf(term) !== -1;
+            }) : rows;
+            renderHistoryRows(
+              list,
+              filtered,
+              term ? "Tool tidak ditemukan" : "Belum ada riwayat konversi",
+              term ? "Hapus pencarian" : "Jelajahi tool",
+              term ? "#clear-search" : "./index.html#tool"
+            );
+            if (count) count.textContent = term
+              ? "Menampilkan " + filtered.length + " dari " + rows.length + " aktivitas"
+              : rows.length + (rows.length >= 200 ? "+ aktivitas terbaru" : " aktivitas tersimpan");
           }
-          var wrap = el("div", null, "table-scroll");
-          var table = el("table");
-          var head = el("tr");
-          ["Tool", "Waktu"].forEach(function (name) { head.appendChild(el("th", name)); });
-          table.appendChild(el("thead")).appendChild(head);
-          var body = el("tbody");
-          result.data.forEach(function (row) {
-            var tr = el("tr");
-            tr.appendChild(el("td", String(row.tool).replace(/-/g, " ")));
-            tr.appendChild(el("td", dateLabel(row.created_at)));
-            body.appendChild(tr);
-          });
-          table.appendChild(body);
-          wrap.appendChild(table);
-          list.appendChild(wrap);
+          if (search && !search.dataset.bound) {
+            search.addEventListener("input", draw);
+            search.dataset.bound = "1";
+          }
+          draw();
         }).catch(function () {
+          if (count) count.textContent = "Riwayat tidak tersedia";
+          if (clear) clear.disabled = true;
           list.textContent = "Riwayat belum bisa dimuat. Coba muat ulang halaman.";
         });
     }
     var clear = $("clear-history");
+    list.addEventListener("click", function (event) {
+      if (event.target.closest('a[href="#clear-search"]')) {
+        event.preventDefault();
+        if (search) { search.value = ""; search.dispatchEvent(new Event("input", { bubbles: true })); search.focus(); }
+      }
+    });
     if (clear) clear.addEventListener("click", function () {
       if (!window.confirm("Hapus semua riwayat konversimu?")) return;
       clear.disabled = true;
