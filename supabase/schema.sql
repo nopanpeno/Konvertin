@@ -10,6 +10,9 @@ create table if not exists riwayat (
 
 alter table riwayat enable row level security;
 
+-- RLS membatasi baris, sedangkan GRANT memberi role akses ke tabelnya.
+grant select, insert, delete on table public.riwayat to authenticated;
+
 -- Tiap user hanya bisa melihat, menambah, dan menghapus baris miliknya.
 drop policy if exists "baca riwayat sendiri" on riwayat;
 create policy "baca riwayat sendiri" on riwayat for select using (auth.uid() = user_id);
