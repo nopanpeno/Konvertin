@@ -190,8 +190,24 @@
     render();
   }
 
+  // Dropdown akun: tutup saat klik di luar atau tekan Escape (fokus balik ke tombol).
+  function initAccountMenu() {
+    var menu = document.querySelector("details.account-menu");
+    if (!menu) return;
+    document.addEventListener("click", function (e) {
+      if (menu.open && !menu.contains(e.target)) menu.open = false;
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !menu.open) return;
+      menu.open = false;
+      var summary = menu.querySelector("summary");
+      if (summary) summary.focus();
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initForms();
+    initAccountMenu();
     sb.auth.getSession().then(function (result) {
       var user = result.data.session ? result.data.session.user : null;
       refreshNav(user);

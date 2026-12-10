@@ -107,26 +107,37 @@ p { margin: 0 0 1em; }
 .nav ul a.btn { color: var(--on-accent); }
 .account-menu { position: relative; }
 .account-menu summary {
-  position: relative; display: block; max-width: 220px; padding-right: 26px; cursor: pointer;
-  list-style: none; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  position: relative; display: block; max-width: 220px; padding: 0 34px 0 14px; line-height: 38px;
+  border: 2px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: var(--sh-sm);
+  cursor: pointer; list-style: none; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
 }
 .account-menu summary::-webkit-details-marker { display: none; }
+.account-menu summary:hover { background: var(--sky-soft); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.account-menu summary:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
 .account-menu summary::after {
-  content: ""; position: absolute; right: 10px; top: 50%; margin-top: -6px; width: 7px; height: 7px; border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg);
+  content: ""; position: absolute; right: 13px; top: 50%; margin-top: -4px; display: block; width: 8px; height: 8px;
+  border: 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; background: none; color: inherit;
+  transform: translateY(-2px) rotate(45deg); transition: transform 150ms ease;
 }
-.account-menu[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.account-menu[open] summary { background: var(--sky-soft); border-bottom: 2px solid var(--ink); }
+.account-menu[open] summary::after { content: ""; background: none; color: inherit; transform: translateY(2px) rotate(225deg); }
 .account-menu-panel {
-  position: absolute; top: calc(100% + 14px); right: 0; z-index: 110;
-  display: grid; width: max(100%, 130px); padding: 8px;
+  position: absolute; top: calc(100% + 12px); right: 0; z-index: 110;
+  display: grid; gap: 4px; width: max(100%, 130px); padding: 8px;
   background: var(--paper); border: var(--bw) solid var(--ink); box-shadow: var(--sh);
+  animation: account-panel-in 140ms ease-out both;
 }
+@keyframes account-panel-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 .account-menu-panel a, .account-menu-panel button {
-  display: block; padding: 10px 12px; border: 0; background: transparent;
+  display: flex; align-items: center; min-height: 44px; padding: 10px 12px; border: 2px solid transparent; background: transparent;
   color: var(--ink); font: 700 0.95rem/1.3 var(--font); text-align: left; text-decoration: none; cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
-.account-menu-panel a:hover, .account-menu-panel button:hover { background: var(--sky-soft); }
-.account-menu-panel button { border-top: 1px solid var(--rule); }
+.account-menu-panel a:hover, .account-menu-panel button:hover { background: var(--sky-soft); border-color: var(--ink); }
+.account-menu-panel a:focus-visible, .account-menu-panel button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.account-menu-panel button { margin-top: 4px; border-top: 2px solid var(--rule); color: var(--err); }
+.account-menu-panel button:hover { background: var(--err-bg); border-color: var(--err); }
 
 /* ---------- hero ---------- */
 .hero {
@@ -255,14 +266,12 @@ p { margin: 0 0 1em; }
 .home-page .logo img { height: 42px; }
 .home-page .nav ul { gap: 6px; }
 .home-page .nav ul li.nl a,
-.home-page .nav ul #account-login-item > a,
-.home-page .account-menu summary {
+.home-page .nav ul #account-login-item > a {
   display: inline-flex; min-height: 42px; align-items: center; padding: 0 12px;
   border: 2px solid transparent; border-radius: 8px; transition: background-color 150ms ease, border-color 150ms ease;
 }
 .home-page .nav ul li.nl a:hover,
-.home-page .nav ul #account-login-item > a:hover,
-.home-page .account-menu[open] summary {
+.home-page .nav ul #account-login-item > a:hover {
   border-color: var(--ink); background: var(--sky-soft);
 }
 .home-page .nav ul a.btn.small { min-height: 42px; padding-inline: 16px; border-radius: 8px; }
