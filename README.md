@@ -93,17 +93,18 @@ Kompres DOCX dan PPTX jalan di browser (`kompres-word`, `kompres-pptx`). Hanya g
 
 Mode ini menyediakan akun opsional untuk login dan menyimpan riwayat tool browser. File yang diproses tetap berada di browser; Supabase menyimpan data akun dan metadata riwayat, bukan file.
 
-1. Jalankan isi `supabase/schema.sql` di SQL Editor project Supabase. Tabel `riwayat` mengaktifkan Row Level Security (RLS) dan membatasi baca, tambah, serta hapus ke baris milik pengguna yang sedang login.
-2. Di GitHub, buka **Settings → Secrets and variables → Actions → Variables**, lalu atur:
+1. Jalankan isi `supabase/schema.sql` di SQL Editor project Supabase. Tabel `riwayat` mengaktifkan Row Level Security (RLS), membatasi baca, tambah, serta hapus ke baris milik pengguna yang sedang login, membatasi panjang nama tool, dan menetapkan waktu pencatatan dari database.
+2. Aktifkan **Cron** (`pg_cron`) di Supabase, lalu jalankan `supabase/retention.sql` di SQL Editor. Script ini menjadwalkan penghapusan riwayat yang lebih lama dari 365 hari setiap hari. Periksa job dan hasil eksekusinya di dashboard Supabase.
+3. Di GitHub, buka **Settings → Secrets and variables → Actions → Variables**, lalu atur:
    - `KONVERTIN_SUPABASE_URL`: URL project Supabase, misalnya `https://xxxx.supabase.co`.
    - `KONVERTIN_SUPABASE_KEY`: publishable key atau anon key project. Key ini memang dipakai di frontend; jangan gunakan `service_role` atau secret key.
    - `KONVERTIN_SUPABASE_GOOGLE`: opsional, isi `1` untuk menampilkan tombol Google. Konfigurasikan provider Google dan URL redirect di Supabase Auth.
-3. Pastikan **Site URL** dan daftar **Redirect URLs** di Supabase Auth mengizinkan alamat situs GitHub Pages, termasuk halaman `akun.html`.
-4. Jalankan workflow **Pages** di tab **Actions**. Workflow membangun halaman akun, profil, dan riwayat jika URL serta key Supabase tersedia. Jika variabelnya kosong, halaman tetap tanpa UI akun.
-5. Login email/password dan Google (jika diaktifkan), profil dasar, serta riwayat konversi browser tersedia dalam mode ini. Mode Supabase ini tidak menyediakan dashboard admin, paket, pembayaran, atau akun FastAPI.
-6. Jika ingin tiga tool server tetap aktif, atur juga `KONVERTIN_API_BASE` ke URL backend FastAPI publik. Tanpa itu, tool server akan tampil sebagai **Segera**.
+4. Pastikan **Site URL** dan daftar **Redirect URLs** di Supabase Auth mengizinkan alamat situs GitHub Pages, termasuk halaman `akun.html`.
+5. Jalankan workflow **Pages** di tab **Actions**. Workflow membangun halaman akun, profil, dan riwayat jika URL serta key Supabase tersedia. Jika variabelnya kosong, halaman tetap tanpa UI akun.
+6. Login email/password dan Google (jika diaktifkan), profil dasar, serta riwayat konversi browser tersedia dalam mode ini. Mode Supabase ini tidak menyediakan dashboard admin, paket, pembayaran, atau akun FastAPI.
+7. Jika ingin tiga tool server tetap aktif, atur juga `KONVERTIN_API_BASE` ke URL backend FastAPI publik. Tanpa itu, tool server akan tampil sebagai **Segera**.
 
-Riwayat hanya berisi nama tool dan waktu konversi; skema saat ini tidak menetapkan penghapusan otomatis berdasarkan umur. Supabase key yang dipublikasikan harus berupa publishable/anon key, dan keamanan akses baris bergantung pada RLS.
+Riwayat hanya berisi nama tool dan waktu konversi; job retensi menghapus data setelah 365 hari. Supabase key yang dipublikasikan harus berupa publishable/anon key, dan keamanan akses baris bergantung pada RLS.
 
 ## Akun backend FastAPI (mode satu origin atau lintas domain)
 
