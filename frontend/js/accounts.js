@@ -117,6 +117,34 @@
   function dateLabel(timestamp) {
     return timestamp ? new Date(timestamp * 1000).toLocaleString("id-ID") : "—";
   }
+  function setAvatar(name) {
+    var avatar = $("profile-avatar");
+    if (avatar) avatar.textContent = (name || "?").trim().charAt(0).toUpperCase() || "?";
+  }
+  function renderProfileStats(history) {
+    var rows = history || [];
+    var success = rows.filter(function (item) { return item.status === "done"; }).length;
+    var failed = rows.filter(function (item) { return item.status === "failed"; }).length;
+    if ($("profile-total")) $("profile-total").textContent = rows.length.toLocaleString("id-ID");
+    if ($("profile-success")) $("profile-success").textContent = success.toLocaleString("id-ID");
+    if ($("profile-failed")) $("profile-failed").textContent = failed.toLocaleString("id-ID");
+  }
+  function fillProfileDetails(user, profile) {
+    var form = $("profile-form");
+    if (form) {
+      form.elements.full_name.value = profile && profile.full_name ? profile.full_name : "";
+      form.elements.display_name.value = user.display_name;
+      form.elements.email.value = user.email;
+      form.elements.phone.value = user.phone || "";
+    }
+    var registered = $("profile-registered");
+    if (registered) {
+      var label = profile && profile.registered_at
+        ? new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(profile.registered_at * 1000))
+        : "";
+      registered.textContent = label ? "Terdaftar sejak " + label + "." : "";
+    }
+  }
   function initHistory() {
     var list = $("history-list");
     if (!list) return;
@@ -163,8 +191,9 @@
   function initUserDashboard(user) {
     var root = $("user-announcements");
     if (!root) return;
-    $("dashboard-welcome").textContent = "Halo, " + user.display_name;
+    $("dashboard-welcome").textContent = user.display_name;
     $("dashboard-email").textContent = user.email;
+    setAvatar(user.display_name);
     Promise.all([request("/api/account"), request("/api/billing/plans"), request("/api/support"), request("/api/history")]).then(function (results) {
       var data = results[0], billing = results[1], support = results[2];
       var account = data.account, quota = account.quota, subscription = account.subscription;
@@ -179,6 +208,8 @@
       renderPayments(account.payments);
       renderSupport(support.tickets);
       renderRecentHistory(results[3].history);
+      renderProfileStats(results[3].history);
+      fillProfileDetails(user, data.profile);
       var preferences = $("preferences-form");
       preferences.elements.email_notifications.checked = !!data.preferences.email_notifications;
       preferences.elements.product_updates.checked = !!data.preferences.product_updates;
@@ -266,11 +297,13 @@
       event.preventDefault();
       request("/api/auth/profile", { method: "PATCH", body: JSON.stringify({
         display_name: profile.elements.display_name.value,
+        full_name: profile.elements.full_name ? profile.elements.full_name.value : "",
         phone: profile.elements.phone ? profile.elements.phone.value : "",
       }) })
         .then(function (data) {
           refreshNav(data.user);
-          if ($("dashboard-welcome")) $("dashboard-welcome").textContent = "Halo, " + data.user.display_name;
+          if ($("dashboard-welcome")) $("dashboard-welcome").textContent = data.user.display_name;
+          setAvatar(data.user.display_name);
           message("Profil berhasil disimpan.", false);
         })
         .catch(function (error) { message(error.message, true); });

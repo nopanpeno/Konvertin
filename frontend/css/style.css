@@ -977,3 +977,20 @@ footer a { color: var(--foot-link); font-weight: 600; }
 .auth-card .login-divider { margin: 18px 0 4px; }
 .auth-switch { margin: 18px 0 0; text-align: center; }
 .auth-switch a { font-weight: 800; color: var(--accent); }
+
+/* Profil saya: kartu identitas, langganan, dan statistik ringkas */
+.profile-hero { flex-wrap: wrap; }
+.profile-id { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.profile-id h2 { margin: 0 0 4px; font-size: clamp(1.4rem, 3vw, 1.9rem); overflow-wrap: anywhere; }
+.profile-id p { margin: 0 0 10px; overflow-wrap: anywhere; }
+.profile-avatar { display: grid; place-items: center; flex: none; width: 76px; height: 76px; background: var(--sky); color: var(--ink); border: var(--bw) solid var(--ink); box-shadow: var(--sh-sm); font: 900 2rem/1 var(--font); }
+.profile-badge { display: inline-block; margin: 0 8px 8px 0; padding: 3px 10px; background: var(--ok); color: #fff; border: 2px solid var(--ink); font: 800 0.78rem/1.5 var(--mono); }
+.profile-columns { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 8px; }
+.profile-columns > .account-card { margin: 0; }
+.profile-identity input:disabled { background: var(--sky-soft); }
+.profile-plan .plan-name { margin: 0 0 6px; font-size: 1.4rem; }
+.profile-plan p { margin: 0 0 10px; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.profile-stats { margin-top: 24px; }
+.profile-stats .stat-card { box-shadow: var(--sh); border-top: 6px solid var(--accent); }
+@media (max-width: 680px) { .profile-columns { grid-template-columns: 1fr; } .profile-id { flex-direction: column; align-items: flex-start; } }

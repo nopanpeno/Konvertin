@@ -674,3 +674,39 @@ def test_cross_site_frontend_uses_samesite_none_and_allowlisted_origin(client, m
     monkeypatch.setattr(config, "APP_BASE_URL_ENV", "")
     assert config.cross_site() is False
     assert main._session_cookie_opts() == {"secure": False, "samesite": "lax"}
+
+
+def test_profile_saves_full_name_and_reports_registration_date(client, monkeypatch):
+    from urllib.parse import parse_qs, urlsplit
+
+    from app import config, mail
+
+    client.cookies.clear()
+    monkeypatch.setattr(config, "PUBLIC_BASE_URL", "https://konvertin.test")
+    monkeypatch.setattr(config, "SESSION_COOKIE_SECURE", False)
+    monkeypatch.setattr(config, "SMTP_HOST", "smtp.example.test")
+    monkeypatch.setattr(config, "SMTP_FROM_EMAIL", "noreply@konvertin.test")
+    sent = []
+    monkeypatch.setattr(mail, "send_verification", lambda email, name, url: sent.append(url))
+    assert client.post("/api/auth/register", json={
+        "email": "profile-page@example.test", "password": "correct-horse-2026",
+        "display_name": "Profil Awal",
+    }).status_code == 202
+    token = parse_qs(urlsplit(sent[0]).query)["token"][0]
+    assert client.get("/api/auth/verify-email", params={"token": token}, follow_redirects=False).status_code == 303
+    assert client.post("/api/auth/login", json={
+        "email": "profile-page@example.test", "password": "correct-horse-2026",
+    }).status_code == 200
+    saved = client.patch("/api/auth/profile", json={
+        "display_name": "Nopeno07", "full_name": "  Nopeno Tujuh  ", "phone": "+62 812-3456-7890",
+    })
+    assert saved.status_code == 200
+    assert saved.json()["user"]["display_name"] == "Nopeno07"
+    profile = client.get("/api/account").json()["profile"]
+    assert profile["full_name"] == "Nopeno Tujuh"
+    assert profile["registered_at"] > 0
+    # Mengirim hanya nama tampilan tidak menghapus nama lengkap.
+    assert client.patch("/api/auth/profile", json={"display_name": "Nopeno"}).status_code == 200
+    assert client.get("/api/account").json()["profile"]["full_name"] == "Nopeno Tujuh"
+    too_long = client.patch("/api/auth/profile", json={"display_name": "Nopeno", "full_name": "x" * 81})
+    assert too_long.status_code == 400
