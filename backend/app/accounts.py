@@ -142,6 +142,8 @@ def init() -> None:
             c.execute("ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT ''")
         if "email_verified" not in user_columns:
             c.execute("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1")
+        if "full_name" not in user_columns:
+            c.execute("ALTER TABLE users ADD COLUMN full_name TEXT NOT NULL DEFAULT ''")
         payment_columns = {r["name"] for r in c.execute("PRAGMA table_info(payments)")}
         if "provider" not in payment_columns:
             c.execute("ALTER TABLE payments ADD COLUMN provider TEXT NOT NULL DEFAULT 'xendit'")
@@ -378,23 +380,37 @@ def update_profile(user_id: int, display_name: str):
     return update_account_profile(user_id, display_name)
 
 
-def update_account_profile(user_id: int, display_name: str, phone: str | None = None):
+def update_account_profile(user_id: int, display_name: str, phone: str | None = None, full_name: str | None = None):
     name = display_name.strip()
     if not name or len(name) > 80:
         return False, "Nama harus 1-80 karakter."
-    if phone is None:
-        with _db() as c:
-            c.execute("UPDATE users SET display_name=? WHERE user_id=?", (name, user_id))
-        return True, None
-    phone = phone.strip()
-    if len(phone) > 30 or (phone and (
-        sum(character.isdigit() for character in phone) < 7
-        or any(not (character.isdigit() or character in "+().- ") for character in phone)
-    )):
-        return False, "Nomor telepon/WhatsApp tidak valid."
+    fields = {"display_name": name}
+    if full_name is not None:
+        full = full_name.strip()
+        if len(full) > 80:
+            return False, "Nama lengkap maksimal 80 karakter."
+        fields["full_name"] = full
+    if phone is not None:
+        phone = phone.strip()
+        if len(phone) > 30 or (phone and (
+            sum(character.isdigit() for character in phone) < 7
+            or any(not (character.isdigit() or character in "+().- ") for character in phone)
+        )):
+            return False, "Nomor telepon/WhatsApp tidak valid."
+        fields["phone"] = phone
+    # Nama kolom datang dari daftar tetap di atas, bukan dari input user.
+    assignments = ",".join(f"{column}=?" for column in fields)
     with _db() as c:
-        c.execute("UPDATE users SET display_name=?,phone=? WHERE user_id=?", (name, phone, user_id))
+        c.execute(f"UPDATE users SET {assignments} WHERE user_id=?", (*fields.values(), user_id))
     return True, None
+
+
+def profile_details(user_id: int) -> dict:
+    with _db() as c:
+        row = c.execute("SELECT full_name,created_at FROM users WHERE user_id=?", (user_id,)).fetchone()
+    if not row:
+        return {"full_name": "", "registered_at": None}
+    return {"full_name": row["full_name"], "registered_at": row["created_at"]}
 
 
 def change_password(user_id: int, current: str, new: str, session_token: str | None) -> tuple[bool, str | None]:

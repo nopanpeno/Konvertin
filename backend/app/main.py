@@ -328,6 +328,7 @@ async def profile(request: Request):
     ok, error = accounts.update_account_profile(
         user["user_id"], str(data.get("display_name", "")),
         str(data["phone"]) if "phone" in data else None,
+        str(data["full_name"]) if "full_name" in data else None,
     )
     if not ok:
         raise ConvertError(error, 409 if "dipakai" in error else 400)
@@ -899,6 +900,7 @@ def account_dashboard(request: Request):
     preferences = json.loads(row["preferences"]) if row else {"email_notifications": True, "product_updates": True}
     return {
         "user": _user_json(user), "account": accounts.account_summary(user["user_id"]),
+        "profile": accounts.profile_details(user["user_id"]),
         "preferences": preferences, "announcements": accounts.announcements(),
         "notifications": accounts.user_notifications(user["user_id"]),
     }

@@ -560,25 +560,53 @@ const accountPages = [
   </form>
   <p class="muted">Daftar dengan email pribadi. Riwayat menyimpan metadata aktivitas, bukan isi file; file server tetap sementara.</p>
 </div>`],
-  ["profil.html", "Dashboard akun | Konvertin", `
-<div class="wrap account-wrap dashboard-page user-dashboard">
-  <p class="eyebrow">Ruang kerja Konvertin</p><h1>Dashboard pengguna</h1>
-  <p class="muted">Pantau aktivitas, kuota, langganan, dan bantuan dari satu tempat.</p>
+  ["profil.html", "Profil saya | Konvertin", `
+<div class="wrap account-wrap dashboard-page user-dashboard profile-page">
+  <p class="eyebrow">Halaman profil</p>
+  <h1>Profil saya</h1>
   <p id="account-message" class="notice" role="status" hidden></p>
   <div id="user-announcements"></div>
   <div id="user-notifications" aria-live="polite"></div>
-  <section class="account-hero account-card">
-    <div><p class="eyebrow">Akun aktif</p><h2 id="dashboard-welcome">Memuat akun...</h2><p id="dashboard-email" class="muted"></p><span id="dashboard-email-status" class="status-pill pending">Status verifikasi email</span></div>
-    <div class="hero-actions"><a class="btn" href="./index.html#tool">Mulai konversi</a><a class="btn ghost" href="./riwayat.html">Buka riwayat</a></div>
+  <section id="ringkasan" class="account-hero account-card profile-hero">
+    <div class="profile-id">
+      <span id="profile-avatar" class="profile-avatar" aria-hidden="true">N</span>
+      <div>
+        <h2 id="dashboard-welcome">Memuat akun...</h2>
+        <p id="dashboard-email" class="muted"></p>
+        <span class="profile-badge">Pengguna</span>
+        <span id="dashboard-email-status" class="status-pill pending">Status verifikasi email</span>
+      </div>
+    </div>
+    <div class="hero-actions"><a class="btn" href="#settings">Menu pengaturan</a><button class="btn ghost" data-account-logout type="button">Keluar</button></div>
   </section>
-  <div class="stats-grid user-stats">
-    <article class="stat-card"><span>Paket</span><strong id="account-plan-name">—</strong><small id="account-plan-status"></small></article>
-    <article class="stat-card"><span>Sisa kuota hari ini</span><strong id="account-quota-remaining">—</strong><small id="account-quota-detail"></small></article>
-    <article class="stat-card"><span>Maksimum file</span><strong id="account-file-limit">—</strong><small>Per file · batas server berlaku</small></article>
+  <div class="profile-columns">
+    <form id="profile-form" class="account-card profile-identity">
+      <h2>Data identitas</h2>
+      <p class="muted">Edit langsung di sini, tanpa perlu ke pengaturan.</p>
+      <label>Nama lengkap (resmi)<input type="text" name="full_name" autocomplete="name" maxlength="80"></label>
+      <label>Email<input type="email" name="email" disabled></label>
+      <label>Nama tampilan<input type="text" name="display_name" required maxlength="80"></label>
+      <label>Nomor telepon<input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="Opsional"></label>
+      <p id="profile-registered" class="hint"></p>
+      <div class="profile-actions"><button class="btn" type="submit">Simpan</button><a class="btn ghost" href="#settings">Edit lengkap di pengaturan</a></div>
+    </form>
+    <section id="langganan" class="account-card profile-plan">
+      <h2>Langganan</h2>
+      <p class="plan-name"><strong id="account-plan-name">—</strong></p>
+      <p id="account-plan-status" class="muted"></p>
+      <p class="muted">Kuota hari ini: <strong id="account-quota-remaining">—</strong> <span id="account-quota-detail"></span></p>
+      <p class="muted">Maksimum file: <strong id="account-file-limit">—</strong></p>
+      <div class="profile-actions"><a class="btn" href="#billing">Kelola paket</a><a class="btn ghost" href="#billing">Info paket</a></div>
+    </section>
   </div>
-  <div class="dashboard-links">
-    <a href="#recent-activity">Riwayat konversi <span>›</span></a><a href="#billing">Paket &amp; tagihan <span>›</span></a><a href="#settings">Profil &amp; preferensi <span>›</span></a><a href="#help">Bantuan &amp; feedback <span>›</span></a>
+  <div class="stats-grid user-stats profile-stats">
+    <article class="stat-card"><span>Total konversi</span><strong id="profile-total">—</strong><small>Semua tool, sejak bergabung</small></article>
+    <article class="stat-card"><span>Berhasil</span><strong id="profile-success">—</strong><small>File selesai dikonversi</small></article>
+    <article class="stat-card"><span>Gagal</span><strong id="profile-failed">—</strong><small>Umumnya file terproteksi/rusak</small></article>
   </div>
+  <nav class="dashboard-links" aria-label="Pintasan profil">
+    <a href="#ringkasan">Dashboard <span>›</span></a><a href="#recent-activity">Riwayat konversi <span>›</span></a><a href="#settings">Pengaturan <span>›</span></a>
+  </nav>
   <section id="recent-activity" class="dashboard-section">
     <div class="section-heading"><div><p class="eyebrow">Aktivitas terbaru</p><h2>Riwayat konversi</h2></div><a class="btn ghost" href="./riwayat.html">Lihat semua</a></div>
     <div id="recent-history" class="account-card"><p class="muted">Memuat aktivitas...</p></div>
@@ -590,14 +618,8 @@ const accountPages = [
     <p class="hint">Pembayaran baru diproses melalui Midtrans. Langganan hanya aktif atau diperpanjang setelah notifikasi pembayaran tervalidasi. Jika masa aktif berakhir, akun otomatis kembali ke paket Free; pilihan notifikasi tetap mengikuti pengaturan akun.</p>
   </section>
   <section id="settings" class="dashboard-section">
-    <div class="section-heading"><div><p class="eyebrow">Pengaturan</p><h2>Profil dan preferensi</h2></div></div>
+    <div class="section-heading"><div><p class="eyebrow">Pengaturan</p><h2>Keamanan dan notifikasi</h2></div></div>
     <div class="account-columns">
-      <form id="profile-form" class="account-card"><h3>Profil</h3>
-        <label>Nama lengkap<input type="text" name="display_name" required maxlength="80"></label>
-        <label>Email<input type="email" name="email" disabled></label>
-        <label>Nomor telepon/WhatsApp (opsional)<input type="tel" name="phone" autocomplete="tel" maxlength="30"></label>
-        <button class="btn" type="submit">Simpan profil</button>
-      </form>
       <form id="password-form" class="account-card"><h3>Keamanan akun</h3>
         <label>Password saat ini<input type="password" name="current_password" autocomplete="current-password" required maxlength="256"></label>
         <label>Password baru<input type="password" name="new_password" autocomplete="new-password" required minlength="10" maxlength="256"><span class="hint">Gunakan minimal 10 karakter.</span></label>
