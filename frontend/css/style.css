@@ -994,3 +994,70 @@ footer a { color: var(--foot-link); font-weight: 600; }
 .profile-stats { margin-top: 24px; }
 .profile-stats .stat-card { box-shadow: var(--sh); border-top: 6px solid var(--accent); }
 @media (max-width: 680px) { .profile-columns { grid-template-columns: 1fr; } .profile-id { flex-direction: column; align-items: flex-start; } }
+
+/* Profil saya: polesan UI. Gaya tebal sesuai contoh, hanya untuk .profile-page (admin dan riwayat tidak berubah). */
+.profile-page { max-width: 1120px; }
+.profile-page .account-card,
+.profile-page .stat-card {
+  border: var(--bw) solid var(--ink);
+  border-radius: 0;
+  box-shadow: var(--sh);
+}
+.profile-page .profile-hero { background: var(--accent-soft); padding: 28px; }
+.profile-page .profile-id h2 { letter-spacing: -0.02em; }
+.profile-page .profile-avatar { width: 84px; height: 84px; font-size: 2.2rem; box-shadow: var(--sh); }
+.profile-page .account-card input,
+.profile-page .account-card select,
+.profile-page .account-card textarea {
+  border: var(--bw) solid var(--ink);
+  border-radius: 0;
+  background: #fff;
+  transition: box-shadow 120ms ease, transform 120ms ease;
+}
+.profile-page .account-card input:focus-visible,
+.profile-page .account-card select:focus-visible,
+.profile-page .account-card textarea:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+  box-shadow: var(--sh-sm);
+}
+.profile-page .account-card input:disabled { background: var(--sky-soft); color: var(--muted); cursor: not-allowed; }
+.profile-page .account-card input::placeholder { color: #64748b; }
+.profile-columns { align-items: stretch; gap: 24px; margin-top: 4px; }
+.profile-columns > .account-card { display: flex; flex-direction: column; }
+.profile-identity .profile-actions { margin-top: 8px; }
+.profile-plan .profile-actions { margin-top: auto; padding-top: 20px; }
+.profile-plan .plan-name strong { display: inline-block; padding: 2px 12px; background: var(--accent-soft); border: 2px solid var(--ink); }
+.quota-bar { height: 14px; margin: 4px 0 14px; background: #fff; border: 2px solid var(--ink); }
+.quota-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 300ms ease; }
+.profile-page .profile-stats { gap: 20px; margin-top: 28px; }
+.profile-page .profile-stats .stat-card { border-top: 8px solid var(--accent); padding: 20px 22px; }
+.profile-page .profile-stats .stat-card strong { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-variant-numeric: tabular-nums; }
+.profile-page .profile-stats .stat-ok { border-top-color: var(--ok); }
+.profile-page .profile-stats .stat-ok strong { color: var(--ok); }
+.profile-page .profile-stats .stat-bad { border-top-color: var(--err); }
+.profile-page .profile-stats .stat-bad strong { color: var(--err); }
+.profile-page .dashboard-links { gap: 16px; margin: 28px 0 40px; }
+.profile-page .dashboard-links a {
+  border: var(--bw) solid var(--ink);
+  border-radius: 0;
+  box-shadow: var(--sh-sm);
+  min-height: 52px;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+.profile-page .dashboard-links a:hover { background: var(--sky-soft); transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+.profile-page .dashboard-links a:active { transform: translate(2px, 2px); box-shadow: none; }
+.profile-page .dashboard-links a:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+.profile-page .table-scroll { box-shadow: var(--sh-sm); }
+.profile-page .dashboard-section { scroll-margin-top: 90px; }
+@media (max-width: 680px) {
+  .profile-page .profile-hero { padding: 20px; align-items: stretch; }
+  .profile-page .profile-avatar { width: 64px; height: 64px; font-size: 1.7rem; }
+  .profile-page .hero-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .profile-page .hero-actions .btn { width: 100%; text-align: center; }
+  .profile-page .profile-actions .btn { flex: 1 1 100%; text-align: center; }
+  .profile-page .dashboard-links { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-page *, .profile-page *::before, .profile-page *::after { transition: none !important; }
+}
