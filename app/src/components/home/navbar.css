@@ -59,6 +59,19 @@
   border: 2px solid var(--home-ink);
 }
 
+/* Chip akun: nama dipotong, panah berputar, fokus keyboard jelas */
+.konvertin-shell .site-account-menu summary.account-chip { overflow-wrap: normal; }
+.konvertin-shell .site-nav .account-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.konvertin-shell .site-nav .account-chip-caret { flex: none; transition: transform 160ms ease; }
+.konvertin-shell .site-account-menu[open] .account-chip-caret { transform: rotate(180deg); }
+.konvertin-shell .site-account-menu summary.account-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--home-ink); }
+.konvertin-shell .site-account-menu summary.account-chip:focus-visible { outline: 3px solid var(--home-primary); outline-offset: 3px; }
+.konvertin-shell .site-account-panel a:focus-visible,
+.konvertin-shell .site-account-panel button:focus-visible { outline: 3px solid var(--home-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .konvertin-shell .site-nav .account-chip-caret { transition: none; }
+}
+
 /* Tombol hamburger — hanya tampil di layar kecil */
 .konvertin-shell .site-nav .nav-burger { display: none; }
 .konvertin-shell .site-nav button.nav-burger {
