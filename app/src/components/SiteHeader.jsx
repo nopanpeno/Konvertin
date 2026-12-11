@@ -33,6 +33,13 @@ export default function SiteHeader() {
 
   const name = user?.display_name || user?.full_name || 'Akun';
 
+  const onMenuKeyDown = (e) => {
+    const menu = menuRef.current;
+    if (e.key !== 'Escape' || !menu?.hasAttribute('open')) return;
+    menu.removeAttribute('open');
+    menu.querySelector('summary')?.focus();
+  };
+
   return (
     <header className="site-nav">
       <div className="wrap">
@@ -48,8 +55,12 @@ export default function SiteHeader() {
           <AppearanceControls compact />
           <div id="account-login-item" className="nav-desktop">
             {isAuthenticated ? (
-              <details ref={menuRef} className="site-account-menu">
-                <summary className="account-chip"><span className="account-chip-avatar" aria-hidden="true">{name.charAt(0).toUpperCase()}</span>{name}<ChevronDown size={14} aria-hidden="true" /></summary>
+              <details ref={menuRef} className="site-account-menu" onKeyDown={onMenuKeyDown}>
+                <summary className="account-chip" aria-label={t(`Menu akun ${name}`, `${name} account menu`)} title={name}>
+                  <span className="account-chip-avatar" aria-hidden="true">{name.charAt(0).toUpperCase()}</span>
+                  <span className="account-chip-name">{name}</span>
+                  <ChevronDown className="account-chip-caret" size={14} aria-hidden="true" />
+                </summary>
                 <div className="site-account-panel">
                   <span className="panel-role">{ROLE_LABEL[roleOf(user)]}</span>
                   <Link to={admin ? '/admin' : '/profil'}><LayoutDashboard size={16} aria-hidden="true" /> {t('Dashboard', 'Dashboard')}</Link>
