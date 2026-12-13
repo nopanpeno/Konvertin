@@ -1231,7 +1231,7 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .profile-page .profile-id { gap: 14px; }
   .profile-page .profile-avatar { width: 64px; height: 64px; font-size: 1.8rem; }
   .profile-page .profile-id h2 { font-size: 1.3rem; }
-  .profile-page .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .profile-page .hero-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
   .profile-page .hero-actions .btn { width: 100%; padding-inline: 10px; font-size: 0.92rem; }
   .profile-page .account-card { padding: 18px; }
   .profile-page .account-card label { margin: 12px 0; }
@@ -1240,6 +1240,6 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .profile-page .profile-stats .stat-card { padding: 12px; border-top-width: 6px; }
   .profile-page .profile-stats .stat-card span { font-size: 0.72rem; }
   .profile-page .profile-stats .stat-card strong { font-size: 1.5rem; }
-  .profile-page .profile-stats .stat-card small { font-size: 0.7rem; line-height: 1.3; }
+  .profile-page .profile-stats .stat-card small { display: none; }
   .profile-page .dashboard-links { gap: 10px; }
 }
