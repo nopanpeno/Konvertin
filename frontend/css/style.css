@@ -159,6 +159,8 @@ p { margin: 0 0 1em; }
 .nav-burger summary:hover, .nav-burger[open] summary { background: var(--sky-soft); transform: translate(-2px, -2px); box-shadow: var(--sh); }
 .nav-burger summary:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
 .nav-burger summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* Aturan umum summary::after (kotak + untuk FAQ) tidak boleh muncul di hamburger */
+.nav .nav-burger summary::after, .nav .nav-burger[open] summary::after { content: none; display: none; }
 .nav-burger-panel {
   position: absolute; top: calc(100% + 12px); right: 0; z-index: 110;
   display: grid; gap: 5px; width: 240px; padding: 10px;
