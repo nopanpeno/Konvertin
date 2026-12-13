@@ -9,8 +9,6 @@
 .konvertin-shell .site-nav ul a { color: var(--home-ink); font-size: .95rem; font-weight: 700; text-decoration: none; }
 .konvertin-shell .site-nav ul a.btn-neu { color: hsl(var(--primary-foreground)); }
 .konvertin-shell .site-account-menu { position: relative; }
-.konvertin-shell .site-account-menu summary { max-width: 220px; cursor: pointer; list-style: none; font-weight: 800; overflow-wrap: anywhere; }
-.konvertin-shell .site-account-menu summary::-webkit-details-marker { display: none; }
 .konvertin-shell .site-account-panel { position: absolute; top: calc(100% + 12px); right: 0; display: grid; min-width: 240px; gap: 5px; padding: 10px; border: 3px solid var(--home-ink); background: var(--home-paper); box-shadow: 8px 8px 0 var(--home-ink); border-radius: 0; z-index: 30; }
 .konvertin-shell .site-account-panel a,
 .konvertin-shell .site-account-panel button { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; padding: 10px 13px; text-align: left; font-weight: 800; font-size: .88rem; letter-spacing: .02em; text-transform: uppercase; color: var(--home-ink); text-decoration: none; background: var(--home-paper); border: 2px solid var(--home-ink); box-shadow: 3px 3px 0 var(--home-ink); cursor: pointer; transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease; }
