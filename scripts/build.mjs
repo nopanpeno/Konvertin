@@ -11,6 +11,20 @@ import { createHash } from "node:crypto";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "frontend");
 // versi file lewat isi, supaya browser tidak memakai css/js lama setelah deploy
 const ver = (f) => createHash("md5").update(readFileSync(join(root, f))).digest("hex").slice(0, 8);
+
+// Ikon garis (gaya Lucide) untuk menu akun dan hamburger.
+const ICON_PATHS = {
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+  history: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  sliders: '<path d="M4 6h6M14 6h6M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+  list: '<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>',
+};
+const icon = (name) => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
 const data = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "tools.json"), "utf8"));
 const apiBaseArg = process.argv.slice(2).find((arg) => arg.startsWith("--api-base="));
 const API_BASE = process.env.API_BASE ?? apiBaseArg?.slice("--api-base=".length) ?? "";
@@ -113,10 +127,10 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
           <details class="account-menu">
             <summary id="account-menu-name">Akun</summary>
             <div class="account-menu-panel">
-              <a id="account-dashboard-link" data-user-href="${rootHref}profil.html" data-admin-href="${rootHref}admin.html" href="${rootHref}profil.html">Dashboard</a>
-              <a id="account-settings-link" data-user-href="${rootHref}profil.html#settings" data-admin-href="${rootHref}admin.html#admin-tools" href="${rootHref}profil.html#settings">Pengaturan</a>
-              <a id="account-history-link" href="${rootHref}riwayat.html">Riwayat konversi</a>
-              <button id="account-menu-logout" data-account-logout type="button">Keluar</button>
+              <a id="account-dashboard-link" data-user-href="${rootHref}profil.html" data-admin-href="${rootHref}admin.html" href="${rootHref}profil.html">${icon("grid")}Dashboard</a>
+              <a id="account-settings-link" data-user-href="${rootHref}profil.html#settings" data-admin-href="${rootHref}admin.html#admin-tools" href="${rootHref}profil.html#settings">${icon("sliders")}Pengaturan</a>
+              <a id="account-history-link" href="${rootHref}riwayat.html">${icon("history")}Riwayat konversi</a>
+              <button id="account-menu-logout" data-account-logout type="button">${icon("logout")}Keluar</button>
             </div>
           </details>
         </li>` : ""}
@@ -125,19 +139,19 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
           <details class="account-menu">
             <summary id="account-menu-name">Akun</summary>
             <div class="account-menu-panel">
-              <a href="${rootHref}profil.html">Profil saya</a>
-              <a href="${rootHref}riwayat.html">Riwayat konversi</a>
-              <button id="account-menu-logout" data-account-logout type="button">Keluar</button>
+              <a href="${rootHref}profil.html">${icon("user")}Profil saya</a>
+              <a href="${rootHref}riwayat.html">${icon("history")}Riwayat konversi</a>
+              <button id="account-menu-logout" data-account-logout type="button">${icon("logout")}Keluar</button>
             </div>
           </details>
         </li>` : ""}
         <li class="nav-burger-li"><details class="nav-burger">
-          <summary aria-label="Buka menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <summary aria-label="Buka menu">${icon("menu")}</summary>
           <div class="nav-burger-panel">
-            <a href="${homeHref}#tool">Tool</a>
-            <a href="${homeHref}#cara-kerja">Cara kerja</a>
-            <a href="${homeHref}#privasi">Privasi</a>
-            <a href="${homeHref}#faq">FAQ</a>
+            <a href="${homeHref}#tool">${icon("grid")}Tool</a>
+            <a href="${homeHref}#cara-kerja">${icon("list")}Cara kerja</a>
+            <a href="${homeHref}#privasi">${icon("shield")}Privasi</a>
+            <a href="${homeHref}#faq">${icon("help")}FAQ</a>
           </div>
         </details></li>
       </ul>
