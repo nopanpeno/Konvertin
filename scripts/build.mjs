@@ -11,6 +11,22 @@ import { createHash } from "node:crypto";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "frontend");
 // versi file lewat isi, supaya browser tidak memakai css/js lama setelah deploy
 const ver = (f) => createHash("md5").update(readFileSync(join(root, f))).digest("hex").slice(0, 8);
+
+// Ikon garis (gaya Lucide) untuk menu akun dan hamburger.
+const ICON_PATHS = {
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+  history: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  sliders: '<path d="M4 6h6M14 6h6M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>',
+  userPlus: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 8v6M16 11h6"/>',
+};
+const icon = (name) => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
 const data = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "tools.json"), "utf8"));
 const apiBaseArg = process.argv.slice(2).find((arg) => arg.startsWith("--api-base="));
 const API_BASE = process.env.API_BASE ?? apiBaseArg?.slice("--api-base=".length) ?? "";
@@ -113,10 +129,10 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
           <details class="account-menu">
             <summary id="account-menu-name">Akun</summary>
             <div class="account-menu-panel">
-              <a id="account-dashboard-link" data-user-href="${rootHref}profil.html" data-admin-href="${rootHref}admin.html" href="${rootHref}profil.html">Dashboard</a>
-              <a id="account-settings-link" data-user-href="${rootHref}profil.html#settings" data-admin-href="${rootHref}admin.html#admin-tools" href="${rootHref}profil.html#settings">Pengaturan</a>
-              <a id="account-history-link" href="${rootHref}riwayat.html">Riwayat konversi</a>
-              <button id="account-menu-logout" data-account-logout type="button">Keluar</button>
+              <a id="account-dashboard-link" data-user-href="${rootHref}profil.html" data-admin-href="${rootHref}admin.html" href="${rootHref}profil.html">${icon("grid")}Dashboard</a>
+              <a id="account-settings-link" data-user-href="${rootHref}profil.html#settings" data-admin-href="${rootHref}admin.html#admin-tools" href="${rootHref}profil.html#settings">${icon("sliders")}Pengaturan</a>
+              <a id="account-history-link" href="${rootHref}riwayat.html">${icon("history")}Riwayat konversi</a>
+              <button id="account-menu-logout" data-account-logout type="button">${icon("logout")}Keluar</button>
             </div>
           </details>
         </li>` : ""}
@@ -125,14 +141,14 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
           <details class="account-menu">
             <summary id="account-menu-name">Akun</summary>
             <div class="account-menu-panel">
-              <a href="${rootHref}profil.html">Profil saya</a>
-              <a href="${rootHref}riwayat.html">Riwayat konversi</a>
-              <button id="account-menu-logout" data-account-logout type="button">Keluar</button>
+              <a href="${rootHref}profil.html">${icon("user")}Profil saya</a>
+              <a href="${rootHref}riwayat.html">${icon("history")}Riwayat konversi</a>
+              <button id="account-menu-logout" data-account-logout type="button">${icon("logout")}Keluar</button>
             </div>
           </details>
         </li>` : ""}
         <li class="nav-burger-li"><details class="nav-burger">
-          <summary aria-label="Buka menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <summary aria-label="Buka menu">${icon("menu")}</summary>
           <div class="nav-burger-panel">
             <a href="${homeHref}#tool">Tool</a>
             <a href="${homeHref}#cara-kerja">Cara kerja</a>
@@ -557,7 +573,7 @@ const accountPages = [
     </form>
     <form id="register-form" class="account-card">
       <p class="eyebrow">Mulai gratis</p><h2>Buat akun</h2>
-      <label>Nama lengkap<input type="text" name="display_name" autocomplete="name" required maxlength="80"></label>
+      <label>Nama lengkap<span class="input-wrap">${icon("user")}<input type="text" name="display_name" autocomplete="name" required maxlength="80"></span></label>
       <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
       <label>Nomor telepon/WhatsApp (opsional)<input type="tel" name="phone" autocomplete="tel" maxlength="30"></label>
       <label>Password<input type="password" name="password" autocomplete="new-password" required minlength="10" maxlength="256"><span class="hint">Minimal 10 karakter.</span></label>
@@ -753,6 +769,7 @@ const sbPages = [
   <div class="auth-blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
   <div class="wrap account-wrap auth-wrap">
     <div class="auth-head">
+      <div class="auth-badge" aria-hidden="true">${icon("login")}</div>
       <h1>Selamat datang kembali</h1>
       <p class="muted">Masuk ke akun Konvertin untuk menyimpan riwayat konversi.</p>
     </div>
@@ -768,19 +785,19 @@ const sbPages = [
         ${SUPABASE_GOOGLE ? `<button class="btn ghost google-login" id="google-login" type="button">Lanjutkan dengan Google</button>
         <div class="login-divider"><span>atau</span></div>` : ""}
         <form id="login-form">
-          <label>Email<input type="email" name="email" autocomplete="username" placeholder="you@example.com" required maxlength="254"></label>
-          <label>Kata sandi<input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
-          <button class="btn" type="submit">Masuk</button>
+          <label>Email<span class="input-wrap">${icon("mail")}<input type="email" name="email" autocomplete="username" placeholder="you@example.com" required maxlength="254"></span></label>
+          <label>Kata sandi<span class="input-wrap">${icon("lock")}<input type="password" name="password" autocomplete="current-password" required maxlength="256"></span></label>
+          <button class="btn" type="submit">${icon("login")}Masuk</button>
         </form>
         <p class="auth-switch">Belum punya akun? <a href="#daftar" data-switch="register">Daftar</a></p>
       </section>
       <section id="register-view" class="account-card auth-card" hidden>
         <h2>Buat akun</h2>
         <form id="register-form">
-          <label>Nama lengkap<input type="text" name="display_name" autocomplete="name" required maxlength="80"></label>
-          <label>Email<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"></label>
-          <label>Kata sandi<input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="256"><span class="hint">Minimal 8 karakter.</span></label>
-          <button class="btn" type="submit">Daftar</button>
+          <label>Nama lengkap<span class="input-wrap">${icon("user")}<input type="text" name="display_name" autocomplete="name" required maxlength="80"></span></label>
+          <label>Email<span class="input-wrap">${icon("mail")}<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"></span></label>
+          <label>Kata sandi<span class="input-wrap">${icon("lock")}<input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="256"></span><span class="hint">Minimal 8 karakter.</span></label>
+          <button class="btn" type="submit">${icon("userPlus")}Daftar</button>
         </form>
         <p class="auth-switch">Sudah punya akun? <a href="#masuk" data-switch="login">Masuk</a></p>
       </section>

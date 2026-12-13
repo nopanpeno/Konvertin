@@ -124,7 +124,7 @@ p { margin: 0 0 1em; }
 .account-menu[open] summary::after { content: ""; background: none; color: inherit; transform: translateY(2px) rotate(225deg); }
 .account-menu-panel {
   position: absolute; top: calc(100% + 12px); right: 0; z-index: 110;
-  display: grid; gap: 5px; width: max(100%, 240px); padding: 10px;
+  display: grid; gap: 5px; width: max(100%, 280px); padding: 10px;
   background: var(--paper); border: var(--bw) solid var(--ink); box-shadow: var(--sh-lg);
   animation: account-panel-in 140ms ease-out both;
 }
@@ -168,12 +168,16 @@ p { margin: 0 0 1em; }
   animation: account-panel-in 140ms ease-out both;
 }
 .nav .nav-burger-panel a {
-  display: flex; align-items: center; min-height: 44px; padding: 10px 13px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+  display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 13px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
   box-shadow: var(--sh-sm); font: 800 0.88rem/1.3 var(--font); letter-spacing: 0.02em; text-transform: uppercase; text-decoration: none;
   transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
 }
 .nav .nav-burger-panel a:hover, .nav .nav-burger-panel a:focus-visible { background: var(--sky-soft); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
 .nav .nav-burger-panel a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.account-menu-panel .ui-icon {
+  flex: none; width: 28px; height: 28px; padding: 5px; border: 2px solid var(--ink); background: var(--accent-soft); color: var(--ink);
+}
+.nav-burger summary .ui-icon { flex: none; width: 22px; height: 22px; }
 @media (max-width: 900px) {
   .nav ul li.nl { display: none; }
   .nav-burger-li { display: block; }
@@ -1192,4 +1196,50 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .profile-page .hero-actions { display: grid; grid-template-columns: 1fr; }
   .profile-page .hero-actions .btn { width: 100%; }
   .history-table th:last-child, .history-table td:last-child { max-width: 130px; overflow-wrap: anywhere; }
+}
+
+/* Header mobile: satu baris (logo, akun, hamburger) */
+@media (max-width: 520px) {
+  .nav .wrap { flex-wrap: nowrap; gap: 10px; min-height: 64px; }
+  .nav .logo img { height: 32px; }
+}
+
+/* Login dan daftar: badge, ikon di field, ikon di tombol */
+.auth-badge {
+  display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px;
+  background: var(--accent); color: var(--on-accent); border: var(--bw) solid var(--ink); box-shadow: var(--sh-sm);
+}
+.auth-badge .ui-icon { width: 26px; height: 26px; }
+.auth-card .input-wrap { position: relative; display: block; }
+.auth-card .input-wrap > .ui-icon {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px;
+  color: var(--muted); pointer-events: none; transition: color 120ms ease;
+}
+.auth-card .input-wrap:focus-within > .ui-icon { color: var(--ink); }
+.auth-card .input-wrap input { padding-left: 40px; }
+.auth-card .btn .ui-icon { width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; }
+@media (max-width: 680px) {
+  .auth-card { padding: 22px 18px; }
+  .auth-head { margin-bottom: 22px; }
+  .auth-badge { width: 48px; height: 48px; margin-bottom: 12px; }
+  .auth-badge .ui-icon { width: 22px; height: 22px; }
+}
+
+/* Profil saya di mobile: lebih rapat, tombol hero sejajar, statistik tiga kolom */
+@media (max-width: 680px) {
+  .profile-page .profile-hero { padding: 20px; }
+  .profile-page .profile-id { gap: 14px; }
+  .profile-page .profile-avatar { width: 64px; height: 64px; font-size: 1.8rem; }
+  .profile-page .profile-id h2 { font-size: 1.3rem; }
+  .profile-page .hero-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .profile-page .hero-actions .btn { width: 100%; padding-inline: 10px; font-size: 0.92rem; }
+  .profile-page .account-card { padding: 18px; }
+  .profile-page .account-card label { margin: 12px 0; }
+  .profile-page .profile-page-heading .btn { width: 100%; justify-content: center; }
+  .profile-page .profile-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+  .profile-page .profile-stats .stat-card { padding: 12px; border-top-width: 6px; }
+  .profile-page .profile-stats .stat-card span { font-size: 0.72rem; }
+  .profile-page .profile-stats .stat-card strong { font-size: 1.5rem; }
+  .profile-page .profile-stats .stat-card small { display: none; }
+  .profile-page .dashboard-links { gap: 10px; }
 }
