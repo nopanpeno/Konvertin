@@ -20,9 +20,6 @@ const ICON_PATHS = {
   history: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   sliders: '<path d="M4 6h6M14 6h6M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
-  list: '<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
-  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
-  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>',
 };
 const icon = (name) => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
 const data = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "tools.json"), "utf8"));
@@ -148,10 +145,10 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
         <li class="nav-burger-li"><details class="nav-burger">
           <summary aria-label="Buka menu">${icon("menu")}</summary>
           <div class="nav-burger-panel">
-            <a href="${homeHref}#tool">${icon("grid")}Tool</a>
-            <a href="${homeHref}#cara-kerja">${icon("list")}Cara kerja</a>
-            <a href="${homeHref}#privasi">${icon("shield")}Privasi</a>
-            <a href="${homeHref}#faq">${icon("help")}FAQ</a>
+            <a href="${homeHref}#tool">Tool</a>
+            <a href="${homeHref}#cara-kerja">Cara kerja</a>
+            <a href="${homeHref}#privasi">Privasi</a>
+            <a href="${homeHref}#faq">FAQ</a>
           </div>
         </details></li>
       </ul>
