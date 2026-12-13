@@ -131,6 +131,15 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
             </div>
           </details>
         </li>` : ""}
+        <li class="nav-burger-li"><details class="nav-burger">
+          <summary aria-label="Buka menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <div class="nav-burger-panel">
+            <a href="${homeHref}#tool">Tool</a>
+            <a href="${homeHref}#cara-kerja">Cara kerja</a>
+            <a href="${homeHref}#privasi">Privasi</a>
+            <a href="${homeHref}#faq">FAQ</a>
+          </div>
+        </details></li>
       </ul>
     </nav>
   </div>
@@ -171,6 +180,7 @@ ${ACCOUNT_UI ? `<script src="${rootHref}js/accounts.js?v=${ver("js/accounts.js")
 ${SB_UI ? `<script src="${rootHref}vendor/supabase.js?v=${ver("vendor/supabase.js")}" defer></script>
 <script src="${rootHref}js/supabase-accounts.js?v=${ver("js/supabase-accounts.js")}" defer></script>` : ""}
 <script src="${rootHref}js/app.js?v=${ver("js/app.js")}" defer></script>
+<script src="${rootHref}js/nav-menu.js?v=${ver("js/nav-menu.js")}" defer></script>
 ${scripts}
 </body>
 </html>
