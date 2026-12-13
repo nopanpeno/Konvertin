@@ -32,7 +32,20 @@
   function refreshNav(user) {
     if ($("account-login-item")) $("account-login-item").hidden = !!user;
     if ($("account-menu-item")) $("account-menu-item").hidden = !user;
-    if ($("account-menu-name") && user) $("account-menu-name").textContent = displayName(user);
+    var summary = $("account-menu-name");
+    if (summary && user) {
+      var name = displayName(user);
+      var avatar = document.createElement("span");
+      avatar.className = "account-avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = name.charAt(0).toUpperCase();
+      var label = document.createElement("span");
+      label.className = "account-name";
+      label.textContent = name;
+      summary.textContent = "";
+      summary.append(avatar, label);
+      summary.title = name;
+    }
   }
   function dateLabel(iso) {
     return iso ? new Date(iso).toLocaleString("id-ID") : "—";
@@ -328,18 +341,48 @@
     render();
   }
 
-  // Dropdown akun: tutup saat klik di luar atau tekan Escape (fokus balik ke tombol).
+  // Dropdown akun: klik di luar, Escape, Tab keluar, dan panah atas/bawah.
   function initAccountMenu() {
     var menu = document.querySelector("details.account-menu");
     if (!menu) return;
+    var summary = menu.querySelector("summary");
+    function items() {
+      return Array.prototype.slice.call(menu.querySelectorAll(".account-menu-panel a, .account-menu-panel button"));
+    }
+    function closeMenu(focusSummary) {
+      menu.open = false;
+      if (focusSummary && summary) summary.focus();
+    }
     document.addEventListener("click", function (e) {
       if (menu.open && !menu.contains(e.target)) menu.open = false;
     });
-    document.addEventListener("keydown", function (e) {
-      if (e.key !== "Escape" || !menu.open) return;
-      menu.open = false;
-      var summary = menu.querySelector("summary");
-      if (summary) summary.focus();
+    menu.addEventListener("focusout", function (e) {
+      if (menu.open && !menu.contains(e.relatedTarget)) menu.open = false;
+    });
+    menu.addEventListener("keydown", function (e) {
+      var list = items();
+      if (!list.length) return;
+      var index = list.indexOf(document.activeElement);
+      if (e.key === "Escape" && menu.open) {
+        e.preventDefault();
+        closeMenu(true);
+        return;
+      }
+      if (document.activeElement === summary) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (!menu.open) menu.open = true;
+          (e.key === "ArrowDown" ? list[0] : list[list.length - 1]).focus();
+        }
+        return;
+      }
+      if (index === -1) return;
+      var next = null;
+      if (e.key === "ArrowDown") next = list[(index + 1) % list.length];
+      else if (e.key === "ArrowUp") next = list[(index - 1 + list.length) % list.length];
+      else if (e.key === "Home") next = list[0];
+      else if (e.key === "End") next = list[list.length - 1];
+      if (next) { e.preventDefault(); next.focus(); }
     });
   }
 
