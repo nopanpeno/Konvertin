@@ -164,8 +164,6 @@ ${body}
       <span class="footer-label">JELAJAHI KONVERTIN</span>
       <ul>
         <li><a href="${homeHref}#tool">Semua tool</a></li>
-        <li><a href="${homeHref}#cara-kerja">Cara kerja</a></li>
-        <li><a href="${homeHref}#privasi">Privasi file</a></li>
         <li><a href="${homeHref}#faq">FAQ</a></li>
       </ul>
     </div>
@@ -175,7 +173,6 @@ ${body}
         <li><a href="${rootHref}privasi.html">Kebijakan privasi</a></li>
         <li><a href="${rootHref}syarat.html">Syarat penggunaan</a></li>
         <li><a href="${rootHref}bantuan.html">Bantuan</a></li>
-        <li><a href="${rootHref}blog.html">Blog</a></li>
         <li><a href="${rootHref}kontak.html">Kontak</a></li>
       </ul>
       <span>© ${new Date().getFullYear()} Konvertin</span>

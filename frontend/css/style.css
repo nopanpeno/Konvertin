@@ -1238,3 +1238,15 @@ footer a { color: var(--foot-link); font-weight: 600; }
 #recent-history .history-table td { display: block; width: auto; padding: 0; border: 0; text-align: left; white-space: normal; }
 #recent-history .history-table td:last-child { margin: 4px 0 0 46px; font-size: 0.85rem; }
 @media (max-width: 680px) { #recent-history .history-table td:last-child { margin-left: 38px; } }
+
+/* Mobile: heading profil rata kiri (align-items: end di kolom bikin rata kanan) */
+@media (max-width: 680px) {
+  .profile-page .section-heading { align-items: flex-start; }
+  .profile-page .section-heading .btn { align-self: flex-start; }
+}
+/* Mobile: footer satu kolom rapi, menu meta dua kolom */
+@media (max-width: 680px) {
+  footer .footer-layout { grid-template-columns: 1fr; gap: 28px; }
+  footer .footer-meta { grid-column: auto; grid-template-columns: 1fr; align-items: start; gap: 14px; }
+  footer .footer-meta ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+}
