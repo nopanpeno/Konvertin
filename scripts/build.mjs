@@ -310,6 +310,9 @@ const index = layout({
       </div>
       <span class="search-hint">Pilih kategori untuk mulai menjelajah</span>
     </div>
+    <div class="cat-tabs" role="group" aria-label="Kategori tool">
+${cats.filter((c) => byCat(c.id).length).map((c, i) => `      <button type="button" class="cat-tab${i === 0 ? " is-active" : ""}" data-cat-tab="${c.id}" aria-pressed="${i === 0}">${c.label}</button>`).join("\n")}
+    </div>
 ${catBlocks}
     <p class="empty" id="empty">Tidak ada tool yang cocok. Coba kata lain, misalnya nama format.</p>
   </div>
