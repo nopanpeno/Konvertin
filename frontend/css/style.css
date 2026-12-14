@@ -147,9 +147,9 @@ p { margin: 0 0 1em; }
 .nav ul #account-login-item > a:hover, .nav ul #account-login-item > a:focus-visible {
   background: var(--sky-soft); color: var(--ink); transform: translate(-2px, -2px); box-shadow: var(--sh);
 }
-/* Mobile: link Tool/Cara kerja/Privasi/FAQ disembunyikan, navbar satu baris rapi */
+/* Mobile: link Tool/Cara kerja/Privasi/FAQ dan tombol Mulai konversi disembunyikan, navbar satu baris rapi */
 @media (max-width: 900px) {
-  .nav ul li.nl { display: none; }
+  .nav ul li.nl, .nav ul li:has(> a.btn.small) { display: none; }
   .nav .wrap { flex-wrap: nowrap; min-height: 64px; gap: 12px; }
   .nav ul { flex-wrap: nowrap; gap: 8px; }
 }
