@@ -346,6 +346,19 @@ p { margin: 0 0 1em; }
 .home-page .search input { min-height: 50px; border-width: 2px; border-radius: 8px; box-shadow: 3px 3px 0 var(--ink); }
 .home-page .search kbd { border-radius: 5px; }
 .search-hint { color: #334155; font-size: 0.82rem; font-weight: 700; }
+/* Tab kategori: tampil per format, hasil cari tetap lintas kategori */
+.cat-tabs { display: flex; gap: 8px; margin: 0 0 18px; padding: 2px 2px 8px; overflow-x: auto; scrollbar-width: thin; }
+.cat-tab {
+  flex: none; min-height: 40px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 8px;
+  background: var(--paper); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); cursor: pointer;
+  font: 800 0.85rem/1 var(--font); transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+.cat-tab:hover { background: var(--sky-soft); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.cat-tab.is-active { background: var(--accent); color: var(--on-accent); }
+.cat-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#tool:not(.tabs-on) .cat-tabs, #tool.searching .cat-tabs { display: none; }
+#tool.tabs-on:not(.searching) .cat:not(.is-active) { display: none; }
+@media (prefers-reduced-motion: reduce) { .cat-tab { transition: none; } }
 .home-page #tool .cat {
   grid-template-columns: 175px minmax(0, 1fr); gap: 12px 30px; margin: 0 0 18px;
   padding: 22px 24px; border: 2px solid #cbd5e1; border-radius: 12px;
@@ -1216,3 +1229,12 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .profile-page .profile-stats .stat-card small { display: none; }
   .profile-page .dashboard-links { gap: 10px; }
 }
+
+/* Profil saya: aktivitas terbaru rata kiri (waktu di bawah nama tool, bukan mepet kanan) */
+#recent-history .history-table { min-width: 0; }
+#recent-history .history-table thead { display: none; }
+#recent-history .history-table tbody tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+#recent-history .history-table tbody tr:last-child { border-bottom: 0; }
+#recent-history .history-table td { display: block; width: auto; padding: 0; border: 0; text-align: left; white-space: normal; }
+#recent-history .history-table td:last-child { margin: 4px 0 0 46px; font-size: 0.85rem; }
+@media (max-width: 680px) { #recent-history .history-table td:last-child { margin-left: 38px; } }

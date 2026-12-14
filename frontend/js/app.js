@@ -90,8 +90,24 @@
     var q = $("#q");
     if (!q) return;
     var items = $$("[data-search]");
+    var root = $("#tool"), tabs = $$(".cat-tab");
+    // Tab kategori: satu kategori tampil per kali. Tanpa JS semua kategori tetap terlihat.
+    function pickTab(id) {
+      tabs.forEach(function (b) {
+        var on = b.getAttribute("data-cat-tab") === id;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      $$(".cat").forEach(function (c) { c.classList.toggle("is-active", c.getAttribute("data-cat") === id); });
+    }
+    if (root && tabs.length) {
+      pickTab(tabs[0].getAttribute("data-cat-tab"));
+      root.classList.add("tabs-on");
+      tabs.forEach(function (b) { b.addEventListener("click", function () { pickTab(b.getAttribute("data-cat-tab")); }); });
+    }
     function run() {
       var v = q.value.trim().toLowerCase(), shown = 0;
+      if (root) root.classList.toggle("searching", !!v);
       items.forEach(function (li) {
         var m = !v || li.getAttribute("data-search").indexOf(v) !== -1;
         li.style.display = m ? "" : "none";
