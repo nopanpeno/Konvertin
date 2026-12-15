@@ -164,6 +164,8 @@ ${body}
       <span class="footer-label">JELAJAHI KONVERTIN</span>
       <ul>
         <li><a href="${homeHref}#tool">Semua tool</a></li>
+        <li><a href="${homeHref}#cara-kerja">Cara kerja</a></li>
+        <li><a href="${homeHref}#privasi">Privasi file</a></li>
         <li><a href="${homeHref}#faq">FAQ</a></li>
       </ul>
     </div>
@@ -238,7 +240,7 @@ const index = layout({
           <b class="slot" id="swap-to">${toLabels.map((l, i) => `<span${i === 0 ? ' class="on"' : ""}>${l}</span>`).join("")}</b>
         </div>
       </div>
-      <p class="lead">${STATIC_MODE ? "Tool yang tersedia di GitHub Pages diproses di browser, jadi file tidak keluar dari perangkatmu. Tool yang membutuhkan server belum aktif di versi ini." + (SB_UI ? " Masuk untuk menyimpan riwayat." : "") : ACCOUNT_UI ? "Gambar dan audio diproses di browser. Konversi Office, spreadsheet, dan presentasi tertentu diproses di server lalu file dihapus paling lama 1 jam setelah selesai. Pakai tanpa akun, atau masuk untuk menyimpan riwayat." : "Gambar dan audio diproses di browser; tool dokumen dan Office tertentu diunggah ke server lalu dihapus otomatis. Versi ini belum menyediakan akun atau riwayat."}</p>
+      <p class="lead">${STATIC_MODE ? "Gambar, audio, dan dokumen dasar diproses di browser, jadi file tidak keluar dari perangkatmu. Tool yang butuh server belum aktif di versi ini." + (SB_UI ? " Masuk untuk menyimpan riwayat." : "") : ACCOUNT_UI ? "Gambar dan audio diproses di browser. Konversi Office, spreadsheet, dan presentasi tertentu diproses di server lalu file dihapus paling lama 1 jam setelah selesai. Pakai tanpa akun, atau masuk untuk menyimpan riwayat." : "Gambar dan audio diproses di browser; tool dokumen dan Office tertentu diunggah ke server lalu dihapus otomatis. Versi ini belum menyediakan akun atau riwayat."}</p>
       <div class="hero-go">
         <a class="btn" href="#tool">Jelajahi semua tool <span aria-hidden="true">→</span></a>
         <a class="btn ghost" href="#cara-kerja">Lihat cara kerja</a>
@@ -249,9 +251,6 @@ const index = layout({
       </ul>
     </div>
     <div class="hero-visual" aria-hidden="true">
-      <div class="hero-visual-glow"></div>
-      <div class="hero-orbit hero-orbit-back"></div>
-      <div class="hero-orbit hero-orbit-front"></div>
       <div class="hero-brand">
         <img src="./logo-mark.svg" alt="" width="184" height="184">
       </div>
@@ -266,8 +265,6 @@ const index = layout({
       </div>
       <div class="hero-format-chip hero-chip-top">XLSX <span>→</span> CSV</div>
       <div class="hero-format-chip hero-chip-bottom">WAV <span>→</span> MP3</div>
-      <span class="hero-spark hero-spark-one"></span>
-      <span class="hero-spark hero-spark-two"></span>
     </div>
   </div>
 </section>
