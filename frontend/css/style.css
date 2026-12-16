@@ -1215,11 +1215,14 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .profile-page .account-card { padding: 18px; }
   .profile-page .account-card label { margin: 12px 0; }
   .profile-page .profile-page-heading .btn { width: 100%; justify-content: center; }
-  .profile-page .profile-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
-  .profile-page .profile-stats .stat-card { padding: 12px; border-top-width: 6px; }
+  .profile-page .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+  .profile-page .profile-stats .stat-card { padding: 12px; border-top-width: 6px; min-width: 0; }
   .profile-page .profile-stats .stat-card span { font-size: 0.72rem; }
   .profile-page .profile-stats .stat-card strong { font-size: 1.5rem; }
   .profile-page .profile-stats .stat-card small { display: none; }
+  /* Tool favorit: lebar penuh, nama tool tidak dipotong per huruf */
+  .profile-page .profile-stats .stat-card:last-child { grid-column: 1 / -1; }
+  .profile-page .profile-stats .stat-card:last-child strong { font-size: 1.25rem; text-transform: capitalize; overflow-wrap: normal; }
   .profile-page .dashboard-links { gap: 10px; }
 }
 
