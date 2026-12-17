@@ -25,6 +25,21 @@ const ICON_PATHS = {
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>',
   userPlus: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 8v6M16 11h6"/>',
+  // ikon kategori tool (beranda)
+  img: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  film: '<rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 9h5M2 15h5M17 9h5M17 15h5"/>',
+  compress: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
+  doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+  book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
+  table: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+  slides: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21l4-4 4 4M12 17v4"/>',
+  database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  cube: '<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+  map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  captions: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 11h3M14 11h3M7 15h7"/>',
+  archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
 };
 const icon = (name) => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
 const data = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "tools.json"), "utf8"));
@@ -88,6 +103,24 @@ const isSoon = (t) => t.side === "server" && !API_BASE;
 const cats = data.categories;
 const tools = data.tools;
 const byCat = (id) => tools.filter((t) => t.cat === id);
+// ikon dan warna tile kategori di beranda; warna mengikuti palet di style.css
+const CAT_META = {
+  gambar: { icon: "img", tone: "sky" },
+  audio: { icon: "music", tone: "accent" },
+  video: { icon: "film", tone: "lav" },
+  kompres: { icon: "compress", tone: "light" },
+  dokumen: { icon: "doc", tone: "navy" },
+  ebook: { icon: "book", tone: "mint" },
+  spreadsheet: { icon: "table", tone: "mint" },
+  presentasi: { icon: "slides", tone: "amber" },
+  data: { icon: "database", tone: "amber" },
+  "3d": { icon: "cube", tone: "lav" },
+  geo: { icon: "map", tone: "sky" },
+  subtitle: { icon: "captions", tone: "light" },
+  arsip: { icon: "archive", tone: "navy" },
+  metadata: { icon: "info", tone: "accent" },
+  keamanan: { icon: "shield", tone: "mint" },
+};
 
 // ---------- layout ----------
 function layout({ title, desc, body, path, bodyClass = "", scripts = "", noindex = false }) {
@@ -202,6 +235,19 @@ function toolCard(t) {
     : `<li data-search="${search}"><a href="./${t.slug}/index.html">${inner}</a></li>`;
 }
 
+// tile kategori: klik untuk menampilkan daftar tool kategori itu (lihat initHome di app.js)
+function catTile(c, i) {
+  const all = byCat(c.id);
+  const soon = all.filter(isSoon).length;
+  const ready = all.length - soon;
+  const meta = CAT_META[c.id] || { icon: "grid", tone: "sky" };
+  const count = `${ready} siap${soon ? ` · ${soon} segera` : ""}`;
+  return `      <button type="button" class="cat-tab cat-tile${i === 0 ? " is-active" : ""}" data-tone="${meta.tone}" data-cat-tab="${c.id}" aria-pressed="${i === 0}">
+        <span class="cat-tile-icon" aria-hidden="true">${icon(meta.icon)}</span>
+        <span class="cat-tile-text"><span class="cat-tile-name">${esc(c.label)}</span><span class="cat-tile-count">${count}</span></span>
+      </button>`;
+}
+
 const catBlocks = cats
   .map((c) => `    <div class="cat" data-cat="${c.id}">
       <h3>${c.label}</h3>
@@ -305,7 +351,7 @@ const index = layout({
       <span class="search-hint">Pilih kategori untuk mulai menjelajah</span>
     </div>
     <div class="cat-tabs" role="group" aria-label="Kategori tool">
-${cats.filter((c) => byCat(c.id).length).map((c, i) => `      <button type="button" class="cat-tab${i === 0 ? " is-active" : ""}" data-cat-tab="${c.id}" aria-pressed="${i === 0}">${c.label}</button>`).join("\n")}
+${cats.filter((c) => byCat(c.id).length).map(catTile).join("\n")}
     </div>
 ${catBlocks}
     <p class="empty" id="empty">Tidak ada tool yang cocok. Coba kata lain, misalnya nama format.</p>

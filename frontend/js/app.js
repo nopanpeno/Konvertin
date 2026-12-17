@@ -103,7 +103,17 @@
     if (root && tabs.length) {
       pickTab(tabs[0].getAttribute("data-cat-tab"));
       root.classList.add("tabs-on");
-      tabs.forEach(function (b) { b.addEventListener("click", function () { pickTab(b.getAttribute("data-cat-tab")); }); });
+      tabs.forEach(function (b) {
+        b.addEventListener("click", function () {
+          pickTab(b.getAttribute("data-cat-tab"));
+          // daftar tool bisa jatuh di bawah layar (grid tile di desktop): gulir ke sana
+          var list = $(".cat.is-active");
+          if (list && list.getBoundingClientRect().top > window.innerHeight * 0.6) {
+            var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            list.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+          }
+        });
+      });
     }
     function run() {
       var v = q.value.trim().toLowerCase(), shown = 0;
