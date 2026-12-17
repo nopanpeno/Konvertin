@@ -101,8 +101,22 @@ Mode ini menyediakan akun opsional untuk login dan menyimpan riwayat tool browse
    - `KONVERTIN_SUPABASE_GOOGLE`: opsional, isi `1` untuk menampilkan tombol Google. Konfigurasikan provider Google dan URL redirect di Supabase Auth.
 4. Pastikan **Site URL** dan daftar **Redirect URLs** di Supabase Auth mengizinkan alamat situs GitHub Pages, termasuk halaman `akun.html`.
 5. Jalankan workflow **Pages** di tab **Actions**. Workflow membangun halaman akun, profil, dan riwayat jika URL serta key Supabase tersedia. Jika variabelnya kosong, halaman tetap tanpa UI akun.
-6. Login email/password dan Google (jika diaktifkan), profil dasar, serta riwayat konversi browser tersedia dalam mode ini. Mode Supabase ini tidak menyediakan dashboard admin, paket, pembayaran, atau akun FastAPI.
+6. Login email/password dan Google (jika diaktifkan), profil dasar, serta riwayat konversi browser tersedia dalam mode ini. Mode Supabase ini tidak menyediakan dashboard admin atau akun FastAPI. Paket dan pembayaran Midtrans tersedia setelah bagian **Langganan Midtrans** di bawah diikuti.
 7. Jika ingin tiga tool server tetap aktif, atur juga `KONVERTIN_API_BASE` ke URL backend FastAPI publik. Tanpa itu, tool server akan tampil sebagai **Segera**.
+
+### Langganan Midtrans (mode Supabase)
+
+Pembayaran berjalan lewat Supabase Edge Functions, tanpa server sendiri. Tabel `plans`, `subscriptions`, dan `payments` memakai RLS. Browser hanya membaca datanya sendiri dan tidak bisa menulis ke tabel billing. Status paket saat ini belum membatasi kuota atau fitur tool.
+
+1. Jalankan `supabase/billing.sql` di SQL Editor setelah `schema.sql`. Harga awal di file itu adalah **placeholder**. Ganti sebelum dipakai, atau ubah lewat tabel `plans`.
+2. Di GitHub, buka **Settings → Secrets and variables → Actions**:
+   - Secrets: `SUPABASE_ACCESS_TOKEN` (token akun Supabase), `SUPABASE_PROJECT_REF` (bagian `xxxx` dari URL project), dan `MIDTRANS_SERVER_KEY` (server key Sandbox, bukan client key).
+   - Variables: `KONVERTIN_SITE_URL` (alamat situs Pages, dipakai untuk kembali setelah bayar), dan `KONVERTIN_MIDTRANS_IS_PRODUCTION` (isi `0` untuk Sandbox).
+3. Jalankan workflow **Deploy Supabase functions** lewat **Actions → Run workflow**. Workflow ini mengatur secrets fungsi lalu men-deploy `create-checkout` dan `midtrans-webhook`.
+4. Di dashboard Midtrans Sandbox, isi **Payment Notification URL** dengan `https://<project-ref>.supabase.co/functions/v1/midtrans-webhook`.
+5. Coba bayar lewat simulator Sandbox. Status di tabel `payments` berubah ke `paid`, dan `subscriptions` menjadi `active`.
+
+Webhook menolak notifikasi dengan signature atau nominal yang tidak cocok. Notifikasi yang datang dua kali tidak memperpanjang langganan dua kali.
 
 Riwayat hanya berisi nama tool dan waktu konversi; job retensi menghapus data setelah 365 hari. Supabase key yang dipublikasikan harus berupa publishable/anon key, dan keamanan akses baris bergantung pada RLS.
 

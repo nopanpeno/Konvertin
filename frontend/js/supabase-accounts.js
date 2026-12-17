@@ -386,6 +386,118 @@
     });
   }
 
+  // Paket dan pembayaran. Paket dibaca publik (RLS: hanya yang aktif). Langganan dan pembayaran hanya milik user sendiri.
+  // Checkout lewat Edge Function create-checkout; browser hanya menerima redirect_url Midtrans.
+  var rupiahFormat = typeof Intl !== "undefined" ? new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }) : null;
+  var PAYMENT_STATUS = { paid: "Lunas", pending: "Menunggu", failed: "Gagal", expired: "Kedaluwarsa", cancelled: "Dibatalkan" };
+  function rupiahText(n) { return rupiahFormat ? rupiahFormat.format(n) : "Rp " + n; }
+  function intervalText(value) { return value === "year" ? "tahun" : "bulan"; }
+  function initBilling(user) {
+    var list = $("plans-list");
+    if (!list) return;
+    var plansRequest = sb.from("plans").select("plan_id,name,interval,price").eq("active", true).order("price");
+    var subRequest = user
+      ? sb.from("subscriptions").select("plan_id,ends_at").eq("status", "active").gt("ends_at", new Date().toISOString()).order("ends_at", { ascending: false }).limit(1)
+      : Promise.resolve({ data: [] });
+    Promise.all([plansRequest, subRequest]).then(function (results) {
+      if (results[0].error) throw results[0].error;
+      var plans = results[0].data || [];
+      var sub = (results[1].data || [])[0];
+      var status = $("billing-status");
+      if (status) {
+        var current = sub ? plans.filter(function (plan) { return plan.plan_id === sub.plan_id; })[0] : null;
+        status.textContent = sub ? (current ? current.name : "Paket aktif") + " sampai " + dateLabel(sub.ends_at) : "Paket gratis";
+      }
+      renderPlans(list, plans, user, sub);
+    }).catch(function () {
+      list.textContent = "Paket belum bisa dimuat. Coba muat ulang halaman.";
+    });
+    list.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-plan]");
+      if (!button || button.disabled) return;
+      startCheckout(button);
+    });
+    if (user) loadPayments();
+  }
+  function renderPlans(container, plans, user, sub) {
+    container.textContent = "";
+    if (!plans.length) { container.textContent = "Belum ada paket berbayar."; return; }
+    plans.forEach(function (plan) {
+      var card = el("article", null, "plan-card");
+      card.appendChild(el("h3", plan.name));
+      card.appendChild(el("p", rupiahText(plan.price) + " / " + intervalText(plan.interval)));
+      var current = !!sub && sub.plan_id === plan.plan_id;
+      var label = !user ? "Masuk untuk berlangganan" : current ? "Paket aktif" : "Bayar via Midtrans";
+      var button = el("button", label, "btn" + (current ? " ghost" : ""));
+      button.type = "button";
+      button.dataset.plan = plan.plan_id;
+      button.disabled = !user || current;
+      card.appendChild(button);
+      container.appendChild(card);
+    });
+  }
+  function invokeErrorText(error) {
+    var fallback = "Pembayaran belum bisa dimulai. Coba lagi.";
+    var response = error && error.context;
+    if (response && typeof response.json === "function") {
+      return response.json().then(function (body) { return (body && body.error) || fallback; }).catch(function () { return fallback; });
+    }
+    return Promise.resolve(fallback);
+  }
+  function startCheckout(button) {
+    button.disabled = true;
+    message("", false);
+    sb.functions.invoke("create-checkout", { body: { plan_id: button.dataset.plan } }).then(function (result) {
+      if (result.error) throw result.error;
+      if (!result.data || !result.data.redirect_url) throw new Error("redirect_url kosong");
+      location.href = result.data.redirect_url;
+    }).catch(function (error) {
+      return invokeErrorText(error).then(function (text) {
+        message(text, true);
+        button.disabled = false;
+      });
+    });
+  }
+  function loadPayments() {
+    var box = $("payment-list");
+    if (!box) return;
+    sb.from("payments").select("order_id,amount,status,created_at,redirect_url").order("created_at", { ascending: false }).limit(20)
+      .then(function (result) {
+        if (result.error) throw result.error;
+        renderPayments(box, result.data || []);
+      }).catch(function () {
+        box.textContent = "Riwayat pembayaran belum bisa dimuat.";
+      });
+  }
+  function renderPayments(box, rows) {
+    box.textContent = "";
+    if (!rows.length) { box.appendChild(el("p", "Belum ada transaksi.", "muted")); return; }
+    var table = document.createElement("table");
+    var thead = document.createElement("thead");
+    var headRow = document.createElement("tr");
+    ["Tanggal", "Nominal", "Status", ""].forEach(function (name) { headRow.appendChild(el("th", name)); });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+    var tbody = document.createElement("tbody");
+    rows.forEach(function (row) {
+      var tr = document.createElement("tr");
+      tr.appendChild(el("td", dateLabel(row.created_at)));
+      tr.appendChild(el("td", rupiahText(row.amount)));
+      tr.appendChild(el("td", PAYMENT_STATUS[row.status] || row.status));
+      var action = document.createElement("td");
+      if (row.status === "pending" && row.redirect_url) {
+        var link = el("a", "Lanjutkan bayar");
+        link.href = row.redirect_url;
+        link.rel = "noopener";
+        action.appendChild(link);
+      }
+      tr.appendChild(action);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    box.appendChild(table);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initForms();
     initAccountMenu();
@@ -395,6 +507,7 @@
       initAccountPage(user);
       initHistory(user);
       initProfilePage(user);
+      initBilling(user);
     });
     sb.auth.onAuthStateChange(function (event, session) {
       var user = session ? session.user : null;
