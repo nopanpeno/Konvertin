@@ -10,7 +10,8 @@ from . import config
 def create_snap_transaction(order_id: str, email: str, customer_name: str, plan_name: str, amount: int) -> dict:
     if not config.MIDTRANS_SERVER_KEY:
         raise ValueError("Midtrans belum dikonfigurasi pada server.")
-    api_url = "https://api.midtrans.com" if config.MIDTRANS_IS_PRODUCTION else "https://api.sandbox.midtrans.com"
+    # Snap API memakai host app.*, bukan api.* (api.* untuk Core API / Payment Link).
+    api_url = "https://app.midtrans.com" if config.MIDTRANS_IS_PRODUCTION else "https://app.sandbox.midtrans.com"
     credentials = base64.b64encode((config.MIDTRANS_SERVER_KEY + ":").encode()).decode()
     payload = {
         "transaction_details": {"order_id": order_id, "gross_amount": amount},

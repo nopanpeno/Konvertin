@@ -882,6 +882,12 @@ const sbPages = [
     <div class="section-heading"><div><p class="eyebrow">Aktivitas terbaru</p><h2>Riwayat konversi</h2><p class="muted">Lihat tool yang terakhir kamu pakai.</p></div><a class="btn ghost" href="./riwayat.html">Lihat semua <span aria-hidden="true">→</span></a></div>
     <div id="recent-history" class="account-card"><p class="muted">Memuat aktivitas...</p></div>
   </section>
+  <section id="billing" class="dashboard-section">
+    <div class="section-heading"><div><p class="eyebrow">Paket dan pembayaran</p><h2>Kelola langganan</h2></div><p class="muted" id="billing-status"></p></div>
+    <div id="plans-list" class="plan-grid"><p class="muted">Memuat paket...</p></div>
+    <h3>Riwayat pembayaran</h3><div id="payment-list" class="table-scroll"><p class="muted">Memuat pembayaran...</p></div>
+    <p class="hint">Pembayaran diproses oleh Midtrans, dan data kartu tidak masuk ke Konvertin. Paket aktif setelah Midtrans mengirim notifikasi pembayaran lunas.</p>
+  </section>
 </div>`],
   ["riwayat.html", "Riwayat konversi | Konvertin", `
 <div class="wrap account-wrap">
@@ -931,7 +937,7 @@ ${!STATIC_MODE ? `<ul>
 </ul>` : `<p>Tool browser memproses file di perangkatmu. File tidak dikirim ke server Konvertin.</p>`}
 <h2>Akun</h2>
 ${ACCOUNT_UI ? `<p>Kamu dapat memakai tool tanpa akun. Sistem mencatat jumlah konversi browser dan server secara agregat, termasuk penggunaan tanpa akun. Jika mendaftar, kami menyimpan email, nama tampilan, dan hash password untuk mengelola akun. Sesi masuk disimpan dalam cookie HttpOnly. Untuk akun login, riwayat mencatat jenis tool, sumber proses (browser/server), status, dan waktu; nama file serta isi file tidak dicatat. Riwayat disimpan sampai 1 tahun. File hasil tetap dihapus otomatis paling lama 1 jam setelah selesai.</p>
-<p>Admin hanya dapat melihat jumlah penggunaan agregat per hari dan jenis tool, tanpa akses ke file atau riwayat per pengguna.</p>` : SB_UI ? `<p>Kamu dapat memakai tool tanpa akun. Jika mendaftar, email, nama tampilan, dan hash password disimpan oleh Supabase untuk mengelola akun. Untuk akun login, riwayat mencatat jenis tool dan waktu konversi di browser; nama file serta isi file tidak dicatat.</p>` : `<p>Fitur akun, riwayat, dan dashboard admin belum tersedia di situs GitHub Pages ini.</p>`}
+<p>Admin hanya dapat melihat jumlah penggunaan agregat per hari dan jenis tool, tanpa akses ke file atau riwayat per pengguna.</p>` : SB_UI ? `<p>Kamu dapat memakai tool tanpa akun. Jika mendaftar, email, nama tampilan, dan hash password disimpan oleh Supabase untuk mengelola akun. Untuk akun login, riwayat mencatat jenis tool dan waktu konversi di browser; nama file serta isi file tidak dicatat. Jika berlangganan, Supabase menyimpan paket, nominal, dan status pembayaran. Data kartu diproses langsung oleh Midtrans.</p>` : `<p>Fitur akun, riwayat, dan dashboard admin belum tersedia di situs GitHub Pages ini.</p>`}
 <h2>Iklan dan cookie</h2>
 <p>Situs ini direncanakan menampilkan iklan lewat Google AdSense. Saat iklan aktif, Google dapat memakai cookie untuk menampilkan iklan, dan kami akan menampilkan banner persetujuan cookie. Bagian ini harus diperbarui saat iklan dipasang.</p>
 <h2>Kontak</h2>
