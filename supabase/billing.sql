@@ -72,8 +72,8 @@ for each row execute function public.set_payment_updated_at();
 
 -- Paket awal dengan harga PLACEHOLDER (rupiah). Ganti sebelum dipakai, atau update lewat tabel plans.
 insert into public.plans (plan_id, name, interval, price, active) values
-  ('premium_monthly', 'Premium Bulanan', 'month', 29000, true),
-  ('premium_yearly', 'Premium Tahunan', 'year', 290000, true)
+  ('premium_monthly', 'Premium Bulanan', 'month', 12000, true),
+  ('premium_yearly', 'Premium Tahunan', 'year', 100000, true)
 on conflict (plan_id) do nothing;
 
 -- Fungsi yang dipakai webhook: aktifkan langganan dan perpanjang masa aktif secara atomik.
