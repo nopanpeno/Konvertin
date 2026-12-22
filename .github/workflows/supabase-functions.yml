@@ -35,11 +35,11 @@ jobs:
         run: |
           args=("MIDTRANS_SERVER_KEY=$MIDTRANS_SERVER_KEY" "MIDTRANS_IS_PRODUCTION=${MIDTRANS_IS_PRODUCTION:-0}")
           if [ -n "$SITE_URL" ]; then args+=("SITE_URL=$SITE_URL"); fi
-          supabase secrets set --project-ref "$PROJECT_REF" "${args[@]}"
+          supabase secrets set --remote="$PROJECT_REF" --yes "${args[@]}"
 
       - name: Deploy create-checkout
-        run: supabase functions deploy create-checkout --project-ref "$PROJECT_REF"
+        run: supabase functions deploy create-checkout --remote="$PROJECT_REF" --yes
 
       # Midtrans tidak mengirim JWT, jadi verifikasi JWT dimatikan. Keaslian dicek lewat signature_key.
       - name: Deploy midtrans-webhook
-        run: supabase functions deploy midtrans-webhook --project-ref "$PROJECT_REF" --no-verify-jwt
+        run: supabase functions deploy midtrans-webhook --remote="$PROJECT_REF" --yes --no-verify-jwt
