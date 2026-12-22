@@ -125,3 +125,7 @@ $$;
 
 revoke all on function public.activate_subscription(text, text) from public, anon, authenticated;
 grant execute on function public.activate_subscription(text, text) to service_role;
+
+-- Edge Function memakai kunci secret (role service_role). Project yang tidak otomatis memberi akses ke tabel baru perlu grant eksplisit ini.
+grant select, insert, update, delete on table public.plans, public.subscriptions, public.payments to service_role;
+grant usage, select on all sequences in schema public to service_role;
