@@ -33,7 +33,11 @@ Deno.serve(async (req) => {
   const { data: plan, error: planError } = await admin.from("plans").select("plan_id,name,price").eq("plan_id", planId).eq("active", true).maybeSingle();
   if (planError) {
     console.error("baca plans gagal:", planError.message);
-    return json({ error: "Server belum bisa membaca paket. Coba lagi nanti." }, 500);
+    // DEBUG sementara: tampilkan penyebab di halaman. Hapus setelah penyebab ketemu.
+    const key = secretKey();
+    const keyKind = !key ? "kosong" : key.startsWith("sb_secret_") ? "secret-baru" : key.startsWith("eyJ") ? "jwt-lama" : "lainnya";
+    const detail = `${planError.message} | kunci=${keyKind} | SUPABASE_SECRET_KEYS=${Deno.env.get("SUPABASE_SECRET_KEYS") ? "ada" : "tidak ada"} | SUPABASE_SERVICE_ROLE_KEY=${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ? "ada" : "tidak ada"}`;
+    return json({ error: `Server belum bisa membaca paket: ${detail}` }, 500);
   }
   if (!plan || plan.price <= 0) return json({ error: "Paket langganan tidak valid." }, 400);
 
