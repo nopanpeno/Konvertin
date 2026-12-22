@@ -3,6 +3,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 import { buildSnapPayload, basicAuth, snapBaseUrl } from "../_shared/midtrans.ts";
 import { CORS_HEADERS, json } from "../_shared/http.ts";
+import { publishableKey, secretKey } from "../_shared/keys.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
@@ -12,12 +13,10 @@ Deno.serve(async (req) => {
   if (!serverKey) return json({ error: "Pembayaran belum aktif. Admin perlu mengatur kredensial Midtrans." }, 503);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!token) return json({ error: "Masuk dulu untuk berlangganan." }, 401);
 
-  const userClient = createClient(supabaseUrl, anonKey, { auth: { persistSession: false } });
+  const userClient = createClient(supabaseUrl, publishableKey(), { auth: { persistSession: false } });
   const { data: userData, error: userError } = await userClient.auth.getUser(token);
   if (userError || !userData.user) return json({ error: "Sesi kamu sudah habis. Masuk lagi." }, 401);
   const user = userData.user;
@@ -30,21 +29,29 @@ Deno.serve(async (req) => {
   }
   const planId = typeof body.plan_id === "string" ? body.plan_id : "";
 
-  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: plan } = await admin.from("plans").select("plan_id,name,price").eq("plan_id", planId).eq("active", true).maybeSingle();
+  const admin = createClient(supabaseUrl, secretKey(), { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: plan, error: planError } = await admin.from("plans").select("plan_id,name,price").eq("plan_id", planId).eq("active", true).maybeSingle();
+  if (planError) {
+    console.error("baca plans gagal:", planError.message);
+    return json({ error: "Server belum bisa membaca paket. Coba lagi nanti." }, 500);
+  }
   if (!plan || plan.price <= 0) return json({ error: "Paket langganan tidak valid." }, 400);
 
   const orderId = "KVT-" + crypto.randomUUID().replaceAll("-", "");
   const { data: sub, error: subError } = await admin.from("subscriptions")
     .insert({ user_id: user.id, plan_id: plan.plan_id, status: "pending" })
     .select("id").single();
-  if (subError || !sub) return json({ error: "Gagal membuat pesanan. Coba lagi." }, 500);
+  if (subError || !sub) {
+    console.error("insert subscriptions gagal:", subError?.message);
+    return json({ error: "Gagal membuat pesanan. Coba lagi." }, 500);
+  }
 
   const { error: payError } = await admin.from("payments").insert({
     user_id: user.id, subscription_id: sub.id, order_id: orderId,
     amount: plan.price, currency: "IDR", status: "pending", provider: "midtrans",
   });
   if (payError) {
+    console.error("insert payments gagal:", payError.message);
     await admin.from("subscriptions").update({ status: "failed" }).eq("id", sub.id);
     return json({ error: "Gagal membuat pesanan. Coba lagi." }, 500);
   }
