@@ -3,6 +3,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 import { mapTransaction, parseGrossAmount, verifySignature } from "../_shared/midtrans.ts";
 import { json } from "../_shared/http.ts";
+import { secretKey } from "../_shared/keys.ts";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Metode tidak diizinkan." }, 405);
@@ -30,12 +31,15 @@ Deno.serve(async (req) => {
   const fraudStatus = String(data.fraud_status ?? "").toLowerCase();
   const state = mapTransaction(transactionStatus, fraudStatus);
 
-  const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
+  const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", secretKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { data: payment, error: findError } = await admin.from("payments")
     .select("id,amount,status,subscription_id").eq("order_id", orderId).maybeSingle();
-  if (findError) return json({ error: "Gagal membaca pembayaran." }, 500); // Midtrans akan mencoba lagi
+  if (findError) {
+    console.error("baca payments gagal:", findError.message);
+    return json({ error: "Gagal membaca pembayaran." }, 500);
+  } // Midtrans akan mencoba lagi
   if (!payment) return json({ error: "Pesanan tidak dikenal." }, 404);
 
   if (state === "paid") {
