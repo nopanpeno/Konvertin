@@ -158,7 +158,7 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
         <li class="nl"><a href="${homeHref}#cara-kerja">Cara kerja</a></li>
         <li class="nl"><a href="${homeHref}#privasi">Privasi</a></li>
         <li class="nl"><a href="${homeHref}#faq">FAQ</a></li>
-        ${SB_UI ? `<li class="nl"><a href="${rootHref}harga.html">Harga</a></li>` : ""}
+        ${SB_UI ? `<li class="nl"><a href="${rootHref}harga.html">Langganan</a></li>` : ""}
         ${ACCOUNT_UI ? `<li id="account-login-item"><a id="account-link" href="${rootHref}akun.html">Masuk</a></li>
         <li id="account-menu-item" hidden>
           <details class="account-menu">
@@ -177,7 +177,7 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
             <summary id="account-menu-name">Akun</summary>
             <div class="account-menu-panel">
               <a href="${rootHref}profil.html">${icon("user")}Profil saya</a>
-              <a class="account-menu-mobile" href="${rootHref}harga.html">${icon("tag")}Harga</a>
+              <a class="account-menu-mobile" href="${rootHref}harga.html">${icon("tag")}Langganan</a>
               <a href="${rootHref}riwayat.html">${icon("history")}Riwayat konversi</a>
               <button id="account-menu-logout" data-account-logout type="button">${icon("logout")}Keluar</button>
             </div>
@@ -928,19 +928,19 @@ if (SB_UI) for (const [path, title, body] of sbPages) {
 const PREMIUM_BENEFITS = [
   { title: "Tanpa iklan", desc: "Iklan di halaman tool tidak tampil selama paket aktif.", live: true },
   { title: "Batas file lebih besar", desc: "Batas ukuran file lebih besar dari 20 MB per file di paket gratis.", live: false },
-  { title: "Konversi lewat server", desc: "Konversi Office, CSV/XLSX, dan kompres dokumen lewat server.", live: false },
+  { title: "Tanpa batas konversi", desc: "Paket gratis dibatasi 20 konversi per hari. Premium tidak punya batas harian.", live: true },
   { title: "Prioritas bantuan", desc: "Tiket bantuan dan masalah pembayaran dibalas lebih dulu.", live: false },
 ];
 if (SB_UI) write("harga.html", layout({
-  title: "Harga | Konvertin", desc: "Paket Premium Konvertin, pembayaran lewat Midtrans, dan keuntungan yang didapat.", path: "/harga.html",
+  title: "Langganan | Konvertin", desc: "Paket Premium Konvertin, pembayaran lewat Midtrans, dan keuntungan yang didapat.", path: "/harga.html",
   body: `
 <div class="wrap account-wrap pricing-page">
-  <p class="eyebrow">Harga</p>
+  <p class="eyebrow">Langganan</p>
   <h1>Pilih paket Konvertin</h1>
-  <p class="muted pricing-lead">Tool yang berjalan di browser tetap gratis dan tidak perlu akun. Paket Premium menambah keuntungan di bawah.</p>
+  <p class="muted pricing-lead">Tool yang berjalan di browser bisa dipakai gratis, dengan batas 20 konversi per hari. Paket Premium menambah keuntungan di bawah.</p>
   <p id="account-message" class="notice" role="status" hidden></p>
   <section class="account-card pricing-free" aria-labelledby="harga-gratis">
-    <div><h2 id="harga-gratis">Gratis</h2><p class="muted">Semua tool yang berjalan di browser. File kamu tidak dikirim ke server.</p></div>
+    <div><h2 id="harga-gratis">Gratis</h2><p class="muted">Semua tool yang berjalan di browser, 20 konversi per hari. File kamu tidak dikirim ke server.</p></div>
     <a class="btn ghost" href="./index.html#tool">Lihat semua tool</a>
   </section>
   <h2 class="pricing-subtitle">Paket Premium</h2>
