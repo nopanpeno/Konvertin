@@ -613,6 +613,27 @@ def admin_user_detail(user_id: int) -> dict | None:
     }
 
 
+def admin_user_readonly_detail(user_id: int) -> dict | None:
+    with _db() as c:
+        user = c.execute("""SELECT user_id,email,display_name,phone,email_verified,role,status,created_at
+            FROM users WHERE user_id=?""", (user_id,)).fetchone()
+        if user is None:
+            return None
+        conversions = c.execute("SELECT count(*) FROM conversion_history WHERE user_id=?",
+                                (user_id,)).fetchone()[0]
+        subscription = c.execute("""SELECT status FROM subscriptions WHERE user_id=?
+            ORDER BY created_at DESC LIMIT 1""", (user_id,)).fetchone()
+    history_rows = history(user_id, limit=100)
+    return {
+        "user": dict(user),
+        "subscription_status": subscription["status"] if subscription else None,
+        "conversions": conversions,
+        "history": [{key: row[key] for key in (
+            "history_id", "job_id", "tool_type", "source", "status", "created_at"
+        )} for row in history_rows],
+    }
+
+
 def admin_jobs(limit: int = 100) -> list[dict]:
     with _db() as c:
         return [dict(r) for r in c.execute("""SELECT j.job_id,j.type,j.status,j.error_message,

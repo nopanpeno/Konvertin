@@ -188,16 +188,36 @@
           var subAction = subscription === "active" ? "cancelled" : "active";
           var controls = isSuperAdmin
             ? "<button class=\"btn ghost\" type=\"button\" data-user-detail=\"" + user.user_id + "\">Detail &amp; peringatan</button><button class=\"btn ghost\" type=\"button\" data-user-status=\"" + user.user_id + "\" data-status=\"" + accessAction + "\">" + (user.status === "active" ? "Blokir" : "Pulihkan") + "</button><button class=\"btn ghost\" type=\"button\" data-user-notifications=\"" + user.user_id + "\" data-enabled=\"" + (!user.email_notifications) + "\">" + (user.email_notifications ? "Matikan email" : "Aktifkan email") + "</button><button class=\"btn ghost\" type=\"button\" data-user-subscription=\"" + user.user_id + "\" data-status=\"" + subAction + "\">" + (subAction === "active" ? "Aktifkan Premium" : "Hentikan Premium") + "</button><button class=\"btn ghost\" type=\"button\" data-user-delete=\"" + user.user_id + "\" data-user-name=\"" + esc(user.display_name) + "\">Hapus akun</button>"
-            : "<span class=\"muted\">Akses pantau saja</span>";
+            : "<button class=\"btn ghost\" type=\"button\" data-user-detail=\"" + user.user_id + "\">Lihat detail</button>";
           return "<tr><td><strong>" + esc(user.display_name) + "</strong><br><span class=\"muted\">" + esc(user.email) + "</span><br><small>WhatsApp: " + esc(user.phone || "Belum ditambahkan") + "</small><br><small>Gabung " + esc(date(user.created_at)) + "</small></td><td>" + pill(user.status) + "<br><small>" + (user.email_verified ? "Email terverifikasi" : "Email belum terverifikasi") + "</small><br><small>Notifikasi email: " + (user.email_notifications ? "Aktif" : "Nonaktif") + "</small></td><td>" + number(user.conversions) + "</td><td>" + esc(subLabel) + "</td><td><div class=\"history-actions\">" + controls + "</div></td></tr>";
         }).join("") + "</tbody></table>";
     }).catch(function (error) { notify(error.message, true); });
+  }
+  function readOnlyUserDetail(user, data) {
+    var history = data.history.length ? "<div class=\"table-scroll\"><table><thead><tr><th>Tool</th><th>Sumber</th><th>Status</th><th>Waktu</th></tr></thead><tbody>" +
+      data.history.map(function (row) {
+        return "<tr><td>" + esc(row.tool_type.replace(/-/g, " ")) + "</td><td>" + esc(row.source) + "</td><td>" + pill(row.status) + "</td><td>" + esc(date(row.created_at)) + "</td></tr>";
+      }).join("") + "</tbody></table></div>" : "<p class=\"muted\">Belum ada riwayat konversi.</p>";
+    return "<div class=\"system-metrics\">" +
+      [["Email", user.email], ["Telepon/WhatsApp", user.phone || "Belum ditambahkan"],
+        ["Verifikasi email", user.email_verified ? "Terverifikasi" : "Belum terverifikasi"],
+        ["Status akun", statusName(user.status)], ["Tanggal daftar", date(user.created_at)],
+        ["Langganan", data.subscription_status ? statusName(data.subscription_status) : "Free"],
+        ["Jumlah konversi", number(data.conversions)]]
+        .map(function (item) { return "<div><span>" + esc(item[0]) + "</span><strong>" + esc(item[1]) + "</strong></div>"; }).join("") +
+      "</div><h3>Riwayat konversi</h3>" + history;
   }
   function loadUserDetails(userId) {
     request("/api/admin/users/" + encodeURIComponent(userId)).then(function (data) {
       var user = data.user, account = data.account, container = $("user-detail-content");
       $("user-detail-title").textContent = user.display_name;
       $("user-notification-form").elements.user_id.value = user.user_id;
+      if (!isSuperAdmin) {
+        $("user-notification-form").hidden = true;
+        container.innerHTML = readOnlyUserDetail(user, data);
+        if (!$("user-detail-dialog").open) $("user-detail-dialog").showModal();
+        return;
+      }
       var payments = account.payments.length ? "<ul>" + account.payments.map(function (payment) {
         var invoice = payment.invoice_url
           ? " · <a href=\"" + esc(payment.invoice_url) + "\" target=\"_blank\" rel=\"noopener\">Invoice</a>" : "";
@@ -535,8 +555,8 @@
             link.hidden = true;
           }
         });
-        var detailDialog = $("user-detail-dialog");
-        if (detailDialog) detailDialog.hidden = true;
+        var readOnlyHint = document.querySelector("#admin-users .hint");
+        if (readOnlyHint) readOnlyHint.textContent = "Admin bawahan dapat melihat status akun, email, telepon, jumlah konversi, status langganan, dan riwayat konversi. Perubahan akun hanya dilakukan admin pusat.";
       }
       initControls();
       loadAll();

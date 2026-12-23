@@ -488,10 +488,17 @@ def admin_users(request: Request, search: str = "", limit: int = 50, offset: int
 
 @app.get("/api/admin/users/{user_id}")
 def admin_user_detail(user_id: int, request: Request):
-    _superadmin_user(request)
-    detail = accounts.admin_user_detail(user_id)
+    staff = _account_user(request, admin=True)
+    if staff["role"] == "superadmin":
+        detail = accounts.admin_user_detail(user_id)
+        if detail is None or detail["user"]["role"] != "user":
+            raise ConvertError("Akun user tidak ditemukan.", 404)
+        return detail
+    # Admin bawahan: baca saja, hanya status, langganan, jumlah konversi, dan riwayat.
+    detail = accounts.admin_user_readonly_detail(user_id)
     if detail is None or detail["user"]["role"] != "user":
         raise ConvertError("Akun user tidak ditemukan.", 404)
+    accounts.audit(staff["user_id"], "user.history.view", str(user_id))
     return detail
 
 
