@@ -425,14 +425,19 @@
     plans.forEach(function (plan) {
       var card = el("article", null, "plan-card");
       card.appendChild(el("h3", plan.name));
-      card.appendChild(el("p", rupiahText(plan.price) + " / " + intervalText(plan.interval)));
+      card.appendChild(el("p", rupiahText(plan.price) + " / " + intervalText(plan.interval), "price"));
       var current = !!sub && sub.plan_id === plan.plan_id;
-      var label = !user ? "Masuk untuk berlangganan" : current ? "Paket aktif" : "Bayar via Midtrans";
-      var button = el("button", label, "btn" + (current ? " ghost" : ""));
-      button.type = "button";
-      button.dataset.plan = plan.plan_id;
-      button.disabled = !user || current;
-      card.appendChild(button);
+      if (!user) {
+        var login = el("a", "Masuk untuk berlangganan", "btn");
+        login.href = "akun.html";
+        card.appendChild(login);
+      } else {
+        var button = el("button", current ? "Paket aktif" : "Bayar via Midtrans", "btn" + (current ? " ghost" : ""));
+        button.type = "button";
+        button.dataset.plan = plan.plan_id;
+        button.disabled = current;
+        card.appendChild(button);
+      }
       container.appendChild(card);
     });
   }

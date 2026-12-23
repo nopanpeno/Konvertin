@@ -1267,3 +1267,19 @@ footer a { color: var(--foot-link); font-weight: 600; }
   footer .footer-meta { grid-column: auto; grid-template-columns: 1fr; align-items: start; gap: 14px; }
   footer .footer-meta ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
 }
+
+/* Link Harga di menu Akun: hanya tampil di mobile. Di desktop sudah ada di navbar. */
+.nav .account-menu-panel a.account-menu-mobile { display: none; }
+@media (max-width: 900px) {
+  .nav .account-menu-panel a.account-menu-mobile { display: flex; }
+}
+
+/* Halaman harga */
+.pricing-page { padding-block: clamp(32px, 6vw, 64px); }
+.pricing-page h1 { margin: 0 0 12px; }
+.pricing-lead { margin: 0 0 28px; max-width: 60ch; }
+.pricing-free { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 32px; }
+.pricing-free h2, .pricing-free p { margin: 0; }
+.pricing-free p { margin-top: 4px; }
+.pricing-subtitle { margin: 0 0 14px; }
+.pricing-note { margin-top: 24px; max-width: 60ch; }
