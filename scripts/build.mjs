@@ -924,20 +924,32 @@ if (SB_UI) for (const [path, title, body] of sbPages) {
 }
 
 // Halaman harga: hanya mode Supabase. Daftar paket dibaca dari tabel plans lewat initBilling di supabase-accounts.js.
+// live: true hanya untuk benefit yang sudah dijalankan kode. Selebihnya "Segera" sampai logikanya dibuat.
+const PREMIUM_BENEFITS = [
+  { title: "Tanpa iklan", desc: "Iklan di halaman tool tidak tampil selama paket aktif.", live: true },
+  { title: "Batas file lebih besar", desc: "Batas ukuran file lebih besar dari 20 MB per file di paket gratis.", live: false },
+  { title: "Konversi lewat server", desc: "Konversi Office, CSV/XLSX, dan kompres dokumen lewat server.", live: false },
+  { title: "Prioritas bantuan", desc: "Tiket bantuan dan masalah pembayaran dibalas lebih dulu.", live: false },
+];
 if (SB_UI) write("harga.html", layout({
-  title: "Harga | Konvertin", desc: "Paket Konvertin dan cara pembayarannya.", path: "/harga.html",
+  title: "Harga | Konvertin", desc: "Paket Premium Konvertin, pembayaran lewat Midtrans, dan keuntungan yang didapat.", path: "/harga.html",
   body: `
 <div class="wrap account-wrap pricing-page">
   <p class="eyebrow">Harga</p>
   <h1>Pilih paket Konvertin</h1>
-  <p class="muted pricing-lead">Tool yang berjalan di browser tetap gratis dan tidak perlu akun. Paket berbayar dibayar lewat Midtrans.</p>
+  <p class="muted pricing-lead">Tool yang berjalan di browser tetap gratis dan tidak perlu akun. Paket Premium menambah keuntungan di bawah.</p>
   <p id="account-message" class="notice" role="status" hidden></p>
   <section class="account-card pricing-free" aria-labelledby="harga-gratis">
     <div><h2 id="harga-gratis">Gratis</h2><p class="muted">Semua tool yang berjalan di browser. File kamu tidak dikirim ke server.</p></div>
     <a class="btn ghost" href="./index.html#tool">Lihat semua tool</a>
   </section>
-  <h2 class="pricing-subtitle">Paket berbayar</h2>
+  <h2 class="pricing-subtitle">Paket Premium</h2>
   <div id="plans-list" class="plan-grid"><p class="muted">Memuat paket...</p></div>
+  <section class="pricing-section" aria-labelledby="premium-benefit">
+    <p class="eyebrow">Keuntungan Premium</p>
+    <h2 id="premium-benefit">Yang kamu dapat</h2>
+    <div class="benefit-grid">${PREMIUM_BENEFITS.map((b) => `<article class="benefit"><span class="tag${b.live ? " on" : ""}">${b.live ? "Sudah aktif" : "Segera"}</span><h3>${esc(b.title)}</h3><p class="muted">${esc(b.desc)}</p></article>`).join("")}</div>
+  </section>
   <p class="muted pricing-note">Data kartu diisi langsung di halaman Midtrans, tidak lewat Konvertin. Setiap pembayaran berlaku untuk satu periode paket.</p>
 </div>`,
 }));
