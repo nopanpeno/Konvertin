@@ -467,7 +467,43 @@ def test_staff_admin_cannot_change_sensitive_settings(client):
     assert client.get("/api/admin/dashboard").json().get("revenue_last_30_days") is None
     assert client.patch("/api/admin/settings", json={"free_daily_quota": 30}).status_code == 403
     assert client.get("/api/admin/audit").status_code == 403
-    assert client.get(f"/api/admin/users/{staff_id}").status_code == 403
+    assert client.get(f"/api/admin/users/{staff_id}").status_code == 404
+
+
+def test_staff_admin_sees_only_status_and_history_of_users(client):
+    from app import accounts
+
+    client.cookies.clear()
+    user_id, error = accounts.create_user(
+        "readonly-user@example.test", "correct-horse-2026", "Readonly User", "+62 811-0000-1111",
+    )
+    assert error is None
+    with accounts._db() as c:
+        c.execute("UPDATE users SET email_verified=1 WHERE user_id=?", (user_id,))
+        c.execute("""INSERT INTO payments(user_id,external_id,amount,currency,status,created_at)
+            VALUES(?,?,?,'IDR','paid',?)""", (user_id, "readonly-payment", 25000, time.time()))
+    accounts.record_browser_usage(user_id, "png-ke-jpg")
+
+    staff_id, error = accounts.create_user(
+        "readonly-staff@example.test", "staff-secret-password", "Readonly Staff",
+    )
+    assert error is None
+    with accounts._db() as c:
+        c.execute("UPDATE users SET role='admin',email_verified=1 WHERE user_id=?", (staff_id,))
+    client.cookies.set(accounts.COOKIE, accounts.new_session(staff_id))
+
+    details = client.get(f"/api/admin/users/{user_id}")
+    assert details.status_code == 200
+    body = details.json()
+    assert body["user"]["status"] == "active"
+    assert body["history"][0]["tool_type"] == "png-ke-jpg"
+    assert body["conversions"] == 1
+    assert "payments" not in body and "account" not in body
+    assert "tickets" not in body and "notifications" not in body and "preferences" not in body
+
+    assert client.patch(f"/api/admin/users/{user_id}", json={"status": "suspended"}).status_code == 403
+    assert client.post(f"/api/admin/users/{user_id}/notifications", json={"title": "x", "message": "y"}).status_code == 403
+    assert client.delete(f"/api/admin/users/{user_id}").status_code == 403
 
 
 def test_google_login_creates_users_and_promotes_allowlisted_owners(client, monkeypatch):
