@@ -83,6 +83,8 @@ const EMAIL = process.env.EMAIL || "";
 const ADSENSE_ID = /^ca-pub-\d+$/.test(process.env.ADSENSE_ID || "") ? process.env.ADSENSE_ID : "";
 const ADSENSE_SLOT = /^\d+$/.test(process.env.ADSENSE_SLOT || "") ? process.env.ADSENSE_SLOT : "";
 const ADS_LIVE = ADS && !!ADSENSE_ID;
+// Iklan sementara: pop-up 2 detik sebelum unduhan untuk pengguna tanpa langganan aktif. Ubah ke false untuk mematikan.
+const DOWNLOAD_AD = true;
 const guides = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "guides.json"), "utf8"));
 // Mesin audio: default dari repo sendiri (vendor/ffmpeg-core), bukan CDN pihak ketiga.
 const FFMPEG_LOCAL = existsSync(join(root, "vendor", "ffmpeg-core", "ffmpeg-core.wasm"));
@@ -1148,6 +1150,7 @@ window.KONVERTIN = {
   supabaseUrl: ${JSON.stringify(SB_UI ? SUPABASE_URL : "")},
   supabaseKey: ${JSON.stringify(SB_UI ? SUPABASE_KEY : "")},
   ads: ${ADS},
+  downloadAd: ${DOWNLOAD_AD},
   ffmpegCoreBase: ${JSON.stringify(FFMPEG_CORE_BASE)}
 };
 `);
