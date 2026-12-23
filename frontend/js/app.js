@@ -3670,3 +3670,68 @@
   initHome();
   initTool();
 })();
+
+// Iklan sementara sebelum unduhan. Tampil 2 detik untuk pengguna tanpa langganan aktif, bisa ditutup dengan tombol silang.
+(function () {
+  var AD_MS = 2000;
+  var adOpen = false;
+  var replaying = false;
+
+  function isPremium() {
+    return document.body.classList.contains("premium-active");
+  }
+
+  function showDownloadAd(proceed) {
+    adOpen = true;
+    var previous = document.activeElement;
+    var pricing = document.querySelector('.nav a[href$="harga.html"]');
+    var overlay = document.createElement("div");
+    overlay.className = "ad-overlay";
+    overlay.innerHTML =
+      '<div class="ad-card" role="dialog" aria-modal="true" aria-label="Iklan">' +
+        '<button class="ad-close" type="button" aria-label="Tutup iklan">' +
+          '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+        '</button>' +
+        '<span class="ad-label">Iklan</span>' +
+        (pricing
+          ? '<h2>Mau tanpa iklan?</h2><p>Paket Langganan menghapus iklan dan memberi konversi tanpa batas harian.</p>' +
+            '<a class="btn ad-cta" href="' + pricing.getAttribute("href") + '">Lihat Langganan</a>'
+          : '<h2>Terima kasih sudah memakai Konvertin</h2><p>Iklan ini tampil sebentar sebelum unduhan dimulai.</p>') +
+      '</div>';
+    document.body.appendChild(overlay);
+    var closeButton = overlay.querySelector(".ad-close");
+
+    var timer = null;
+    function finish() {
+      if (!adOpen) return;
+      adOpen = false;
+      clearTimeout(timer);
+      document.removeEventListener("keydown", onKey, true);
+      overlay.remove();
+      if (previous && previous.focus) previous.focus();
+      proceed();
+    }
+    function onKey(event) {
+      if (event.key === "Escape") { event.preventDefault(); finish(); }
+    }
+    closeButton.addEventListener("click", finish);
+    document.addEventListener("keydown", onKey, true);
+    timer = setTimeout(finish, AD_MS);
+    closeButton.focus();
+  }
+
+  document.addEventListener("click", function (event) {
+    if (replaying || !window.KONVERTIN || window.KONVERTIN.downloadAd === false) return;
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var trigger = target.closest("#files a.dl") || target.closest("#zip");
+    if (!trigger || isPremium()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (adOpen) return;
+    showDownloadAd(function () {
+      replaying = true;
+      try { trigger.click(); } finally { replaying = false; }
+    });
+  }, true);
+})();
