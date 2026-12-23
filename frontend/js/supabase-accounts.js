@@ -61,12 +61,80 @@
     return node;
   }
 
-  // Dipanggil app.js setelah konversi browser selesai. Error dicatat dan ditampilkan tanpa membatalkan hasil.
-  window.konvertinCheckUsage = function () { return Promise.resolve(); };
+  // Batas paket gratis: 20 konversi per hari. Dihitung per klik Konversi, bukan per file.
+  // Pengguna dengan langganan aktif tidak dibatasi. Tamu dihitung di browser, pengguna login dihitung dari tabel riwayat.
+  var FREE_DAILY_LIMIT = 20;
+  var GUEST_USAGE_KEY = "konvertin-usage-harian";
+
+  function localDay() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+  function startOfToday() {
+    var d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+  function guestUsageToday() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(GUEST_USAGE_KEY) || "null");
+      return saved && saved.day === localDay() ? saved.count : 0;
+    } catch (error) {
+      return 0;
+    }
+  }
+  function addGuestUsage() {
+    try {
+      localStorage.setItem(GUEST_USAGE_KEY, JSON.stringify({ day: localDay(), count: guestUsageToday() + 1 }));
+    } catch (error) {
+      // Penyimpanan browser diblokir. Konversi tetap berjalan tanpa penghitungan.
+    }
+  }
+  function limitReached() {
+    var error = new Error("Batas paket gratis tercapai: " + FREE_DAILY_LIMIT + " konversi per hari. Pilih Langganan untuk konversi tanpa batas, atau coba lagi besok.");
+    error.user = true;
+    return error;
+  }
+  function hasActivePlan() {
+    return sb.from("subscriptions").select("plan_id").eq("status", "active").gt("ends_at", new Date().toISOString()).limit(1)
+      .then(function (result) { return !!(result.data && result.data.length); });
+  }
+  function convertedTodayCount() {
+    return sb.from("riwayat").select("id", { count: "exact", head: true }).gte("created_at", startOfToday().toISOString())
+      .then(function (result) { return result.count || 0; });
+  }
+
+  // Dipanggil app.js sebelum konversi. Kalau ditolak, konversi tidak jalan dan pesannya ditampilkan.
+  // Kalau pengecekan gagal karena koneksi, konversi tetap diizinkan supaya pengguna tidak terkunci.
+  window.konvertinCheckUsage = function () {
+    return Promise.resolve().then(function () { return sb.auth.getSession(); }).then(function (result) {
+      var session = result.data && result.data.session;
+      if (!session) {
+        if (guestUsageToday() >= FREE_DAILY_LIMIT) throw limitReached();
+        return null;
+      }
+      return hasActivePlan().then(function (premium) {
+        if (premium) return null;
+        return convertedTodayCount().then(function (total) {
+          if (total >= FREE_DAILY_LIMIT) throw limitReached();
+          return null;
+        });
+      });
+    }).catch(function (error) {
+      if (error && error.user) throw error;
+      console.error("Cek batas konversi gagal:", error);
+      return null;
+    });
+  };
+
+  // Dipanggil app.js setelah konversi browser selesai. Tamu hanya dihitung di browser, tanpa riwayat.
   window.konvertinRecordHistory = function (toolType) {
     return sb.auth.getSession().then(function (result) {
       if (result.error) throw result.error;
-      if (!result.data.session) throw new Error("Sesi Supabase tidak ditemukan. Masuk kembali ke akunmu lalu coba lagi.");
+      if (!result.data.session) {
+        addGuestUsage();
+        return null;
+      }
       return sb.from("riwayat").insert({ tool: String(toolType).slice(0, 80) }).then(function (insertResult) {
         if (insertResult.error) throw insertResult.error;
         return null;
