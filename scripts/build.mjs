@@ -913,6 +913,26 @@ const sbPages = [
   </section>
   <p class="history-privacy-note"><span aria-hidden="true">i</span> Riwayat hanya menyimpan jenis tool dan waktu konversi, bukan nama atau isi file. File hasil tool browser diunduh langsung ke perangkat.</p>
 </div>`],
+  ["panel-admin.html", "Pusat Admin | Konvertin", `
+<div class="wrap account-wrap dashboard-page admin-page">
+  <div class="section-heading"><div><p class="eyebrow">Konvertin · Pusat Admin</p><h1>Pusat Admin</h1><p id="admin-who" class="muted"></p></div><button id="admin-logout" class="btn ghost" type="button" hidden>Keluar</button></div>
+  <p id="admin-message" class="notice" hidden></p>
+  <form id="admin-login" class="account-card" hidden>
+    <h2>Masuk admin</h2>
+    <label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
+    <button class="btn" type="submit">Masuk</button>
+  </form>
+  <section id="admin-users" class="dashboard-section" hidden>
+    <div class="section-heading"><div><p class="eyebrow">Baca saja</p><h2>Daftar user</h2></div><input id="user-search" type="search" placeholder="Cari email atau nama" aria-label="Cari user"></div>
+    <p class="hint">Admin hanya bisa melihat status akun, email, telepon, jumlah konversi, langganan, dan riwayat konversi. Perubahan akun tidak tersedia di halaman ini.</p>
+    <div id="user-list"><p class="muted">Memuat user...</p></div>
+  </section>
+  <section id="user-detail" class="dashboard-section account-card" hidden>
+    <div class="section-heading"><div><p class="eyebrow">Detail user</p><h2 id="detail-title">Detail user</h2></div><button id="detail-close" class="btn ghost" type="button">Tutup</button></div>
+    <div id="detail-content"></div>
+  </section>
+</div>`],
 ];
 for (const [path, title, body] of accountPages) {
   if (ACCOUNT_UI) write(path, layout({
@@ -922,7 +942,7 @@ for (const [path, title, body] of accountPages) {
   else if (existsSync(join(root, path))) unlinkSync(join(root, path));
 }
 if (SB_UI) for (const [path, title, body] of sbPages) {
-  write(path, layout({ title, desc: title, path: `/${path}`, body, noindex: true, scripts: "" }));
+  write(path, layout({ title, desc: title, path: `/${path}`, body, noindex: true, scripts: path === "panel-admin.html" ? `<script src="./js/supabase-admin.js?v=${ver("js/supabase-admin.js")}" defer></script>` : "" }));
 }
 
 // Halaman harga: hanya mode Supabase. Daftar paket dibaca dari tabel plans lewat initBilling di supabase-accounts.js.
