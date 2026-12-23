@@ -503,6 +503,15 @@
     box.appendChild(table);
   }
 
+  // Tanda paket aktif di body. CSS memakai ini untuk menyembunyikan iklan.
+  function markPremium(user) {
+    if (!user) { document.body.classList.remove("premium-active"); return; }
+    sb.from("subscriptions").select("plan_id").eq("status", "active").gt("ends_at", new Date().toISOString()).limit(1)
+      .then(function (result) {
+        document.body.classList.toggle("premium-active", !!(result.data && result.data.length));
+      }).catch(function () {});
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initForms();
     initAccountMenu();
@@ -513,11 +522,13 @@
       initHistory(user);
       initProfilePage(user);
       initBilling(user);
+      markPremium(user);
     });
     sb.auth.onAuthStateChange(function (event, session) {
       var user = session ? session.user : null;
       refreshNav(user);
       initAccountPage(user);
+      markPremium(user);
     });
   });
 })();

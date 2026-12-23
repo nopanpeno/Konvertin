@@ -1283,3 +1283,14 @@ footer a { color: var(--foot-link); font-weight: 600; }
 .pricing-free p { margin-top: 4px; }
 .pricing-subtitle { margin: 0 0 14px; }
 .pricing-note { margin-top: 24px; max-width: 60ch; }
+
+/* Keuntungan premium di halaman harga */
+.pricing-section { margin-top: 48px; }
+.pricing-section h2 { margin: 0 0 18px; }
+.benefit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 600px) { .benefit-grid { grid-template-columns: 1fr; } }
+.benefit { display: flex; flex-direction: column; gap: 10px; padding: 20px; background: var(--paper); border: var(--bw) solid var(--ink); box-shadow: var(--sh-sm); }
+.benefit h3, .benefit p { margin: 0; }
+.benefit .tag { align-self: flex-start; }
+/* Pengguna dengan paket aktif (class premium-active diatur di supabase-accounts.js) tidak melihat iklan */
+.premium-active .ad-slot { display: none !important; }
