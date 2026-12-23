@@ -39,6 +39,7 @@ const ICON_PATHS = {
   map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
   captions: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 11h3M14 11h3M7 15h7"/>',
   archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/>',
+  tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
 };
 const icon = (name) => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
@@ -157,6 +158,7 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
         <li class="nl"><a href="${homeHref}#cara-kerja">Cara kerja</a></li>
         <li class="nl"><a href="${homeHref}#privasi">Privasi</a></li>
         <li class="nl"><a href="${homeHref}#faq">FAQ</a></li>
+        ${SB_UI ? `<li class="nl"><a href="${rootHref}harga.html">Harga</a></li>` : ""}
         ${ACCOUNT_UI ? `<li id="account-login-item"><a id="account-link" href="${rootHref}akun.html">Masuk</a></li>
         <li id="account-menu-item" hidden>
           <details class="account-menu">
@@ -175,6 +177,7 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
             <summary id="account-menu-name">Akun</summary>
             <div class="account-menu-panel">
               <a href="${rootHref}profil.html">${icon("user")}Profil saya</a>
+              <a class="account-menu-mobile" href="${rootHref}harga.html">${icon("tag")}Harga</a>
               <a href="${rootHref}riwayat.html">${icon("history")}Riwayat konversi</a>
               <button id="account-menu-logout" data-account-logout type="button">${icon("logout")}Keluar</button>
             </div>
@@ -920,6 +923,26 @@ if (SB_UI) for (const [path, title, body] of sbPages) {
   write(path, layout({ title, desc: title, path: `/${path}`, body, noindex: true, scripts: "" }));
 }
 
+// Halaman harga: hanya mode Supabase. Daftar paket dibaca dari tabel plans lewat initBilling di supabase-accounts.js.
+if (SB_UI) write("harga.html", layout({
+  title: "Harga | Konvertin", desc: "Paket Konvertin dan cara pembayarannya.", path: "/harga.html",
+  body: `
+<div class="wrap account-wrap pricing-page">
+  <p class="eyebrow">Harga</p>
+  <h1>Pilih paket Konvertin</h1>
+  <p class="muted pricing-lead">Tool yang berjalan di browser tetap gratis dan tidak perlu akun. Paket berbayar dibayar lewat Midtrans.</p>
+  <p id="account-message" class="notice" role="status" hidden></p>
+  <section class="account-card pricing-free" aria-labelledby="harga-gratis">
+    <div><h2 id="harga-gratis">Gratis</h2><p class="muted">Semua tool yang berjalan di browser. File kamu tidak dikirim ke server.</p></div>
+    <a class="btn ghost" href="./index.html#tool">Lihat semua tool</a>
+  </section>
+  <h2 class="pricing-subtitle">Paket berbayar</h2>
+  <div id="plans-list" class="plan-grid"><p class="muted">Memuat paket...</p></div>
+  <p class="muted pricing-note">Data kartu diisi langsung di halaman Midtrans, tidak lewat Konvertin. Setiap pembayaran berlaku untuk satu periode paket.</p>
+</div>`,
+}));
+else if (existsSync(join(root, "harga.html"))) unlinkSync(join(root, "harga.html"));
+
 write("privasi.html", layout({
   title: "Kebijakan Privasi | Konvertin", desc: "Apa yang diproses di browser, apa yang lewat server, dan kapan file dihapus.", path: "/privasi.html",
   body: `<div class="wrap prose">
@@ -1118,7 +1141,7 @@ window.KONVERTIN = {
 `);
 
 if (SITE_URL) {
-  const urls = ["/", ...tools.filter((t) => !isSoon(t)).map((t) => `/${t.slug}/`), "/tentang.html", "/privasi.html", "/syarat.html", "/kontak.html", "/bantuan.html", "/cara-kerja.html", "/privasi-file.html", "/faq.html", "/blog.html"];
+  const urls = ["/", ...tools.filter((t) => !isSoon(t)).map((t) => `/${t.slug}/`), "/tentang.html", "/privasi.html", "/syarat.html", "/kontak.html", "/bantuan.html", "/cara-kerja.html", "/privasi-file.html", "/faq.html", "/blog.html", ...(SB_UI ? ["/harga.html"] : [])];
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 }
 if (ADS_LIVE) write("ads.txt", `google.com, ${ADSENSE_ID.replace("ca-", "")}, DIRECT, f08c47fec0942fa0\n`);
