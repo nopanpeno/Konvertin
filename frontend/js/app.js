@@ -1026,6 +1026,340 @@
       return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression: "DEFLATE" });
     });
   }
+  // ---- DOCX ke PDF di browser: paragraf, gaya dasar, daftar, tabel, dan gambar JPG/PNG ----
+  var W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  var A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
+  var R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  var WP_NS = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
+  var DOCX_SERIF = /times|georgia|cambria|garamond|palatino|antiqua|century|minion/i;
+  function wEls(el, name) {
+    return Array.prototype.filter.call(el ? el.childNodes : [], function (c) { return c.nodeType === 1 && c.localName === name && c.namespaceURI === W_NS; });
+  }
+  function wEl(el, name) { return wEls(el, name)[0] || null; }
+  function wVal(el, name) { var k = wEl(el, name); return k ? k.getAttributeNS(W_NS, "val") || "" : null; }
+  function wFlag(rpr, name) {
+    var k = wEl(rpr, name);
+    if (!k) return false;
+    var v = k.getAttributeNS(W_NS, "val");
+    return !(v === "0" || v === "false" || v === "off");
+  }
+  function wTwips(s) { var n = parseFloat(s); return isFinite(n) ? n / 20 : 0; }
+  function wAttr(el, name) { return el ? el.getAttributeNS(W_NS, name) || "" : ""; }
+  function docxSafe(s) {
+    return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/[^\x20-\x7E\xA0-\xFF€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/g, "?");
+  }
+  function hexRgb(h) {
+    var p = window.PDFLib.rgb;
+    return p(parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255);
+  }
+  // Isi run: teks, tab, pemisah baris/halaman, dan gambar inline. Teks kotak (text box) tidak ikut.
+  function docxRunContent(el, st, out) {
+    Array.prototype.forEach.call(el.childNodes, function (c) {
+      if (c.nodeType !== 1) return;
+      if (c.namespaceURI === W_NS) {
+        var n = c.localName;
+        if (n === "t") out.push({ t: c.textContent, st: st });
+        else if (n === "tab") out.push({ t: "    ", st: st });
+        else if (n === "noBreakHyphen") out.push({ t: "-", st: st });
+        else if (n === "br" || n === "cr") out.push({ br: c.getAttributeNS(W_NS, "type") === "page" ? "page" : "line" });
+        else if (n === "drawing") {
+          var blip = c.getElementsByTagNameNS(A_NS, "blip")[0], ext = c.getElementsByTagNameNS(WP_NS, "extent")[0];
+          out.push({ img: blip ? blip.getAttributeNS(R_NS, "embed") : "", cx: ext ? +ext.getAttribute("cx") : 0, cy: ext ? +ext.getAttribute("cy") : 0 });
+        }
+      } else if (c.localName === "AlternateContent") {
+        var choice = Array.prototype.filter.call(c.childNodes, function (x) { return x.nodeType === 1 && x.localName === "Choice"; })[0];
+        if (choice) docxRunContent(choice, st, out);
+      }
+    });
+  }
+  // Paragraf dan pembungkusnya (hyperlink, ins, sdt). Bagian yang dihapus (del) dilewati.
+  function docxInline(el, out) {
+    Array.prototype.forEach.call(el.childNodes, function (c) {
+      if (c.nodeType !== 1 || c.namespaceURI !== W_NS) return;
+      if (c.localName === "r") {
+        var rpr = wEl(c, "rPr"), u = wVal(rpr, "u");
+        var sz = parseInt(wVal(rpr, "sz") || "0", 10) / 2;
+        var col = wVal(rpr, "color");
+        var st = {
+          b: wFlag(rpr, "b"), i: wFlag(rpr, "i"), u: u !== null && u !== "none",
+          sz: sz || 0, color: col && col !== "auto" && /^[0-9a-f]{6}$/i.test(col) ? col : ""
+        };
+        docxRunContent(c, st, out);
+      } else if (/^(hyperlink|ins|smartTag|sdt|sdtContent|fldSimple|customXml)$/.test(c.localName)) {
+        docxInline(c, out);
+      }
+    });
+  }
+  // Gaya dasar paragraf: judul (Heading1-6, Title), rata, indent, jarak, dan daftar.
+  function docxParaInfo(p) {
+    var ppr = wEl(p, "pPr"), style = wVal(ppr, "pStyle") || "";
+    var head = /^Heading\s?(\d)$/i.exec(style), title = /^(Title|Judul)$/i.test(style);
+    var size = 11, bold = false;
+    if (head) { size = [0, 16, 14, 12.5, 11, 11, 11][Math.min(+head[1], 6)]; bold = true; }
+    if (title) { size = 22; bold = true; }
+    var jc = wVal(ppr, "jc") || "left";
+    var align = /^(center)$/.test(jc) ? "center" : /^(right|end)$/.test(jc) ? "right" : "left";
+    var ind = wEl(ppr, "ind"), sp = wEl(ppr, "spacing");
+    var left = ind ? wTwips(wAttr(ind, "left") || wAttr(ind, "start")) : 0;
+    var first = ind ? wTwips(wAttr(ind, "firstLine")) - wTwips(wAttr(ind, "hanging")) : 0;
+    var list = !!wEl(ppr, "numPr") || /^List(Bullet|Number)/i.test(style);
+    if (list && !ind) { left = 18; first = -12; } // butir: bullet menggantung
+    var before = sp && wAttr(sp, "before") ? wTwips(wAttr(sp, "before")) : (head || title ? 10 : 0);
+    var after = sp && wAttr(sp, "after") ? wTwips(wAttr(sp, "after")) : 6;
+    var lineVal = sp && wAttr(sp, "line") && wAttr(sp, "lineRule") !== "exact" ? +wAttr(sp, "line") / 240 : 1;
+    return {
+      base: { size: size, b: bold, i: false }, align: align, left: left, first: first, list: list,
+      before: before, after: after, factor: Math.max(0.8, Math.min(lineVal, 3)), pageBefore: !!wEl(ppr, "pageBreakBefore")
+    };
+  }
+  // Token: spasi, kata (dengan font dan ukuran), atau penanda baris, halaman, dan gambar.
+  function docxTokens(items, base, F) {
+    var toks = [];
+    items.forEach(function (it) {
+      if (it.br) { toks.push({ kind: it.br === "page" ? "page" : "br" }); return; }
+      if (it.img !== undefined) {
+        if (F.images[it.img]) toks.push({ kind: "img", id: it.img, cx: it.cx, cy: it.cy });
+        else toks.push({ kind: "word", txt: "[gambar]", font: F.bi, size: base.size, color: "", u: false, w: F.bi.widthOfTextAtSize("[gambar]", base.size) });
+        return;
+      }
+      var st = it.st || {}, size = st.sz || base.size;
+      var bold = st.b || base.b, ital = st.i || base.i;
+      var font = F[bold && ital ? "bi" : bold ? "b" : ital ? "i" : "r"];
+      (docxSafe(it.t).match(/ +|[^ ]+/g) || []).forEach(function (part) {
+        toks.push({ kind: part.charAt(0) === " " ? "space" : "word", txt: part, font: font, size: size, color: st.color, u: st.u, w: font.widthOfTextAtSize(part, size) });
+      });
+    });
+    return toks;
+  }
+  // Token dibungkus jadi baris dengan lebar tetap. Kata yang lebih lebar dari baris dipecah per karakter.
+  function docxWrap(toks, width, base) {
+    var lines = [], cur = null;
+    width = Math.max(width, 40); // indent yang terlalu besar tidak boleh membuat lebar negatif
+    function newLine() { cur = { kind: "text", toks: [], w: 0, size: base.size }; lines.push(cur); }
+    function trim() {
+      while (cur.toks.length && cur.toks[cur.toks.length - 1].kind === "space") { cur.w -= cur.toks.pop().w; }
+    }
+    function add(tk) { cur.toks.push(tk); cur.w += tk.w; if (tk.size > cur.size) cur.size = tk.size; }
+    newLine();
+    toks.forEach(function (tk) {
+      if (tk.kind === "page" || tk.kind === "img") {
+        if (!cur.toks.length && lines[lines.length - 1] === cur) lines.pop();
+        lines.push(tk.kind === "page" ? { kind: "page" } : { kind: "img", tk: tk });
+        newLine();
+        return;
+      }
+      if (tk.kind === "br") { newLine(); return; }
+      if (tk.kind === "space") { if (cur.toks.length) add(tk); return; }
+      if (tk.w > width) {
+        tk.txt.split("").forEach(function (ch) {
+          var cw = tk.font.widthOfTextAtSize(ch, tk.size);
+          if (cur.w + cw > width && cur.toks.length) { trim(); newLine(); }
+          add({ kind: "word", txt: ch, font: tk.font, size: tk.size, color: tk.color, u: tk.u, w: cw });
+        });
+        return;
+      }
+      if (cur.w + tk.w > width && cur.toks.length) { trim(); newLine(); }
+      add(tk);
+    });
+    trim();
+    return lines;
+  }
+  // Satu baris teks digambar di posisi top (dari atas halaman). Mengembalikan tinggi baris.
+  function docxDrawLine(L, line, x0, width, align, top) {
+    var size = line.size || 11, lh = size * 1.2 * L.factor, baseY = L.pageH - (top + size * 0.95);
+    var w = 0;
+    line.toks.forEach(function (t) { w += t.w; });
+    var x = x0 + (align === "center" ? (width - w) / 2 : align === "right" ? width - w : 0);
+    line.toks.forEach(function (t) {
+      if (t.kind !== "space") {
+        var opts = { x: x, y: baseY, size: t.size, font: t.font };
+        if (t.color) opts.color = hexRgb(t.color);
+        L.page.drawText(t.txt, opts);
+        if (t.u) L.page.drawLine({ start: { x: x, y: baseY - 1.5 }, end: { x: x + t.w, y: baseY - 1.5 }, thickness: 0.6 });
+      }
+      x += t.w;
+    });
+    return lh;
+  }
+  function docxNewPage(L) { L.page = L.doc.addPage([L.pageW, L.pageH]); L.top = L.mT; }
+  function docxEnsure(L, h) { if (L.top + h > L.pageH - L.mB && L.top > L.mT) docxNewPage(L); }
+  function docxDrawImage(L, tk, x0, width, align) {
+    var img = L.images[tk.id];
+    var wpt = tk.cx / 12700, hpt = tk.cy / 12700;
+    if (!(wpt > 0 && hpt > 0)) { wpt = img.width * 0.75; hpt = img.height * 0.75; }
+    if (wpt > width) { hpt *= width / wpt; wpt = width; }
+    var maxH = L.pageH - L.mT - L.mB;
+    if (hpt > maxH) { wpt *= maxH / hpt; hpt = maxH; }
+    docxEnsure(L, hpt);
+    var x = x0 + (align === "center" ? (width - wpt) / 2 : align === "right" ? width - wpt : 0);
+    L.page.drawImage(img, { x: x, y: L.pageH - L.top - hpt, width: wpt, height: hpt });
+    L.top += hpt;
+  }
+  // Paragraf biasa di body atau di dalam sel tabel. Dalam sel, gambar dan pemisah halaman dilewati.
+  function docxLayoutPara(L, p, width) {
+    var info = docxParaInfo(p), items = [];
+    docxInline(p, items);
+    var toks = docxTokens(items, info.base, L);
+    if (info.list) {
+      toks.unshift({ kind: "space", txt: " ", font: L.r, size: info.base.size, w: L.r.widthOfTextAtSize(" ", info.base.size) });
+      toks.unshift({ kind: "word", txt: "\u2022", font: L.r, size: info.base.size, color: "", u: false, w: L.r.widthOfTextAtSize("\u2022", info.base.size) });
+    }
+    var lines = docxWrap(toks, width - info.left, info.base);
+    return { info: info, lines: lines };
+  }
+  function docxPara(L, p) {
+    var lay = docxLayoutPara(L, p, L.contentW);
+    var info = lay.info;
+    if (info.pageBefore && L.top > L.mT) docxNewPage(L);
+    L.top += info.before;
+    L.factor = info.factor;
+    lay.lines.forEach(function (line, idx) {
+      if (line.kind === "page") { docxNewPage(L); return; }
+      if (line.kind === "img") { docxDrawImage(L, line.tk, L.mL + info.left, L.contentW - info.left, info.align); return; }
+      var x0 = L.mL + info.left + (idx === 0 ? info.first : 0);
+      var lh = (line.toks.length ? line.size : info.base.size) * 1.2 * info.factor;
+      docxEnsure(L, lh);
+      docxDrawLine(L, line, x0, L.contentW - info.left - (idx === 0 ? info.first : 0), info.align, L.top);
+      L.top += lh;
+    });
+    L.factor = 1;
+    L.top += info.after;
+  }
+  function docxFill(tc) {
+    var tcpr = wEl(tc, "tcPr"), shd = wEl(tcpr, "shd"), f = shd ? shd.getAttributeNS(W_NS, "fill") : "";
+    return f && f !== "auto" && /^[0-9a-f]{6}$/i.test(f) ? f : "";
+  }
+  // Tabel: lebar kolom dari tblGrid, gridSpan, warna sel, dan garis tipis. Baris tidak dipecah di tengah.
+  function docxTable(L, tbl) {
+    var grid = wEls(wEl(tbl, "tblGrid"), "gridCol").map(function (g) { return wTwips(g.getAttributeNS(W_NS, "w")); });
+    var total = grid.reduce(function (a, b) { return a + b; }, 0);
+    var widths = grid.length && total > 0 ? grid.map(function (w) { return total > L.contentW ? w * L.contentW / total : w; }) : [L.contentW];
+    var PAD = 4;
+    wEls(tbl, "tr").forEach(function (tr) {
+      var col = 0, cells = wEls(tr, "tc").map(function (tc) {
+        var tcpr = wEl(tc, "tcPr"), span = Math.max(1, parseInt(wVal(tcpr, "gridSpan") || "1", 10) || 1);
+        var x = 0, w = 0;
+        for (var k = 0; k < col && k < widths.length; k++) x += widths[k];
+        for (var j = col; j < col + span && j < widths.length; j++) w += widths[j];
+        if (!w) w = widths[widths.length - 1];
+        col += span;
+        var inner = w - 2 * PAD, lines = [], h = 0;
+        wEls(tc, "p").forEach(function (p) {
+          var lay = docxLayoutPara(L, p, inner);
+          h += lay.info.before;
+          lay.lines.forEach(function (line) {
+            if (line.kind !== "text") return;
+            var lh = (line.toks.length ? line.size : lay.info.base.size) * 1.2 * lay.info.factor;
+            lines.push({ line: line, x: lay.info.left, align: lay.info.align, lh: lh, factor: lay.info.factor });
+            h += lh;
+          });
+          h += lay.info.after;
+        });
+        return { x: x, w: w, fill: docxFill(tc), lines: lines, h: h };
+      });
+      var rowH = Math.max(12, Math.max.apply(null, cells.map(function (c) { return c.h; }).concat([0]))) + 2 * PAD;
+      docxEnsure(L, rowH);
+      cells.forEach(function (c) {
+        var x = L.mL + c.x, y = L.pageH - L.top - rowH;
+        L.page.drawRectangle({ x: x, y: y, width: c.w, height: rowH, color: c.fill ? hexRgb(c.fill) : undefined, borderColor: window.PDFLib.rgb(0.6, 0.6, 0.6), borderWidth: 0.5 });
+        var ty = L.top + PAD;
+        c.lines.forEach(function (ln) {
+          L.factor = ln.factor;
+          docxDrawLine(L, ln.line, x + PAD + ln.x, c.w - 2 * PAD - ln.x, ln.align, ty);
+          L.factor = 1;
+          ty += ln.lh;
+        });
+      });
+      L.top += rowH;
+    });
+    L.top += 6;
+  }
+  function docxBody(L, parent) {
+    Array.prototype.forEach.call(parent.childNodes, function (el) {
+      if (el.nodeType !== 1 || el.namespaceURI !== W_NS) return;
+      if (el.localName === "p") docxPara(L, el);
+      else if (el.localName === "tbl") docxTable(L, el);
+      else if (el.localName === "sdt") { var c = wEl(el, "sdtContent"); if (c) docxBody(L, c); }
+    });
+  }
+  // Gambar JPG dan PNG di word/media ditanam ke PDF. Format lain (EMF, GIF, dll.) diganti teks [gambar].
+  function docxEmbedImages(zip, dom, rels, pdfDoc) {
+    var ids = {};
+    Array.prototype.forEach.call(dom.getElementsByTagNameNS(A_NS, "blip"), function (b) {
+      var id = b.getAttributeNS(R_NS, "embed");
+      if (id) ids[id] = true;
+    });
+    var out = {};
+    return Object.keys(ids).reduce(function (p, id) {
+      return p.then(function () {
+        var target = rels[id] || "", path = target.charAt(0) === "/" ? target.slice(1) : "word/" + target;
+        var f = zip.file(path), ext = (target.split(".").pop() || "").toLowerCase();
+        if (!f || !/^(png|jpe?g)$/.test(ext)) return;
+        return f.async("uint8array").then(function (bytes) {
+          return (ext === "png" ? pdfDoc.embedPng(bytes) : pdfDoc.embedJpg(bytes)).then(function (img) { out[id] = img; });
+        }).catch(function () {});
+      });
+    }, Promise.resolve()).then(function () { return out; });
+  }
+  function docxToPdf(item, o, ctx) {
+    var base = baseName(item.file.name);
+    return readZip(item.file, "DOCX").then(function (zip) {
+      var entry = zip.file("word/document.xml");
+      if (!entry) throw KError("File ini bukan DOCX yang valid.");
+      var textOf = function (name) { var f = zip.file(name); return f ? f.async("string") : Promise.resolve("<r/>"); };
+      return Promise.all([entry.async("string"), textOf("word/_rels/document.xml.rels"), textOf("word/styles.xml")]).then(function (parts) {
+        var dom = new DOMParser().parseFromString(parts[0], "application/xml");
+        if (dom.querySelector("parsererror")) throw KError("Isi DOCX rusak.");
+        var rdom = new DOMParser().parseFromString(parts[1], "application/xml"), rels = {};
+        Array.prototype.forEach.call(rdom.getElementsByTagName("Relationship"), function (r) { rels[r.getAttribute("Id")] = r.getAttribute("Target"); });
+        var body = dom.getElementsByTagNameNS(W_NS, "body")[0];
+        if (!body) throw KError("File ini bukan DOCX yang valid.");
+        var sect = wEls(body, "sectPr").pop() || null, pg = wEl(sect, "pgSz"), mg = wEl(sect, "pgMar");
+        var pageW = pg ? wTwips(wAttr(pg, "w")) : 595.28, pageH = pg ? wTwips(wAttr(pg, "h")) : 841.89;
+        if (!(pageW > 100 && pageH > 100)) { pageW = 595.28; pageH = 841.89; }
+        var mT = mg ? wTwips(wAttr(mg, "top")) : 72, mB = mg ? wTwips(wAttr(mg, "bottom")) : 72;
+        var mL = mg ? wTwips(wAttr(mg, "left")) : 72, mR = mg ? wTwips(wAttr(mg, "right")) : 72;
+        // Font serif dipilih dari font isi dokumen, atau dari gaya Normal kalau isi tidak menyebut font.
+        var sdom = new DOMParser().parseFromString(parts[2], "application/xml");
+        var normal = Array.prototype.filter.call(sdom.getElementsByTagNameNS(W_NS, "style"), function (s) {
+          return s.getAttributeNS(W_NS, "styleId") === "Normal";
+        })[0];
+        var face = wAttr(dom.getElementsByTagNameNS(W_NS, "rFonts")[0], "ascii") || wAttr(normal ? normal.getElementsByTagNameNS(W_NS, "rFonts")[0] : null, "ascii");
+        var serif = DOCX_SERIF.test(face);
+        if (!dom.getElementsByTagNameNS(W_NS, "p").length) throw KError("Tidak ada teks yang bisa diambil dari DOCX ini.");
+        ctx.progress(0.1);
+        return loadPdfLib().then(function () {
+          var P = window.PDFLib;
+          return P.PDFDocument.create().then(function (pdfDoc) {
+            var fk = serif ? ["TimesRoman", "TimesRomanBold", "TimesRomanItalic", "TimesRomanBoldItalic"] : ["Helvetica", "HelveticaBold", "HelveticaOblique", "HelveticaBoldOblique"];
+            return Promise.all([
+              pdfDoc.embedFont(P.StandardFonts[fk[0]]), pdfDoc.embedFont(P.StandardFonts[fk[1]]),
+              pdfDoc.embedFont(P.StandardFonts[fk[2]]), pdfDoc.embedFont(P.StandardFonts[fk[3]])
+            ]).then(function (fonts) {
+              return docxEmbedImages(zip, dom, rels, pdfDoc).then(function (images) {
+                ctx.progress(0.3);
+                var L = {
+                  doc: pdfDoc, page: null, pageW: pageW, pageH: pageH, mT: mT, mB: mB, mL: mL,
+                  contentW: pageW - mL - mR, top: mT, factor: 1, images: images,
+                  r: fonts[0], b: fonts[1], i: fonts[2], bi: fonts[3]
+                };
+                docxNewPage(L);
+                docxBody(L, body);
+                ctx.progress(0.9);
+                return pdfDoc.save();
+              });
+            });
+          });
+        });
+      });
+    }).then(function (bytes) {
+      ctx.progress(1);
+      return {
+        blob: new Blob([bytes], { type: "application/pdf" }), name: base + ".pdf",
+        note: "Teks, tebal, miring, judul, daftar, tabel, dan gambar JPG/PNG ikut. Header, footer, dan bagan tidak ikut. Font " + "Helvetica atau Times."
+      };
+    });
+  }
   // ---- PDF teks: pdf.js dimuat dari vendor/ (modul ESM), tanpa server ----
   var pdfjsPromise = null;
   function loadPdfJs() {
@@ -1951,6 +2285,7 @@
         });
       });
     },
+    "docx-pdf": docxToPdf,
     "docx-compress": function (item, o, ctx) {
       return ooxmlCompress(item, o, ctx, "word/media/", "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
     },

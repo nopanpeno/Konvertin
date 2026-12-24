@@ -2039,20 +2039,22 @@
     {
       "slug": "word-ke-pdf",
       "cat": "dokumen",
-      "op": "server",
-      "side": "server",
-      "job": "docx_to_pdf",
+      "op": "docx-pdf",
+      "side": "browser",
       "name": "Word ke PDF",
       "short": "DOCX jadi PDF",
       "title": "Word ke PDF Online (DOCX ke PDF)",
       "h1": "Word ke PDF",
-      "desc": "Ubah DOCX jadi PDF. File diproses di server dan dihapus otomatis maksimal 1 jam.",
+      "desc": "Ubah DOCX jadi PDF langsung di browser. File tidak diunggah ke server.",
       "accept": ".docx",
       "inputs": "DOCX",
       "outExt": "pdf",
       "maxMB": 25,
       "notes": [
-        "Font yang tidak ada di server diganti font mirip, jadi tampilan bisa sedikit bergeser."
+        "Font diganti Helvetica atau Times, jadi tampilan bisa sedikit berbeda dari Word.",
+        "Teks, tebal, miring, judul, daftar, tabel, dan gambar JPG atau PNG ikut.",
+        "Header, footer, catatan kaki, bagan, dan teks kotak tidak ikut.",
+        "Karakter di luar huruf Latin diganti tanda tanya (?)."
       ]
     },
     {
