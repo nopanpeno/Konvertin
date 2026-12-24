@@ -924,9 +924,21 @@ const sbPages = [
     <button class="btn" type="submit">Masuk</button>
   </form>
   <section id="admin-users" class="dashboard-section" hidden>
+    <div class="stats-grid user-stats" aria-live="polite">
+      <article class="stat-card"><span>Total user</span><strong id="stat-total">—</strong></article>
+      <article class="stat-card"><span>Email terverifikasi</span><strong id="stat-verified">—</strong></article>
+      <article class="stat-card"><span>Langganan aktif</span><strong id="stat-premium">—</strong></article>
+    </div>
     <div class="section-heading"><div><p class="eyebrow">Baca saja</p><h2>Daftar user</h2></div><input id="user-search" type="search" placeholder="Cari email atau nama" aria-label="Cari user"></div>
+    <div id="user-filters" class="admin-chips" role="group" aria-label="Filter user">
+      <button class="btn ghost" type="button" data-filter="all" aria-pressed="true">Semua</button>
+      <button class="btn ghost" type="button" data-filter="unverified" aria-pressed="false">Belum verifikasi</button>
+      <button class="btn ghost" type="button" data-filter="premium" aria-pressed="false">Langganan aktif</button>
+    </div>
     <p class="hint">Admin hanya bisa melihat status akun, email, telepon, jumlah konversi, langganan, dan riwayat konversi. Perubahan akun tidak tersedia di halaman ini.</p>
+    <p id="user-count" class="muted" aria-live="polite"></p>
     <div id="user-list"><p class="muted">Memuat user...</p></div>
+    <p class="admin-more"><button id="user-more" class="btn ghost" type="button" hidden>Muat lebih banyak</button></p>
   </section>
   <section id="user-detail" class="dashboard-section account-card" hidden>
     <div class="section-heading"><div><p class="eyebrow">Detail user</p><h2 id="detail-title">Detail user</h2></div><button id="detail-close" class="btn ghost" type="button">Tutup</button></div>
