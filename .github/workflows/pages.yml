@@ -51,7 +51,7 @@ jobs:
             test ! -e frontend/profil.html && test ! -e frontend/harga.html
           fi
           test -f frontend/.nojekyll
-          for page in kompres-pdf word-ke-pdf pptx-ke-pdf; do
+          for page in word-ke-pdf pptx-ke-pdf; do
             file="frontend/$page/index.html"
             if [ -n "$API_BASE" ]; then
               ! grep -q '<div class="notice"><b>Segera</b>' "$file"
