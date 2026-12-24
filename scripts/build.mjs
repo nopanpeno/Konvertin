@@ -83,7 +83,7 @@ const EMAIL = process.env.EMAIL || "";
 const ADSENSE_ID = /^ca-pub-\d+$/.test(process.env.ADSENSE_ID || "") ? process.env.ADSENSE_ID : "";
 const ADSENSE_SLOT = /^\d+$/.test(process.env.ADSENSE_SLOT || "") ? process.env.ADSENSE_SLOT : "";
 const ADS_LIVE = ADS && !!ADSENSE_ID;
-// Iklan sementara: pop-up 2 detik sebelum unduhan untuk pengguna tanpa langganan aktif. Ubah ke false untuk mematikan.
+// Iklan sementara: pop-up 10 detik sebelum unduhan untuk pengguna tanpa langganan aktif, berisi slot iklan dan QRIS (frontend/img/qris-iklan.webp). Ubah ke false untuk mematikan.
 const DOWNLOAD_AD = true;
 const guides = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "guides.json"), "utf8"));
 // Mesin audio: default dari repo sendiri (vendor/ffmpeg-core), bukan CDN pihak ketiga.
