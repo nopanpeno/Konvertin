@@ -2058,20 +2058,22 @@
     {
       "slug": "pptx-ke-pdf",
       "cat": "presentasi",
-      "op": "server",
-      "side": "server",
-      "job": "pptx_to_pdf",
+      "op": "pptx-pdf",
+      "side": "browser",
       "name": "PPTX ke PDF",
       "short": "Slide PowerPoint jadi PDF",
       "title": "PPTX ke PDF Online",
       "h1": "PowerPoint ke PDF",
-      "desc": "Ubah PPTX jadi PDF. File diproses di server dan dihapus otomatis maksimal 1 jam.",
+      "desc": "Ubah PPTX jadi PDF langsung di browser. File tidak diunggah ke server.",
       "accept": ".pptx",
       "inputs": "PPTX",
       "outExt": "pdf",
       "maxMB": 25,
       "notes": [
-        "Animasi dan transisi tidak ikut ke PDF."
+        "Teks, bentuk sederhana, gambar, dan tabel ikut ke PDF.",
+        "Animasi, transisi, video, audio, dan catatan presenter tidak ikut.",
+        "Bagan dan SmartArt diganti label [bagan] atau [diagram].",
+        "Font diganti Helvetica atau Times, dan karakter di luar huruf Latin diganti tanda tanya (?)."
       ]
     },
     {
