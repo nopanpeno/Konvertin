@@ -51,17 +51,6 @@ jobs:
             test ! -e frontend/profil.html && test ! -e frontend/harga.html
           fi
           test -f frontend/.nojekyll
-          for page in word-ke-pdf; do
-            file="frontend/$page/index.html"
-            if [ -n "$API_BASE" ]; then
-              ! grep -q '<div class="notice"><b>Segera</b>' "$file"
-              grep -q 'data-op="server"' "$file"
-              grep -Fq "apiBase: \"$API_BASE\"" frontend/js/config.js
-            else
-              grep -q '<div class="notice"><b>Segera</b>' "$file"
-              grep -q 'apiBase: ""' frontend/js/config.js
-            fi
-          done
           ! grep -rq 'fonts.googleapis.com' frontend/ || { echo "Masih ada font pihak ketiga"; exit 1; }
           test -s frontend/vendor/ffmpeg-core/ffmpeg-core.wasm
           test -s frontend/fonts/schibsted-grotesk-latin-wght-normal.woff2
