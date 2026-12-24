@@ -10,6 +10,9 @@
   var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "konvertin-admin-auth" },
   });
+  var PAGE_SIZE = 50;
+  var state = { filter: "all", search: "", offset: 0, loaded: 0, requestId: 0 };
+  var premiumSet = {};
   var searchTimer = null;
 
   function $(id) { return document.getElementById(id); }
@@ -35,19 +38,29 @@
     if (/rate limit/i.test(m)) return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
     return "Permintaan gagal. Coba lagi.";
   }
+  function nowIso() {
+    return new Date().toISOString();
+  }
+  // Mencegah karakter yang punya arti khusus di filter PostgREST ikut masuk ke pencarian.
+  function cleanSearch(value) {
+    return String(value || "").replace(/[,()*%]/g, "").trim().slice(0, 120);
+  }
   function showLogin() {
     $("admin-login").hidden = false;
     $("admin-users").hidden = true;
     $("user-detail").hidden = true;
     $("admin-logout").hidden = true;
     $("admin-who").textContent = "";
+    $("user-list").textContent = "";
+    state.loaded = 0;
   }
   function showPanel(email) {
     $("admin-login").hidden = true;
     $("admin-users").hidden = false;
     $("admin-logout").hidden = false;
     $("admin-who").textContent = email;
-    loadUsers("");
+    loadStats();
+    loadUsers(false);
   }
   function checkAdmin(user) {
     return sb.rpc("is_admin").then(function (result) {
@@ -65,13 +78,58 @@
     });
   }
 
+  // Ringkasan di atas daftar. Setiap angka dihitung di database, jadi tidak tergantung jumlah baris yang tampil.
+  function loadStats() {
+    var nowValue = nowIso();
+    Promise.all([
+      sb.from("profiles").select("user_id", { count: "exact", head: true }),
+      sb.from("profiles").select("user_id", { count: "exact", head: true }).eq("email_verified", true),
+      sb.from("subscriptions").select("user_id", { count: "exact", head: true })
+        .eq("status", "active").or("ends_at.is.null,ends_at.gt." + nowValue),
+    ]).then(function (results) {
+      results.forEach(function (result) { if (result.error) throw result.error; });
+      $("stat-total").textContent = String(results[0].count || 0);
+      $("stat-verified").textContent = String(results[1].count || 0);
+      $("stat-premium").textContent = String(results[2].count || 0);
+    }).catch(function () {
+      ["stat-total", "stat-verified", "stat-premium"].forEach(function (id) { $(id).textContent = "—"; });
+    });
+  }
+
+  function activePremiumIds() {
+    return sb.from("subscriptions").select("user_id")
+      .eq("status", "active").or("ends_at.is.null,ends_at.gt." + nowIso())
+      .then(function (result) {
+        if (result.error) throw result.error;
+        return result.data.map(function (row) { return row.user_id; });
+      });
+  }
+
+  function buildQuery(premiumIds) {
+    var query = sb.from("profiles")
+      .select("user_id,email,display_name,phone,email_verified,last_sign_in_at,created_at")
+      .order("created_at", { ascending: false })
+      .range(state.offset, state.offset + PAGE_SIZE - 1);
+    if (state.filter === "unverified") query = query.eq("email_verified", false);
+    if (state.filter === "premium") query = query.in("user_id", premiumIds);
+    if (state.search) query = query.or("email.ilike.*" + state.search + "*,display_name.ilike.*" + state.search + "*");
+    return query;
+  }
+
   function userCard(user) {
-    var card = el("article", null, "account-card");
-    card.appendChild(el("h3", user.display_name || "(tanpa nama)"));
+    var card = el("article", null, "account-card admin-user-card");
+    var head = el("div", null, "admin-user-head");
+    head.appendChild(el("h3", user.display_name || "(tanpa nama)"));
+    var badges = el("div", null, "admin-badges");
+    badges.appendChild(el("span", user.email_verified ? "Terverifikasi" : "Belum verifikasi",
+      "status-pill " + (user.email_verified ? "good" : "pending")));
+    if (premiumSet[user.user_id]) badges.appendChild(el("span", "Langganan aktif", "status-pill"));
+    head.appendChild(badges);
+    card.appendChild(head);
     card.appendChild(el("p", user.email, "muted"));
     card.appendChild(el("p", "Telepon/WhatsApp: " + (user.phone || "Belum ditambahkan")));
-    card.appendChild(el("p", (user.email_verified ? "Email terverifikasi" : "Email belum terverifikasi") +
-      " · Terakhir masuk: " + dateLabel(user.last_sign_in_at)));
+    card.appendChild(el("p", "Terakhir masuk: " + dateLabel(user.last_sign_in_at) +
+      " · Gabung: " + dateLabel(user.created_at), "muted"));
     var button = el("button", "Lihat detail", "btn ghost");
     button.type = "button";
     button.addEventListener("click", function () { loadDetail(user); });
@@ -79,24 +137,44 @@
     return card;
   }
 
-  function loadUsers(search) {
+  function renderUsers(rows, append) {
     var list = $("user-list");
-    var query = sb.from("profiles")
-      .select("user_id,email,display_name,phone,email_verified,last_sign_in_at,created_at")
-      .order("created_at", { ascending: false })
-      .limit(100);
-    var q = search.replace(/[,()*%]/g, "").slice(0, 120);
-    if (q) query = query.or("email.ilike.*" + q + "*,display_name.ilike.*" + q + "*");
-    query.then(function (result) {
-      if (result.error) throw result.error;
+    if (!append) {
       list.textContent = "";
-      if (!result.data.length) {
-        list.appendChild(el("p", "Tidak ada user yang cocok.", "muted"));
-        return;
-      }
-      result.data.forEach(function (user) { list.appendChild(userCard(user)); });
+      state.loaded = 0;
+    }
+    if (!append && !rows.length) list.appendChild(el("p", "Tidak ada user yang cocok.", "muted"));
+    rows.forEach(function (user) { list.appendChild(userCard(user)); });
+    state.offset += rows.length;
+    state.loaded += rows.length;
+    $("user-count").textContent = state.loaded ? "Menampilkan " + state.loaded + " user" : "";
+    $("user-more").hidden = rows.length < PAGE_SIZE;
+  }
+
+  // append = false: mulai dari awal (filter atau pencarian berubah). append = true: tambah halaman berikutnya.
+  function loadUsers(append) {
+    var list = $("user-list");
+    var requestId = ++state.requestId;
+    if (!append) {
+      state.offset = 0;
+      list.textContent = "";
+      list.appendChild(el("p", "Memuat user...", "muted"));
+    }
+    $("user-more").hidden = true;
+    activePremiumIds().then(function (premiumIds) {
+      if (state.filter === "premium" && !premiumIds.length) return { premiumIds: premiumIds, data: [] };
+      return buildQuery(premiumIds).then(function (result) {
+        if (result.error) throw result.error;
+        return { premiumIds: premiumIds, data: result.data };
+      });
+    }).then(function (payload) {
+      if (requestId !== state.requestId) return;
+      premiumSet = {};
+      payload.premiumIds.forEach(function (id) { premiumSet[id] = true; });
+      renderUsers(payload.data, append);
     }).catch(function (error) {
-      list.textContent = "";
+      if (requestId !== state.requestId) return;
+      if (!append) list.textContent = "";
       list.appendChild(el("p", errorText(error), "muted"));
     });
   }
@@ -107,6 +185,7 @@
     box.textContent = "";
     box.appendChild(el("p", "Memuat detail...", "muted"));
     $("user-detail").hidden = false;
+    $("user-detail").scrollIntoView({ block: "start" });
     Promise.all([
       sb.from("riwayat").select("tool,created_at", { count: "exact" })
         .eq("user_id", user.user_id).order("created_at", { ascending: false }).limit(100),
@@ -177,10 +256,28 @@
     });
   });
 
+  $("user-filters").addEventListener("click", function (event) {
+    var button = event.target.closest("[data-filter]");
+    if (!button || button.dataset.filter === state.filter) return;
+    state.filter = button.dataset.filter;
+    Array.prototype.forEach.call(event.currentTarget.querySelectorAll("[data-filter]"), function (chip) {
+      chip.setAttribute("aria-pressed", String(chip === button));
+    });
+    loadUsers(false);
+  });
+
   $("user-search").addEventListener("input", function (event) {
-    var value = event.target.value.trim();
+    var value = cleanSearch(event.target.value);
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(function () { loadUsers(value); }, 300);
+    searchTimer = setTimeout(function () {
+      if (value === state.search) return;
+      state.search = value;
+      loadUsers(false);
+    }, 300);
+  });
+
+  $("user-more").addEventListener("click", function () {
+    loadUsers(true);
   });
 
   $("detail-close").addEventListener("click", function () {
