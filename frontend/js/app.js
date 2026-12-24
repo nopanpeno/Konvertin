@@ -4862,9 +4862,11 @@
   initTool();
 })();
 
-// Iklan sementara sebelum unduhan. Tampil 2 detik untuk pengguna tanpa langganan aktif, bisa ditutup dengan tombol silang.
+// Iklan sementara sebelum unduhan. Tampil 10 detik untuk pengguna tanpa langganan aktif, bisa ditutup dengan tombol silang.
+// Isinya slot iklan dan contoh QRIS untuk pemesanan.
 (function () {
-  var AD_MS = 2000;
+  var AD_MS = 10000;
+  var AD_IMG = new URL("../img/qris-iklan.webp", document.currentScript.src).href;
   var adOpen = false;
   var replaying = false;
 
@@ -4875,19 +4877,17 @@
   function showDownloadAd(proceed) {
     adOpen = true;
     var previous = document.activeElement;
-    var pricing = document.querySelector('.nav a[href$="harga.html"]');
     var overlay = document.createElement("div");
     overlay.className = "ad-overlay";
     overlay.innerHTML =
-      '<div class="ad-card" role="dialog" aria-modal="true" aria-label="Iklan">' +
+      '<div class="ad-card" role="dialog" aria-modal="true" aria-label="Slot iklan Anda">' +
         '<button class="ad-close" type="button" aria-label="Tutup iklan">' +
           '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
         '</button>' +
         '<span class="ad-label">Iklan</span>' +
-        (pricing
-          ? '<h2>Mau tanpa iklan?</h2><p>Paket Langganan menghapus iklan dan memberi konversi tanpa batas harian.</p>' +
-            '<a class="btn ad-cta" href="' + pricing.getAttribute("href") + '">Lihat Langganan</a>'
-          : '<h2>Terima kasih sudah memakai Konvertin</h2><p>Iklan ini tampil sebentar sebelum unduhan dimulai.</p>') +
+        '<h2>Slot iklan Anda</h2>' +
+        '<p>Bayar dengan QRIS di bawah untuk memesan slot.</p>' +
+        '<img class="ad-qris" src="' + AD_IMG + '" width="680" height="958" alt="Kode QRIS untuk memesan slot iklan" decoding="async">' +
       '</div>';
     document.body.appendChild(overlay);
     var closeButton = overlay.querySelector(".ad-close");
