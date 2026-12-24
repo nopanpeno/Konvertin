@@ -510,6 +510,146 @@
   function pdfBlob(doc) {
     return doc.save().then(function (bytes) { return new Blob([bytes], { type: "application/pdf" }); });
   }
+  // ---- kompres PDF di browser: gambar di dalam PDF diperkecil lalu ditulis ulang sebagai JPEG (meniru server) ----
+  var PDF_LEVELS = { light: [80, 150], medium: [60, 120], max: [40, 90] }; // [kualitas JPEG, dpi target]
+  var PDF_MAX_PIXELS = 30e6;
+  function pdfNum(v) { return v && typeof v.asNumber === "function" ? v.asNumber() : NaN; }
+  function pdfNameOf(v) { return v instanceof window.PDFLib.PDFName ? String(v).replace(/^\//, "") : ""; }
+  function pdfResolve(ctxPdf, v) { return ctxPdf.lookup(v); }
+  // Ruang warna gambar: "rgb", "gray", atau "" kalau tidak didukung (CMYK, Indexed, dll).
+  function pdfColorKind(ctxPdf, cs) {
+    var P = window.PDFLib;
+    cs = pdfResolve(ctxPdf, cs);
+    if (cs instanceof P.PDFArray && pdfNameOf(cs.get(0)) === "ICCBased") {
+      var icc = pdfResolve(ctxPdf, cs.get(1));
+      var n = icc && icc.dict ? pdfNum(pdfResolve(ctxPdf, icc.dict.get(P.PDFName.of("N")))) : NaN;
+      return n === 3 ? "rgb" : n === 1 ? "gray" : "";
+    }
+    var name = pdfNameOf(cs);
+    return name === "DeviceRGB" ? "rgb" : name === "DeviceGray" ? "gray" : "";
+  }
+  // Predictor PNG (Predictor 10-15) dibalik per baris. Dipakai untuk 8 bit per komponen.
+  function pdfUnpredict(src, rowLen, bpp) {
+    var rows = Math.floor(src.length / (rowLen + 1)), out = new Uint8Array(rows * rowLen);
+    for (var y = 0; y < rows; y++) {
+      var f = src[y * (rowLen + 1)], s = y * (rowLen + 1) + 1, o = y * rowLen;
+      for (var x = 0; x < rowLen; x++) {
+        var raw = src[s + x], a = x >= bpp ? out[o + x - bpp] : 0, b = y > 0 ? out[o - rowLen + x] : 0;
+        var c = x >= bpp && y > 0 ? out[o - rowLen + x - bpp] : 0, v = raw;
+        if (f === 1) v = raw + a;
+        else if (f === 2) v = raw + b;
+        else if (f === 3) v = raw + ((a + b) >> 1);
+        else if (f === 4) {
+          var p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+          v = raw + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c);
+        }
+        out[o + x] = v & 255;
+      }
+    }
+    return out;
+  }
+  // Gambar sumber jadi canvas. Gagal decode berarti null, dan gambar itu dibiarkan.
+  function pdfDecodeImage(stream, info) {
+    if (info.dct) {
+      return createImageBitmap(new Blob([stream.contents], { type: "image/jpeg" })).catch(function () { return null; });
+    }
+    var raw = info.flate
+      ? new Response(new Blob([stream.contents]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer().then(function (b) { return new Uint8Array(b); })
+      : Promise.resolve(stream.contents);
+    return raw.then(function (bytes) {
+      var rowLen = info.w * info.comps;
+      var samples = info.predictor >= 10 ? pdfUnpredict(bytes, rowLen, info.comps) : bytes;
+      if (samples.length < rowLen * info.h) return null;
+      var cv = document.createElement("canvas");
+      cv.width = info.w; cv.height = info.h;
+      var g = cv.getContext("2d"), img = g.createImageData(info.w, info.h), px = img.data;
+      for (var i = 0, n = info.w * info.h; i < n; i++) {
+        var si = i * info.comps, r = samples[si], gr = info.comps === 3 ? samples[si + 1] : r, bl = info.comps === 3 ? samples[si + 2] : r;
+        px[i * 4] = r; px[i * 4 + 1] = gr; px[i * 4 + 2] = bl; px[i * 4 + 3] = 255;
+      }
+      g.putImageData(img, 0, 0);
+      return cv;
+    }).catch(function () { return null; });
+  }
+  // Satu gambar: diturunkan ke dpi target, di-encode ulang JPEG, lalu diganti hanya kalau lebih kecil.
+  function pdfRecodeImage(ctxPdf, stream, quality, dpi) {
+    var P = window.PDFLib, d = stream.dict, K = function (k) { return P.PDFName.of(k); };
+    if (d.get(K("SMask")) || d.get(K("Mask")) || d.get(K("Decode")) || d.get(K("ImageMask"))) return Promise.resolve();
+    var w = pdfNum(pdfResolve(ctxPdf, d.get(K("Width")))), h = pdfNum(pdfResolve(ctxPdf, d.get(K("Height"))));
+    if (!(w > 0 && h > 0) || w * h > PDF_MAX_PIXELS) return Promise.resolve();
+    var filt = pdfResolve(ctxPdf, d.get(K("Filter")));
+    if (filt instanceof P.PDFArray) filt = filt.size() === 1 ? pdfResolve(ctxPdf, filt.get(0)) : null;
+    var fname = filt === undefined || filt === null ? "" : pdfNameOf(filt);
+    if (fname !== "" && fname !== "FlateDecode" && fname !== "DCTDecode") return Promise.resolve();
+    var dct = fname === "DCTDecode";
+    var bpc = pdfNum(pdfResolve(ctxPdf, d.get(K("BitsPerComponent"))));
+    if (!dct && bpc !== 8) return Promise.resolve();
+    var kind = pdfColorKind(ctxPdf, d.get(K("ColorSpace")));
+    if (!kind) return Promise.resolve();
+    var parms = pdfResolve(ctxPdf, d.get(K("DecodeParms")));
+    if (parms instanceof P.PDFArray) parms = parms.size() ? pdfResolve(ctxPdf, parms.get(0)) : null;
+    var predictor = parms instanceof P.PDFDict ? pdfNum(pdfResolve(ctxPdf, parms.get(K("Predictor")))) : 1;
+    if (predictor > 1 && predictor < 10) return Promise.resolve(); // predictor TIFF tidak didukung
+    var comps = kind === "rgb" ? 3 : 1;
+    var targetW = Math.round(w * dpi / 300);
+    var tw = targetW < w ? targetW : w, th = tw < w ? Math.max(1, Math.round(h * tw / w)) : h;
+    return pdfDecodeImage(stream, { w: w, h: h, comps: comps, dct: dct, flate: fname === "FlateDecode", predictor: predictor >= 10 ? predictor : 1 })
+      .then(function (src) {
+        if (!src) return null;
+        var cv = document.createElement("canvas");
+        cv.width = tw; cv.height = th;
+        var g = cv.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, tw, th);
+        g.drawImage(src, 0, 0, tw, th);
+        return new Promise(function (res) { cv.toBlob(res, "image/jpeg", quality / 100); });
+      }).then(function (blob) {
+        return blob ? blob.arrayBuffer() : null;
+      }).then(function (ab) {
+        if (!ab) return;
+        var bytes = new Uint8Array(ab);
+        if (bytes.length >= stream.contents.length) return;
+        stream.contents = bytes; // Length ditulis ulang otomatis saat disimpan
+        d.set(K("Filter"), K("DCTDecode"));
+        d.delete(K("DecodeParms"));
+        d.set(K("Width"), P.PDFNumber.of(tw));
+        d.set(K("Height"), P.PDFNumber.of(th));
+        d.set(K("BitsPerComponent"), P.PDFNumber.of(8));
+        d.set(K("ColorSpace"), K("DeviceRGB"));
+      });
+  }
+  function pdfCompress(item, o, ctx) {
+    var base = baseName(item.file.name), lv = PDF_LEVELS[(o.server && o.server.level) || "medium"] || PDF_LEVELS.medium;
+    return loadPdfLib().then(function () { return openPdf(item.file); }).then(function (doc) {
+      var P = window.PDFLib, cx = doc.context, all = cx.enumerateIndirectObjects();
+      // Mask alpha (SMask/Mask) harus tetap gray; jangan ditulis ulang sebagai RGB.
+      var masks = {};
+      all.forEach(function (pair) {
+        if (!(pair[1] instanceof P.PDFRawStream)) return;
+        ["SMask", "Mask"].forEach(function (k) {
+          var m = pair[1].dict.get(P.PDFName.of(k));
+          if (m instanceof P.PDFRef) masks[m.objectNumber] = true;
+        });
+      });
+      var imgs = all.filter(function (pair) {
+        var s = pair[1];
+        return s instanceof P.PDFRawStream && !masks[pair[0].objectNumber] && pdfNameOf(s.dict.get(P.PDFName.of("Subtype"))) === "Image";
+      }).map(function (pair) { return pair[1]; });
+      return imgs.reduce(function (p, s, i) {
+        return p.then(function () {
+          ctx.progress(0.05 + 0.85 * i / (imgs.length || 1));
+          return pdfRecodeImage(cx, s, lv[0], lv[1]);
+        });
+      }, Promise.resolve()).then(function () {
+        ctx.progress(0.95);
+        return doc.save();
+      });
+    }).then(function (bytes) {
+      ctx.progress(1);
+      var blob = new Blob([bytes], { type: "application/pdf" });
+      if (blob.size >= item.file.size) return { blob: item.file, name: item.file.name, compare: true, note: t("alreadySmall") };
+      return { blob: blob, name: base + "-kompres.pdf", compare: true };
+    });
+  }
   // "1-3, 5, 7-9" -> [0,1,2,4,6,7,8] (indeks mulai 0)
   function parsePages(text, n) {
     var parts = String(text || "").split(/[,;\s]+/).filter(Boolean), out = [];
@@ -544,6 +684,7 @@
         return textOut(item, "txt", text, "text/plain;charset=utf-8", "Info PDF diambil dari file asli.");
       });
     },
+    "pdf-compress": pdfCompress,
     "pdf-split": function (item, o, ctx) {
       return loadPdfLib().then(function () { return openPdf(item.file); }).then(function (src) {
         var n = src.getPageCount(), base = baseName(item.file.name);
