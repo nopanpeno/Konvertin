@@ -2,7 +2,7 @@
 
 Konverter file serbaguna. Sebagian besar tool jalan di browser, jadi file tidak dikirim ke server.
 
-Status: **355 tool** terdaftar. 354 jalan di browser, 1 memakai server. Daftar lengkapnya ada di `scripts/tools.json`.
+Status: **355 tool** terdaftar. Semua 355 jalan di browser, tidak ada yang memakai server. Daftar lengkapnya ada di `scripts/tools.json`.
 
 | Kategori | Total | Di browser | Server |
 |----------|------:|-----------:|-------:|
@@ -16,16 +16,16 @@ Status: **355 tool** terdaftar. 354 jalan di browser, 1 memakai server. Daftar l
 | Geo | 11 | 11 | 0 |
 | E-book | 11 | 11 | 0 |
 | Kompres | 5 | 5 | 0 |
-| Presentasi | 5 | 4 | 1 |
+| Presentasi | 5 | 5 | 0 |
 | Arsip | 6 | 6 | 0 |
 | Metadata | 3 | 3 | 0 |
 | 3D | 12 | 12 | 0 |
 | Keamanan | 1 | 1 | 0 |
-| **Total** | **355** | **354** | **1** |
+| **Total** | **355** | **355** | **0** |
 
 ## Browser atau server
-- **Browser (354 tool):** file dibaca dan diproses di perangkatmu. File tidak diunggah ke server Konvertin. Mesin audio dan video (ffmpeg.wasm), dan pemroses model 3D STL, OBJ, GLB, GLTF di browser dan upscaler gambar dimuat dari situs ini sendiri (`vendor/`).
-- **Server (1 tool):** `pptx-ke-pdf` mengunggah file ke API, lalu file hasil dihapus paling lama 1 jam. Di GitHub Pages tool ini bertanda **Segera** sampai `KONVERTIN_API_BASE` diisi (lihat bagian Render di bawah).
+- **Browser (355 tool):** file dibaca dan diproses di perangkatmu. File tidak diunggah ke server Konvertin. Mesin audio dan video (ffmpeg.wasm), dan pemroses model 3D STL, OBJ, GLB, GLTF di browser dan upscaler gambar dimuat dari situs ini sendiri (`vendor/`).
+- Tidak ada tool yang memakai server lagi. File diproses di browser. Backend FastAPI masih ada di repo, tetapi tidak dipakai tool mana pun.
 - Jika `FFMPEG_CORE_BASE` diisi saat build, mesin audio diambil dari host itu, dan halaman privasi menyebutnya.
 
 ## Struktur
@@ -68,7 +68,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Batas lokal default adalah 25 MB per dokumen, 200 halaman PDF, dan waktu proses yang dibatasi. Jika mesinmu mampu memproses file lebih besar, naikkan `KONVERTIN_MAX_DOC_MB`, `KONVERTIN_MAX_PDF_PAGES`, atau `KONVERTIN_JOB_TIMEOUT_SEC` di environment sebelum menyalakan backend. Memproses file tanpa batas tidak aman atau realistis: kebutuhan RAM/waktu bergantung pada isi file dan kapasitas komputer.
 
-Workflow `.github/workflows/pages.yml` membangun situs statis dari `main`. Untuk mengaktifkan satu tool yang memerlukan server, atur variable `KONVERTIN_API_BASE` ke URL HTTPS backend publik. GitHub Pages juga dapat mengaktifkan akun opsional lewat Supabase; lihat bagian **Akun di GitHub Pages (Supabase)**. UI akun FastAPI lama hanya untuk mode akun backend dan berbeda dari mode Supabase.
+Workflow `.github/workflows/pages.yml` membangun situs statis dari `main`. GitHub Pages juga dapat mengaktifkan akun opsional lewat Supabase; lihat bagian **Akun di GitHub Pages (Supabase)**. UI akun FastAPI lama hanya untuk mode akun backend dan berbeda dari mode Supabase.
 
 ## Aktifkan tool server di GitHub Pages
 GitHub Pages hanya menyajikan file statis; ia tidak bisa menjalankan API Python. Repo ini menyediakan [Render Blueprint](./render.yaml) untuk menjalankan backend terpisah, sementara frontend tetap dipublikasikan melalui GitHub Pages:
@@ -92,6 +92,9 @@ Kompres PDF jalan di browser (`kompres-pdf`). Gambar di dalam PDF yang berformat
 ## Word ke PDF: apa yang berubah
 Word ke PDF jalan di browser (`word-ke-pdf`). Renderer membaca paragraf, gaya dasar (tebal, miring, judul Heading dan Title), daftar, tabel dengan lebar kolom dari dokumen, dan gambar JPG atau PNG. Font yang dipakai Helvetica atau Times, jadi tampilan bisa sedikit berbeda dari Word. Header, footer, catatan kaki, bagan, dan teks kotak tidak ikut. Karakter di luar huruf Latin diganti `?`.
 
+## PPTX ke PDF: apa yang berubah
+PPTX ke PDF jalan di browser (`pptx-ke-pdf`). Setiap slide jadi satu halaman dengan ukuran yang sama seperti slide asli. Renderer membaca bentuk persegi dan elips, teks dengan gaya dan perataan, daftar bullet dan bernomor, gambar PNG, JPG, GIF, atau BMP, tabel, dan grup bentuk. Warna tema, latar slide, dan layout serta master ikut dibaca. Animasi, transisi, video, audio, dan catatan presenter tidak ikut. Bagan dan SmartArt diganti label `[bagan]` atau `[diagram]`. Font diganti Helvetica atau Times, jadi tampilan bisa sedikit berbeda dari PowerPoint.
+
 ## API
 `POST /api/jobs` (file + type) -> 202 `{job_id}` · `GET /api/jobs/{id}` · `GET /api/jobs/{id}/download` · `DELETE /api/jobs/{id}` (batal) · `POST /api/detect` · `GET /api/conversions`
 
@@ -108,7 +111,6 @@ Mode ini menyediakan akun opsional untuk login dan menyimpan riwayat tool browse
 4. Pastikan **Site URL** dan daftar **Redirect URLs** di Supabase Auth mengizinkan alamat situs GitHub Pages, termasuk halaman `akun.html`.
 5. Jalankan workflow **Pages** di tab **Actions**. Workflow membangun halaman akun, profil, dan riwayat jika URL serta key Supabase tersedia. Jika variabelnya kosong, halaman tetap tanpa UI akun.
 6. Login email/password dan Google (jika diaktifkan), profil dasar, serta riwayat konversi browser tersedia dalam mode ini. Mode Supabase ini tidak menyediakan dashboard admin atau akun FastAPI. Paket dan pembayaran Midtrans tersedia setelah bagian **Langganan Midtrans** di bawah diikuti.
-7. Jika ingin tool server tetap aktif, atur juga `KONVERTIN_API_BASE` ke URL backend FastAPI publik. Tanpa itu, tool server akan tampil sebagai **Segera**.
 
 ### Langganan Midtrans (mode Supabase)
 

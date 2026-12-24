@@ -1096,6 +1096,720 @@
       });
     });
   }
+  // ---- PPTX ke PDF: slide digambar ulang di browser (bentuk, teks, gambar, tabel) ----
+  var PX_E = 12700, PX_R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+    PX_SERIF = /times|georgia|cambria|garamond|palatino|antiqua|century|minion/i,
+    PX_DEF_TABLE = "{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}",
+    PX_PRST = { black: "000000", white: "FFFFFF", red: "FF0000", green: "00B050", blue: "0070C0", yellow: "FFFF00", gray: "808080", grey: "808080" };
+  function pxKids(el, name) {
+    return Array.prototype.filter.call(el ? el.childNodes : [], function (c) { return c.nodeType === 1 && c.localName === name; });
+  }
+  function pxKid(el, name) { return pxKids(el, name)[0] || null; }
+  function pxFirst(el) { return el ? el.firstElementChild : null; }
+  function pxRid(el, name) { return el ? el.getAttributeNS(PX_R, name) || el.getAttribute("r:" + name) || "" : ""; }
+  function pxInset(el, name, def) { return el && el.hasAttribute(name) ? +el.getAttribute(name) / PX_E : def; }
+  function pxPhOf(sp) { return pxKid(pxKid(pxKid(sp, "nvSpPr"), "nvPr"), "ph"); }
+  function pxSafe(s) {
+    return String(s).replace(/[\u0000-\u001F\u007F]/g, "").replace(/[^\x20-\x7E\xA0-\xFF€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/g, "?");
+  }
+  // Warna: hex 6 digit, dengan konversi ke RGB 0-255 untuk pengubahan (lumMod, tint, dan sebagainya).
+  function pxRgb(hex) {
+    var P = window.PDFLib;
+    return P.rgb(parseInt(hex.slice(0, 2), 16) / 255, parseInt(hex.slice(2, 4), 16) / 255, parseInt(hex.slice(4, 6), 16) / 255);
+  }
+  function pxToArr(hex) { return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)]; }
+  function pxToHex(a) {
+    return a.map(function (v) { var n = Math.max(0, Math.min(255, Math.round(v))); return (n < 16 ? "0" : "") + n.toString(16); }).join("").toUpperCase();
+  }
+  function pxTint(hex, t) { return pxToHex(pxToArr(hex).map(function (c) { return c * t + 255 * (1 - t); })); }
+  function pxRgb2Hsl(c) {
+    var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0;
+    if (mx !== mn) {
+      var d = mx - mn;
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h /= 6;
+    }
+    return [h, s, l];
+  }
+  function pxHsl2Rgb(hsl) {
+    var h = hsl[0], s = hsl[1], l = hsl[2];
+    if (s === 0) return [l * 255, l * 255, l * 255];
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    var f = function (t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    };
+    return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+  }
+  // Pengubahan warna dari anak elemen (lumMod, lumOff, tint, shade).
+  function pxMods(rgb, el) {
+    var lm = null, lo = null, tint = null, shade = null;
+    Array.prototype.forEach.call(el.childNodes, function (c) {
+      if (c.nodeType !== 1) return;
+      var v = parseFloat(c.getAttribute("val")) / 100000;
+      if (c.localName === "lumMod") lm = v;
+      else if (c.localName === "lumOff") lo = v;
+      else if (c.localName === "tint") tint = v;
+      else if (c.localName === "shade") shade = v;
+    });
+    if (tint !== null) rgb = rgb.map(function (c) { return c * tint + 255 * (1 - tint); });
+    if (shade !== null) rgb = rgb.map(function (c) { return c * shade; });
+    if (lm !== null || lo !== null) {
+      var hsl = pxRgb2Hsl(rgb);
+      hsl[2] = Math.max(0, Math.min(1, hsl[2] * (lm === null ? 1 : lm) + (lo || 0)));
+      rgb = pxHsl2Rgb(hsl);
+    }
+    return rgb;
+  }
+  // Warna dari srgbClr, schemeClr, sysClr, atau prstClr. Mengembalikan hex atau null.
+  function pxColor(el, th) {
+    if (!el) return null;
+    var n = el.localName, hex = "";
+    if (n === "srgbClr") hex = el.getAttribute("val") || "";
+    else if (n === "sysClr") hex = el.getAttribute("lastClr") || "000000";
+    else if (n === "prstClr") hex = PX_PRST[el.getAttribute("val")] || "808080";
+    else if (n === "schemeClr") { var key = th.map[el.getAttribute("val")] || el.getAttribute("val"); hex = th.colors[key] || ""; }
+    if (!/^[0-9a-f]{6}$/i.test(hex)) return null;
+    return pxToHex(pxMods(pxToArr(hex), el));
+  }
+  // Tema: warna, font, dan peta warna dari master (bg1, tx1, bg2, tx2).
+  function pxTheme(tdom, mdom) {
+    var th = {
+      colors: { dk1: "000000", lt1: "FFFFFF", dk2: "1F497D", lt2: "EEECE1", accent1: "4F81BD", accent2: "C0504D", accent3: "9BBB59", accent4: "8064A2", accent5: "4BACC6", accent6: "F79646", hlink: "0000FF", folHlink: "800080" },
+      map: { bg1: "lt1", tx1: "dk1", bg2: "lt2", tx2: "dk2" }, major: "", minor: ""
+    };
+    var root = tdom ? tdom.documentElement : null, te = pxKid(root, "themeElements");
+    var cs = pxKid(te, "clrScheme");
+    if (cs) Array.prototype.forEach.call(cs.childNodes, function (c) {
+      if (c.nodeType !== 1) return;
+      var v = pxFirst(c), hex = v ? (v.localName === "sysClr" ? v.getAttribute("lastClr") : v.getAttribute("val")) : null;
+      if (hex && /^[0-9a-f]{6}$/i.test(hex)) th.colors[c.localName] = hex.toUpperCase();
+    });
+    var fs = pxKid(te, "fontScheme");
+    var latin = function (el) { var l = pxKid(el, "latin"); return l ? l.getAttribute("typeface") || "" : ""; };
+    th.major = latin(pxKid(fs, "majorFont"));
+    th.minor = latin(pxKid(fs, "minorFont"));
+    var cm = mdom ? pxKid(mdom.documentElement, "clrMap") : null;
+    if (cm) ["bg1", "tx1", "bg2", "tx2"].forEach(function (k) { if (cm.getAttribute(k)) th.map[k] = cm.getAttribute(k); });
+    return th;
+  }
+  function pxFace(name, th) {
+    if (/^\+mj/.test(name)) return th.major;
+    if (/^\+mn/.test(name)) return th.minor;
+    return name || "";
+  }
+  // Bagian paket XML dibaca sekali dan disimpan, karena layout dan master dipakai banyak slide.
+  function pxPart(G, path) {
+    if (!path) return Promise.resolve(null);
+    if (!G.parts[path]) {
+      var f = G.zip.file(path);
+      G.parts[path] = f ? f.async("string").then(function (xml) {
+        var dom = new DOMParser().parseFromString(xml, "application/xml");
+        if (dom.querySelector("parsererror")) throw KError("Isi PPTX rusak.");
+        return dom;
+      }) : Promise.resolve(null);
+    }
+    return G.parts[path];
+  }
+  function pxResolve(part, target) {
+    if (target.charAt(0) === "/") return target.slice(1);
+    var segs = part.split("/");
+    segs.pop();
+    target.split("/").forEach(function (seg) {
+      if (seg === "..") segs.pop();
+      else if (seg && seg !== ".") segs.push(seg);
+    });
+    return segs.join("/");
+  }
+  function pxRelsPath(part) {
+    var i = part.lastIndexOf("/");
+    return part.slice(0, i + 1) + "_rels/" + part.slice(i + 1) + ".rels";
+  }
+  function pxRelMap(dom, part) {
+    var map = {};
+    if (dom) Array.prototype.forEach.call(dom.getElementsByTagName("Relationship"), function (r) {
+      var t = r.getAttribute("Target") || "";
+      map[r.getAttribute("Id")] = { type: r.getAttribute("Type") || "", path: /^[a-z]+:/i.test(t) ? "" : pxResolve(part, t) };
+    });
+    return map;
+  }
+  function pxRelsOf(G, part) {
+    if (!part) return Promise.resolve({});
+    return pxPart(G, pxRelsPath(part)).then(function (d) { return pxRelMap(d, part); });
+  }
+  function pxRelPath(map, re) {
+    var k = Object.keys(map).filter(function (id) { return re.test(map[id].type); })[0];
+    return k ? map[k].path : "";
+  }
+  // Rantai bagian untuk satu slide: slide, layout, master, dan tema.
+  function pxChain(G, slidePath) {
+    var ch = {};
+    return Promise.all([pxPart(G, slidePath), pxRelsOf(G, slidePath)]).then(function (a) {
+      ch.sdom = a[0]; ch.srels = a[1];
+      ch.layPath = pxRelPath(a[1], /\/slideLayout$/);
+      return Promise.all([pxPart(G, ch.layPath), pxRelsOf(G, ch.layPath)]);
+    }).then(function (a) {
+      ch.ldom = a[0]; ch.lrels = a[1];
+      ch.masPath = pxRelPath(a[1], /\/slideMaster$/);
+      return Promise.all([pxPart(G, ch.masPath), pxRelsOf(G, ch.masPath)]);
+    }).then(function (a) {
+      ch.mdom = a[0]; ch.mrels = a[1];
+      var tp = pxRelPath(a[1], /\/theme$/) || "ppt/theme/theme1.xml";
+      return pxPart(G, tp).then(function (tdom) { ch.th = pxTheme(tdom, ch.mdom); return ch; });
+    });
+  }
+  // Gambar: PNG dan JPG langsung ditanam, format lain (GIF, BMP, WEBP, TIFF) diubah dulu ke PNG lewat canvas.
+  function pxToPng(bytes, ext) {
+    var mime = { gif: "image/gif", bmp: "image/bmp", webp: "image/webp", tif: "image/tiff", tiff: "image/tiff", jpg: "image/jpeg", jpeg: "image/jpeg" }[ext];
+    if (!mime) return Promise.reject(new Error("format"));
+    return createImageBitmap(new Blob([bytes], { type: mime })).then(function (bmp) {
+      var c = document.createElement("canvas");
+      c.width = bmp.width;
+      c.height = bmp.height;
+      c.getContext("2d").drawImage(bmp, 0, 0);
+      return new Promise(function (res, rej) {
+        c.toBlob(function (b) {
+          if (!b) return rej(new Error("png"));
+          b.arrayBuffer().then(function (ab) { res(new Uint8Array(ab)); }, rej);
+        }, "image/png");
+      });
+    });
+  }
+  function pxImage(G, path) {
+    if (!path) return Promise.resolve(null);
+    if (!G.imgs[path]) {
+      var f = G.zip.file(path);
+      G.imgs[path] = f ? f.async("uint8array").then(function (bytes) {
+        var ext = (path.split(".").pop() || "").toLowerCase();
+        var first = ext === "png" ? G.doc.embedPng(bytes) : (ext === "jpg" || ext === "jpeg") ? G.doc.embedJpg(bytes) : Promise.reject(new Error("format"));
+        return first.catch(function () {
+          return pxToPng(bytes, ext).then(function (png) { return G.doc.embedPng(png); });
+        });
+      }).catch(function () { return null; }) : Promise.resolve(null);
+    }
+    return G.imgs[path];
+  }
+  // Layout dan master: cari placeholder yang cocok dengan placeholder slide (berdasarkan idx, lalu tipe).
+  function pxType(t) { return t === "ctrTitle" ? "title" : (t === "subTitle" || t === "obj" || t === "") ? "body" : t; }
+  function pxFindPh(tree, info, byIdx) {
+    if (!tree) return null;
+    var list = pxKids(tree, "sp").filter(function (sp) { return pxPhOf(sp); });
+    if (byIdx && info.idx) {
+      var m = list.filter(function (sp) { return (pxPhOf(sp).getAttribute("idx") || "") === info.idx; })[0];
+      if (m) return m;
+    }
+    var want = pxType(info.type);
+    return list.filter(function (sp) { return pxType(pxPhOf(sp).getAttribute("type") || "obj") === want; })[0] || null;
+  }
+  // Geometri kotak dari xfrm, sudah dikonversi ke pt dengan transform grup (T).
+  function pxBox(T, xf) {
+    var off = pxKid(xf, "off"), ext = pxKid(xf, "ext");
+    if (!off || !ext) return null;
+    return {
+      x: (T.ox + (+off.getAttribute("x") || 0) * T.sx) / PX_E,
+      t: (T.oy + (+off.getAttribute("y") || 0) * T.sy) / PX_E,
+      w: (+ext.getAttribute("cx") || 0) * T.sx / PX_E,
+      h: (+ext.getAttribute("cy") || 0) * T.sy / PX_E,
+      fh: xf.getAttribute("flipH") === "1",
+      fv: xf.getAttribute("flipV") === "1"
+    };
+  }
+  function pxFill(spPr, style, th) {
+    if (pxKid(spPr, "noFill")) return null;
+    var sf = pxKid(spPr, "solidFill");
+    if (sf) return pxColor(pxFirst(sf), th);
+    var gf = pxKid(spPr, "gradFill");
+    if (gf) { var gs = pxFirst(pxKid(gf, "gsLst")); return gs ? pxColor(pxFirst(gs), th) : null; }
+    if (pxKid(spPr, "blipFill")) return null;
+    var ref = pxKid(style, "fillRef");
+    return ref && +ref.getAttribute("idx") > 0 ? pxColor(pxFirst(ref), th) : null;
+  }
+  function pxLine(spPr, style, th) {
+    var ln = pxKid(spPr, "ln");
+    if (ln && pxKid(ln, "noFill")) return null;
+    var w = ln && ln.getAttribute("w") ? +ln.getAttribute("w") / PX_E : 0.75;
+    var sf = ln ? pxKid(ln, "solidFill") : null;
+    if (sf) return { color: pxColor(pxFirst(sf), th), w: w };
+    var ref = pxKid(style, "lnRef");
+    if (ref && +ref.getAttribute("idx") > 0) return { color: pxColor(pxFirst(ref), th), w: w };
+    return null;
+  }
+  function pxFontRef(style, th) {
+    var fr = pxKid(style, "fontRef");
+    return fr ? pxColor(pxFirst(fr), th) : null;
+  }
+  // Gambar bentuk: persegi, atau elips. Bentuk lain disederhanakan jadi persegi.
+  function pxPaint(S, box, prst, fill, ln) {
+    var y = S.H - box.t - box.h;
+    var color = fill ? pxRgb(fill) : undefined, borderColor = ln ? pxRgb(ln.color) : undefined, borderWidth = ln ? ln.w : 0;
+    if (prst === "ellipse") S.page.drawEllipse({ x: box.x + box.w / 2, y: y + box.h / 2, xScale: box.w / 2, yScale: box.h / 2, color: color, borderColor: borderColor, borderWidth: borderWidth });
+    else S.page.drawRectangle({ x: box.x, y: y, width: box.w, height: box.h, color: color, borderColor: borderColor, borderWidth: borderWidth });
+  }
+  function pxLabel(S, box, text) {
+    var f = S.F.sans.i, size = 11, w = f.widthOfTextAtSize(text, size);
+    S.page.drawRectangle({ x: box.x, y: S.H - box.t - box.h, width: box.w, height: box.h, borderColor: pxRgb("BFBFBF"), borderWidth: 0.6 });
+    S.page.drawText(text, { x: box.x + Math.max(0, (box.w - w) / 2), y: S.H - box.t - box.h / 2 - 4, size: size, font: f, color: pxRgb("7F7F7F") });
+  }
+  // Teks: daftar sumber gaya per level (pPr paragraf, lstStyle bentuk, layout, master, txStyles, lalu default).
+  function pxLvl(c, lvl) { return c ? pxKid(c, "lvl" + (lvl + 1) + "pPr") : null; }
+  function pxSrcFn(S, lstShape, info) {
+    var lay = info.ph && info.lay ? pxKid(pxKid(info.lay, "txBody"), "lstStyle") : null;
+    var mas = info.ph && info.mas ? pxKid(pxKid(info.mas, "txBody"), "lstStyle") : null;
+    var tst = info.ph ? (/^(title|ctrTitle)$/.test(info.type) ? S.txTitle : S.txBody) : null;
+    return function (lvl) {
+      var out = [pxLvl(lstShape, lvl)];
+      if (info.ph) out.push(pxLvl(lay, lvl), pxLvl(mas, lvl), pxLvl(tst, lvl));
+      else out.push({ fb: info.fb || {} });
+      out.push(pxLvl(S.presDef, lvl));
+      return out.filter(Boolean);
+    };
+  }
+  function pxChild(list, name) {
+    for (var i = 0; i < list.length; i++) { var c = pxKid(list[i], name); if (c) return c; }
+    return null;
+  }
+  function pxAttr(list, name) {
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].hasAttribute(name)) return list[i].getAttribute(name);
+    return null;
+  }
+  // Gaya run: sz, b, i, u, baseline, font latin, dan warna. fb = cadangan dari gaya bentuk atau tabel.
+  function pxRunStyle(S, rPr, defs) {
+    var list = [rPr].concat(defs || []);
+    var sz = null, b = null, it = null, u = null, base = null, face = null, color = null;
+    list.forEach(function (e) {
+      if (!e) return;
+      if (e.fb) {
+        if (color === null && e.fb.color) color = e.fb.color;
+        if (b === null && e.fb.b) b = e.fb.b;
+        return;
+      }
+      if (sz === null && e.hasAttribute("sz")) sz = e.getAttribute("sz");
+      if (b === null && e.hasAttribute("b")) b = e.getAttribute("b");
+      if (it === null && e.hasAttribute("i")) it = e.getAttribute("i");
+      if (u === null && e.hasAttribute("u")) u = e.getAttribute("u");
+      if (base === null && e.hasAttribute("baseline")) base = e.getAttribute("baseline");
+      if (face === null) { var lat = pxKid(e, "latin"); if (lat && lat.getAttribute("typeface")) face = lat.getAttribute("typeface"); }
+      if (color === null) { var sf = pxKid(e, "solidFill"); if (sf) color = pxColor(pxFirst(sf), S.th); }
+    });
+    var size0 = sz ? +sz / 100 : 18, bs = base !== null ? +base / 100000 : 0;
+    var size = size0 * S.fs * (bs ? 0.65 : 1), dy = bs ? bs * size0 * S.fs : 0;
+    var bold = b === "1" || b === "true", ital = it === "1" || it === "true";
+    var fam = PX_SERIF.test(pxFace(face || "", S.th)) ? S.F.serif : S.F.sans;
+    var key = bold && ital ? "bi" : bold ? "b" : ital ? "i" : "r";
+    return { font: fam[key], size: size, color: color || "000000", u: !!u && u !== "none", dy: dy };
+  }
+  function pxPiece(tk, txt, w) {
+    return { kind: tk.kind, txt: txt, font: tk.font, size: tk.size, color: tk.color, u: tk.u, dy: tk.dy, w: w };
+  }
+  function pxText(S, out, text, st) {
+    pxSafe(String(text).replace(/\t/g, "    ")).split(/( +)/).forEach(function (part) {
+      if (!part) return;
+      var sp = /^ +$/.test(part);
+      out.push(pxPiece({ kind: sp ? "space" : "word", font: st.font, size: st.size, color: st.color, u: st.u, dy: st.dy }, part, st.font.widthOfTextAtSize(part, st.size)));
+    });
+  }
+  // Isi paragraf: run, field, dan pemisah baris.
+  function pxRuns(S, p, defs, out) {
+    Array.prototype.forEach.call(p.childNodes, function (c) {
+      if (c.nodeType !== 1) return;
+      if (c.localName === "r" || c.localName === "fld") {
+        var st = pxRunStyle(S, pxKid(c, "rPr"), defs), t = pxKid(c, "t");
+        pxText(S, out, t ? t.textContent : "", st);
+      } else if (c.localName === "br") out.push({ br: true });
+    });
+  }
+  // Bungkus token jadi baris. Kata yang lebih lebar dari baris dipecah per karakter.
+  function pxWrap(toks, width) {
+    var lines = [], cur = { toks: [], w: 0, size: 0 };
+    var flush = function () {
+      while (cur.toks.length && cur.toks[cur.toks.length - 1].kind === "space") cur.w -= cur.toks.pop().w;
+      lines.push(cur);
+      cur = { toks: [], w: 0, size: 0 };
+    };
+    var add = function (tk) { cur.toks.push(tk); cur.w += tk.w; cur.size = Math.max(cur.size, tk.size); };
+    toks.forEach(function (tk) {
+      if (tk.br) { flush(); return; }
+      if (tk.kind === "space") { if (cur.toks.length) add(tk); return; }
+      if (tk.w > width) {
+        Array.prototype.forEach.call(tk.txt, function (ch) {
+          var cw = tk.font.widthOfTextAtSize(ch, tk.size);
+          if (cur.w + cw > width && cur.toks.length) flush();
+          add(pxPiece(tk, ch, cw));
+        });
+        return;
+      }
+      if (cur.w + tk.w > width && cur.toks.length) flush();
+      add(tk);
+    });
+    flush();
+    return lines;
+  }
+  function pxSpace(list, name, size) {
+    var el = pxChild(list, name);
+    if (!el) return 0;
+    var pts = pxKid(el, "spcPts"), pct = pxKid(el, "spcPct");
+    if (pts) return +pts.getAttribute("val") / 100;
+    if (pct) return (+pct.getAttribute("val") / 100000) * size * 1.2;
+    return 0;
+  }
+  function pxNumText(type, n) {
+    var num = /alphaLc/.test(type) ? String.fromCharCode(96 + ((n - 1) % 26) + 1) : /alphaUc/.test(type) ? String.fromCharCode(64 + ((n - 1) % 26) + 1) : String(n);
+    return /ParenBoth/.test(type) ? "(" + num + ")" : /ParenR/.test(type) ? num + ")" : /Plain/.test(type) ? num : num + ".";
+  }
+  function pxBulletGlyph(ch, bf) {
+    var face = bf ? bf.getAttribute("typeface") || "" : "";
+    if (/wingdings|symbol/i.test(face)) return "\u2022";
+    var g = pxSafe(ch);
+    return /\?/.test(g) || !g.trim() ? "\u2022" : g;
+  }
+  // Susun paragraf dalam satu txBody. Mengembalikan baris dan tinggi total (pt).
+  function pxLayout(S, tx, srcOf, width, wrapW) {
+    var paras = [], autoN = 0, autoLvl = -1;
+    pxKids(tx, "p").forEach(function (p, idx) {
+      var pPr = pxKid(p, "pPr");
+      var lvl = Math.min(8, parseInt((pPr && pPr.getAttribute("lvl")) || "0", 10) || 0);
+      var srcs = srcOf(lvl);
+      var pl = [pPr].concat(srcs.filter(function (e) { return e && !e.fb; }));
+      var defs = srcs.map(function (e) { return e && e.fb ? e : (e ? pxKid(e, "defRPr") : null); });
+      var endSt = pxRunStyle(S, pxKid(p, "endParaRPr"), defs);
+      var toks = [];
+      pxRuns(S, p, defs, toks);
+      var first = toks.filter(function (t) { return !t.br; })[0];
+      var proto = first || endSt, dsz = proto.size;
+      var algn = pxAttr(pl, "algn") || "l";
+      var mv = pxAttr(pl, "marL"), iv = pxAttr(pl, "indent");
+      var marL = mv !== null ? +mv / PX_E : 0, indent = iv !== null ? +iv / PX_E : 0;
+      var lnEl = pxChild(pl, "lnSpc"), factor = 1, exact = 0;
+      var lp = lnEl ? pxKid(lnEl, "spcPct") : null, lpt = lnEl ? pxKid(lnEl, "spcPts") : null;
+      if (lp) factor = Math.max(0.3, +lp.getAttribute("val") / 100000 - S.lnRed);
+      else if (lpt) exact = +lpt.getAttribute("val") / 100;
+      var bNone = false, bChar = null, bAuto = null, bFont = null;
+      for (var i = 0; i < pl.length; i++) {
+        var e = pl[i];
+        if (!e) continue;
+        if (pxKid(e, "buNone")) { bNone = true; break; }
+        var bc = pxKid(e, "buChar");
+        if (bc) { bChar = bc.getAttribute("char") || "\u2022"; bFont = pxKid(e, "buFont"); break; }
+        var ba = pxKid(e, "buAutoNum");
+        if (ba) { bAuto = ba; break; }
+      }
+      var bullet = null;
+      if (bAuto) {
+        autoN = autoLvl === lvl ? autoN + 1 : (+bAuto.getAttribute("startAt") || 1);
+        autoLvl = lvl;
+        bChar = pxNumText(bAuto.getAttribute("type") || "", autoN);
+      } else autoLvl = -1;
+      if (!bNone && bChar !== null) {
+        var g = bAuto ? bChar : pxBulletGlyph(bChar, bFont);
+        bullet = { kind: "word", txt: g, font: proto.font, size: proto.size, color: proto.color, u: false, dy: 0, w: proto.font.widthOfTextAtSize(g, proto.size) };
+      }
+      var firstOff = bullet ? marL : Math.max(0, marL + indent), restOff = marL;
+      var lines = pxWrap(toks, Math.max((wrapW || width) - restOff, 10));
+      var lout = lines.map(function (ln, li) {
+        var off = li === 0 ? firstOff : restOff, avail = Math.max(width - off, 0);
+        var x = off + (algn === "ctr" ? (avail - ln.w) / 2 : algn === "r" ? avail - ln.w : 0);
+        var sz = ln.size || dsz;
+        return { toks: ln.toks, x: Math.max(0, x), size: sz, lh: exact || sz * 1.2 * factor };
+      });
+      paras.push({
+        lines: lout, bullet: bullet, bx: Math.max(0, marL + indent),
+        bef: idx === 0 ? 0 : pxSpace(pl, "spcBef", dsz), aft: pxSpace(pl, "spcAft", dsz)
+      });
+    });
+    var h = 0;
+    paras.forEach(function (pa) {
+      h += pa.bef;
+      pa.lines.forEach(function (l) { h += l.lh; });
+      h += pa.aft;
+    });
+    return { paras: paras, height: h };
+  }
+  // Gambar layout ke halaman. x dan t dalam pt dari kiri atas, boxH tinggi area isi.
+  function pxDrawLayout(S, lay, x, t, boxH, anchor) {
+    var off = anchor === "ctr" ? (boxH - lay.height) / 2 : anchor === "b" ? boxH - lay.height : 0;
+    var y = t + off;
+    lay.paras.forEach(function (pa) {
+      y += pa.bef;
+      pa.lines.forEach(function (ln, li) {
+        var base = y + ln.size * 0.95;
+        if (li === 0 && pa.bullet) pxDrawTok(S, pa.bullet, x + pa.bx, base);
+        var cx = x + ln.x;
+        ln.toks.forEach(function (tk) {
+          if (tk.kind !== "space") pxDrawTok(S, tk, cx, base);
+          cx += tk.w;
+        });
+        y += ln.lh;
+      });
+      y += pa.aft;
+    });
+  }
+  function pxDrawTok(S, tk, x, base) {
+    var y = S.H - (base - (tk.dy || 0));
+    S.page.drawText(tk.txt, { x: x, y: y, size: tk.size, font: tk.font, color: pxRgb(tk.color) });
+    if (tk.u) S.page.drawLine({ start: { x: x, y: y - 1.5 }, end: { x: x + tk.w, y: y - 1.5 }, thickness: 0.6, color: pxRgb(tk.color) });
+  }
+  // Kotak teks: inset dari bodyPr, autofit (fontScale dan lnSpcReduction), dan anchor.
+  function pxTextBox(S, tx, box, info) {
+    var bp = pxKid(tx, "bodyPr");
+    var ins = { l: pxInset(bp, "lIns", 7.2), t: pxInset(bp, "tIns", 3.6), r: pxInset(bp, "rIns", 7.2), b: pxInset(bp, "bIns", 3.6) };
+    var na = pxKid(bp, "normAutofit");
+    S.fs = na && na.getAttribute("fontScale") ? +na.getAttribute("fontScale") / 100000 : 1;
+    S.lnRed = na && na.getAttribute("lnSpcReduction") ? +na.getAttribute("lnSpcReduction") / 100000 : 0;
+    var nowrap = !!bp && bp.getAttribute("wrap") === "none";
+    var width = Math.max(box.w - ins.l - ins.r, 10);
+    var lay = pxLayout(S, tx, pxSrcFn(S, pxKid(tx, "lstStyle"), info), width, nowrap ? 1e6 : width);
+    pxDrawLayout(S, lay, box.x + ins.l, box.t + ins.t, box.h - ins.t - ins.b, bp ? bp.getAttribute("anchor") : "");
+    S.fs = 1;
+    S.lnRed = 0;
+  }
+  function pxSp(S, G, sp, T, rels, mode) {
+    var phEl = pxPhOf(sp);
+    if (phEl && mode === "deco") return null;
+    var info = phEl ? { ph: true, type: phEl.getAttribute("type") || "obj", idx: phEl.getAttribute("idx") || "" } : { ph: false };
+    if (info.ph) { info.lay = pxFindPh(S.lay, info, true); info.mas = pxFindPh(S.mas, info, false); }
+    var spPr = pxKid(sp, "spPr"), style = pxKid(sp, "style");
+    var xf = pxKid(spPr, "xfrm") || (info.lay ? pxKid(pxKid(info.lay, "spPr"), "xfrm") : null) || (info.mas ? pxKid(pxKid(info.mas, "spPr"), "xfrm") : null);
+    var box = xf ? pxBox(T, xf) : null;
+    if (!box) return null;
+    var fill = pxFill(spPr, style, S.th), ln = pxLine(spPr, style, S.th);
+    var geo = pxKid(spPr, "prstGeom");
+    if (fill || (ln && ln.color)) pxPaint(S, box, geo ? geo.getAttribute("prst") : "rect", fill, ln && ln.color ? ln : null);
+    var tx = pxKid(sp, "txBody");
+    if (tx) pxTextBox(S, tx, box, info.ph ? info : { ph: false, fb: { color: pxFontRef(style, S.th) } });
+    return null;
+  }
+  function pxCxn(S, el, T) {
+    var spPr = pxKid(el, "spPr"), style = pxKid(el, "style");
+    var box = pxBox(T, pxKid(spPr, "xfrm"));
+    if (!box) return;
+    var ln = pxLine(spPr, style, S.th);
+    if (!ln || !ln.color) return;
+    var x1 = box.x + (box.fh ? box.w : 0), x2 = box.x + (box.fh ? 0 : box.w);
+    var t1 = box.t + (box.fv ? box.h : 0), t2 = box.t + (box.fv ? 0 : box.h);
+    S.page.drawLine({ start: { x: x1, y: S.H - t1 }, end: { x: x2, y: S.H - t2 }, thickness: ln.w, color: pxRgb(ln.color) });
+  }
+  // Gambar: crop (srcRect) dibuat dengan clipping ke bingkai.
+  function pxPlace(S, img, box, c) {
+    var y = S.H - box.t - box.h;
+    if (!(c.l || c.r || c.t || c.b)) { S.page.drawImage(img, { x: box.x, y: y, width: box.w, height: box.h }); return; }
+    var fw = box.w / Math.max(0.01, 1 - c.l - c.r), fh = box.h / Math.max(0.01, 1 - c.t - c.b);
+    var P = window.PDFLib;
+    S.page.pushOperators(P.pushGraphicsState(), P.rectangle(box.x, y, box.w, box.h), P.clipEvenOdd(), P.endPath());
+    S.page.drawImage(img, { x: box.x - c.l * fw, y: y - c.b * fh, width: fw, height: fh });
+    S.page.pushOperators(P.popGraphicsState());
+  }
+  function pxPic(S, G, pic, T, rels) {
+    var box = pxBox(T, pxKid(pxKid(pic, "spPr"), "xfrm"));
+    var bf = pxKid(pic, "blipFill"), blip = pxKid(bf, "blip");
+    var rid = blip ? pxRid(blip, "embed") : "";
+    var path = rid && rels[rid] ? rels[rid].path : "";
+    var src = pxKid(bf, "srcRect"), num = function (n) { return src && src.getAttribute(n) ? +src.getAttribute(n) / 100000 : 0; };
+    if (!box) return Promise.resolve();
+    var crop = { l: num("l"), t: num("t"), r: num("r"), b: num("b") };
+    return pxImage(G, path).then(function (img) {
+      if (!img) pxLabel(S, box, "[gambar]");
+      else pxPlace(S, img, box, crop);
+    });
+  }
+  // Tabel: lebar kolom dari tblGrid, tinggi baris minimal dari tr, dan baris tumbuh mengikuti isi.
+  function pxCellFill(tcPr, th, defStyle, head, bi) {
+    if (pxKid(tcPr, "noFill")) return null;
+    var sf = pxKid(tcPr, "solidFill");
+    if (sf) return pxColor(pxFirst(sf), th);
+    if (!defStyle) return null;
+    if (head) return th.colors.accent1;
+    return pxTint(th.colors.accent1, bi % 2 === 0 ? 0.4 : 0.2);
+  }
+  function pxCellBorder(tcPr, th, defStyle) {
+    var ln = tcPr ? (pxKid(tcPr, "lnL") || pxKid(tcPr, "lnT")) : null;
+    if (ln) {
+      if (pxKid(ln, "noFill")) return null;
+      var sf = pxKid(ln, "solidFill"), col = sf ? pxColor(pxFirst(sf), th) : null;
+      if (col) return { color: col, w: (+ln.getAttribute("w") || 6350) / PX_E };
+    }
+    return defStyle ? { color: "FFFFFF", w: 1 } : { color: "BFBFBF", w: 0.5 };
+  }
+  function pxTable(S, box, tbl, T) {
+    var tp = pxKid(tbl, "tblPr");
+    var firstRow = !!tp && tp.getAttribute("firstRow") === "1", band = !!tp && tp.getAttribute("bandRow") === "1";
+    var sidEl = pxKid(tp, "tableStyleId"), sid = sidEl ? sidEl.textContent.trim().toUpperCase() : "";
+    var defStyle = sid === PX_DEF_TABLE;
+    var grid = pxKids(pxKid(tbl, "tblGrid"), "gridCol").map(function (g) { return +g.getAttribute("w") || 0; });
+    var gsum = grid.reduce(function (a, b) { return a + b; }, 0);
+    if (!grid.length || !gsum) return;
+    var cols = grid.map(function (w) { return box.w * w / gsum; });
+    var white = S.th.colors.lt1 || "FFFFFF";
+    var rows = pxKids(tbl, "tr").map(function (tr, r) {
+      var c = 0;
+      var cells = pxKids(tr, "tc").map(function (tc) {
+        var start = c, span = Math.max(1, parseInt(tc.getAttribute("gridSpan") || "1", 10) || 1);
+        c += span;
+        if (tc.getAttribute("hMerge") === "1" || tc.getAttribute("vMerge") === "1") return null;
+        var x = box.x + cols.slice(0, start).reduce(function (a, b) { return a + b; }, 0);
+        var w = cols.slice(start, start + span).reduce(function (a, b) { return a + b; }, 0);
+        var tcPr = pxKid(tc, "tcPr");
+        var mL = pxInset(tcPr, "marL", 7.2), mR = pxInset(tcPr, "marR", 7.2), mT = pxInset(tcPr, "marT", 3.6), mB = pxInset(tcPr, "marB", 3.6);
+        var head = defStyle && firstRow && r === 0;
+        var fb = head ? { color: white, b: "1" } : {};
+        var srcOf = function (lvl) { return [{ fb: fb }, pxLvl(S.presDef, lvl)].filter(Boolean); };
+        var lay = pxLayout(S, pxKid(tc, "txBody"), srcOf, Math.max(w - mL - mR, 10));
+        return {
+          x: x, w: w, mL: mL, mR: mR, mT: mT, mB: mB, lay: lay, h: lay.height + mT + mB,
+          anchor: tcPr ? tcPr.getAttribute("anchor") || "" : "",
+          fill: pxCellFill(tcPr, S.th, defStyle, head, r - (firstRow ? 1 : 0)),
+          border: pxCellBorder(tcPr, S.th, defStyle)
+        };
+      });
+      return { h: (+tr.getAttribute("h") || 0) * T.sy / PX_E, cells: cells };
+    });
+    var heights = rows.map(function (row) {
+      return Math.max(row.h, row.cells.reduce(function (m, c) { return c ? Math.max(m, c.h) : m; }, 0));
+    });
+    var y = box.t;
+    rows.forEach(function (row, r) {
+      var rh = heights[r];
+      row.cells.forEach(function (c) {
+        if (!c) return;
+        if (c.fill || c.border) S.page.drawRectangle({
+          x: c.x, y: S.H - y - rh, width: c.w, height: rh,
+          color: c.fill ? pxRgb(c.fill) : undefined,
+          borderColor: c.border ? pxRgb(c.border.color) : undefined,
+          borderWidth: c.border ? c.border.w : 0
+        });
+        pxDrawLayout(S, c.lay, c.x + c.mL, y + c.mT, rh - c.mT - c.mB, c.anchor);
+      });
+      y += rh;
+    });
+  }
+  function pxFrame(S, G, gf, T) {
+    var box = pxBox(T, pxKid(gf, "xfrm"));
+    var gd = gf.getElementsByTagNameNS("*", "graphicData")[0] || null;
+    if (!box || !gd) return null;
+    var tbl = pxKid(gd, "tbl");
+    if (tbl) return pxTable(S, box, tbl, T);
+    var uri = gd.getAttribute("uri") || "";
+    if (/chart/i.test(uri)) pxLabel(S, box, "[bagan]");
+    else if (/diagram/i.test(uri)) pxLabel(S, box, "[diagram]");
+    return null;
+  }
+  // Grup: transform anak diturunkan dari off, ext, chOff, dan chExt.
+  function pxGroup(S, G, el, T, rels, mode) {
+    var xf = pxKid(pxKid(el, "grpSpPr"), "xfrm"), nT = T;
+    var off = pxKid(xf, "off"), ext = pxKid(xf, "ext"), co = pxKid(xf, "chOff"), ce = pxKid(xf, "chExt");
+    if (off && ext && co && ce) {
+      var gsx = (+ce.getAttribute("cx") ? +ext.getAttribute("cx") / +ce.getAttribute("cx") : 1);
+      var gsy = (+ce.getAttribute("cy") ? +ext.getAttribute("cy") / +ce.getAttribute("cy") : 1);
+      var gox = +off.getAttribute("x") - (+co.getAttribute("x")) * gsx, goy = +off.getAttribute("y") - (+co.getAttribute("y")) * gsy;
+      nT = { ox: T.ox + gox * T.sx, oy: T.oy + goy * T.sy, sx: gsx * T.sx, sy: gsy * T.sy };
+    }
+    return pxTree(S, G, el, nT, rels, mode);
+  }
+  function pxNode(S, G, el, T, rels, mode) {
+    switch (el.localName) {
+      case "sp": return pxSp(S, G, el, T, rels, mode);
+      case "pic": return pxPic(S, G, el, T, rels);
+      case "cxnSp": return pxCxn(S, el, T);
+      case "grpSp": return pxGroup(S, G, el, T, rels, mode);
+      case "graphicFrame": return pxFrame(S, G, el, T);
+      default: return null;
+    }
+  }
+  function pxTree(S, G, tree, T, rels, mode) {
+    if (!tree) return Promise.resolve();
+    return Array.prototype.filter.call(tree.childNodes, function (c) { return c.nodeType === 1; })
+      .reduce(function (p, el) { return p.then(function () { return pxNode(S, G, el, T, rels, mode); }); }, Promise.resolve());
+  }
+  function pxTreeOf(root) { return root ? pxKid(pxKid(root, "cSld"), "spTree") : null; }
+  // Latar: warna solid, gradien (warna pertama), atau gambar.
+  function pxDrawBg(S, G, bgEl, rels) {
+    if (!bgEl) return Promise.resolve();
+    var pr = pxKid(bgEl, "bgPr"), ref = pxKid(bgEl, "bgRef");
+    var color = null, imgPath = "";
+    if (pr) {
+      var sf = pxKid(pr, "solidFill");
+      if (sf) color = pxColor(pxFirst(sf), S.th);
+      var gf = pxKid(pr, "gradFill");
+      if (gf) { var gs = pxFirst(pxKid(gf, "gsLst")); color = gs ? pxColor(pxFirst(gs), S.th) : null; }
+      var bf = pxKid(pr, "blipFill");
+      if (bf) { var rid = pxRid(pxKid(bf, "blip"), "embed"); imgPath = rels[rid] ? rels[rid].path : ""; }
+    } else if (ref) color = pxColor(pxFirst(ref), S.th);
+    if (imgPath) return pxImage(G, imgPath).then(function (img) { if (img) S.page.drawImage(img, { x: 0, y: 0, width: S.W, height: S.H }); });
+    if (color) S.page.drawRectangle({ x: 0, y: 0, width: S.W, height: S.H, color: pxRgb(color) });
+    return Promise.resolve();
+  }
+  function pxRenderSlide(G, path) {
+    return pxChain(G, path).then(function (ch) {
+      var sRoot = ch.sdom ? ch.sdom.documentElement : null, lRoot = ch.ldom ? ch.ldom.documentElement : null, mRoot = ch.mdom ? ch.mdom.documentElement : null;
+      var tx = pxKid(mRoot, "txStyles");
+      var S = {
+        doc: G.doc, page: G.doc.addPage([G.W, G.H]), W: G.W, H: G.H, F: G.F, th: ch.th, fs: 1, lnRed: 0, presDef: G.presDef,
+        txTitle: pxKid(tx, "titleStyle"), txBody: pxKid(tx, "bodyStyle"),
+        lay: pxTreeOf(lRoot), mas: pxTreeOf(mRoot)
+      };
+      var T = { ox: 0, oy: 0, sx: 1, sy: 1 };
+      var showSlide = sRoot.getAttribute("showMasterSp") !== "0";
+      var showLay = !lRoot || lRoot.getAttribute("showMasterSp") !== "0";
+      var bgSrc = [[sRoot, ch.srels], [lRoot, ch.lrels], [mRoot, ch.mrels]].filter(function (x) {
+        return x[0] && pxKid(pxKid(x[0], "cSld"), "bg");
+      })[0];
+      return pxDrawBg(S, G, bgSrc ? pxKid(pxKid(bgSrc[0], "cSld"), "bg") : null, bgSrc ? bgSrc[1] : {})
+        .then(function () { if (showSlide && showLay) return pxTree(S, G, S.mas, T, ch.mrels, "deco"); })
+        .then(function () { if (showSlide) return pxTree(S, G, S.lay, T, ch.lrels, "deco"); })
+        .then(function () { return pxTree(S, G, pxTreeOf(sRoot), T, ch.srels, "slide"); });
+    });
+  }
+  // Fungsi utama: baca presentasi, lalu render setiap slide ke satu halaman PDF.
+  function pptxToPdf(item, o, ctx) {
+    var base = baseName(item.file.name);
+    return readZip(item.file, "PPTX").then(function (zip) {
+      var G = { zip: zip, parts: {}, imgs: {}, doc: null, W: 960, H: 540, F: null, presDef: null, slides: [] };
+      return pxPart(G, "ppt/presentation.xml").then(function (pres) {
+        if (!pres) throw KError("File ini bukan PPTX yang valid.");
+        var root = pres.documentElement, sz = pxKid(root, "sldSz");
+        if (sz) {
+          var cx = +sz.getAttribute("cx") / PX_E, cy = +sz.getAttribute("cy") / PX_E;
+          if (cx > 100 && cy > 100) { G.W = cx; G.H = cy; }
+        }
+        G.presDef = pxKid(root, "defaultTextStyle");
+        return pxRelsOf(G, "ppt/presentation.xml").then(function (prels) {
+          G.slides = pxKids(pxKid(root, "sldIdLst"), "sldId").map(function (s) {
+            var rid = pxRid(s, "id");
+            return prels[rid] ? prels[rid].path : "";
+          }).filter(function (p) { return p && zip.file(p); });
+          if (!G.slides.length) throw KError("Tidak ada slide yang bisa dibaca dari PPTX ini.");
+          ctx.progress(0.1);
+          return loadPdfLib();
+        });
+      }).then(function () {
+        var P = window.PDFLib;
+        return P.PDFDocument.create().then(function (doc) {
+          G.doc = doc;
+          var names = ["Helvetica", "HelveticaBold", "HelveticaOblique", "HelveticaBoldOblique", "TimesRoman", "TimesRomanBold", "TimesRomanItalic", "TimesRomanBoldItalic"];
+          return Promise.all(names.map(function (n) { return doc.embedFont(P.StandardFonts[n]); })).then(function (f) {
+            G.F = { sans: { r: f[0], b: f[1], i: f[2], bi: f[3] }, serif: { r: f[4], b: f[5], i: f[6], bi: f[7] } };
+            return G.slides.reduce(function (p, path, idx) {
+              return p.then(function () { return pxRenderSlide(G, path); }).then(function () {
+                ctx.progress(0.1 + 0.8 * (idx + 1) / G.slides.length);
+              });
+            }, Promise.resolve());
+          }).then(function () { return doc.save(); });
+        });
+      });
+    }).then(function (bytes) {
+      ctx.progress(1);
+      return {
+        blob: new Blob([bytes], { type: "application/pdf" }), name: base + ".pdf",
+        note: "Teks, bentuk sederhana, gambar, dan tabel ikut. Animasi, transisi, video, dan catatan presenter tidak ikut. Bagan dan SmartArt jadi label. Font Helvetica atau Times."
+      };
+    });
+  }
   // Penulis ODF sederhana: mimetype dulu dan tanpa kompresi, lalu content.xml dan styles.xml.
   var NS_OFFICE = "urn:oasis:names:tc:opendocument:xmlns:office:1.0", NS_TEXT = "urn:oasis:names:tc:opendocument:xmlns:text:1.0",
     NS_STYLE = "urn:oasis:names:tc:opendocument:xmlns:style:1.0", NS_FO = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0",
@@ -2430,6 +3144,7 @@
     "docx-compress": function (item, o, ctx) {
       return ooxmlCompress(item, o, ctx, "word/media/", "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
     },
+    "pptx-pdf": pptxToPdf,
     "pptx-compress": function (item, o, ctx) {
       return ooxmlCompress(item, o, ctx, "ppt/media/", "pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation");
     },
