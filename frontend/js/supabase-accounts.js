@@ -660,14 +660,43 @@
     });
     if (user) loadPayments();
   }
+  var PLAN_FEATURES = ["Tanpa iklan", "Tanpa batas konversi harian"];
+  var ICON_SHAPES = { check: "M20 6L9 17l-5-5", crown: "M2 18h20l-2-10-5 4-3-6-3 6-5-4z" };
+  function svgIcon(name) {
+    var svg = svgEl("svg", { "class": "ui-icon", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+      "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
+    svg.appendChild(svgEl("path", { d: ICON_SHAPES[name] }));
+    return svg;
+  }
+  // Persentase hemat paket tahunan dibanding bulanan, dihitung dari harga di database.
+  function savingsPercent(plans, plan) {
+    if (plan.interval !== "year") return 0;
+    var monthly = plans.filter(function (p) { return p.interval === "month"; })[0];
+    if (!monthly || !monthly.price) return 0;
+    return Math.round((1 - plan.price / (monthly.price * 12)) * 100);
+  }
   function renderPlans(container, plans, user, sub) {
     container.textContent = "";
     if (!plans.length) { container.textContent = "Belum ada paket berbayar."; return; }
     plans.forEach(function (plan) {
-      var card = el("article", null, "plan-card");
-      card.appendChild(el("h3", plan.name));
-      card.appendChild(el("p", rupiahText(plan.price) + " / " + intervalText(plan.interval), "price"));
       var current = !!sub && sub.plan_id === plan.plan_id;
+      var card = el("article", null, "plan-card" + (current ? " is-current" : ""));
+      var top = el("div", null, "plan-card-top");
+      top.appendChild(svgIcon("crown"));
+      top.appendChild(el("h3", plan.name));
+      card.appendChild(top);
+      var save = savingsPercent(plans, plan);
+      if (save > 0) card.appendChild(el("span", "Hemat " + save + "%", "plan-save"));
+      card.appendChild(el("p", rupiahText(plan.price) + " / " + intervalText(plan.interval), "price"));
+      var features = el("ul", null, "plan-features");
+      PLAN_FEATURES.forEach(function (text) {
+        var item = el("li");
+        item.appendChild(svgIcon("check"));
+        item.appendChild(document.createTextNode(text));
+        features.appendChild(item);
+      });
+      card.appendChild(features);
+      if (current && sub.ends_at) card.appendChild(el("p", "Aktif sampai " + shortDate(sub.ends_at) + ".", "muted plan-until"));
       if (!user) {
         var login = el("a", "Masuk untuk berlangganan", "btn");
         login.href = "akun.html";

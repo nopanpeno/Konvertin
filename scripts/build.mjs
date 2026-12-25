@@ -49,6 +49,11 @@ const ICON_PATHS = {
   star: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  crown: '<path d="M2 18h20l-2-10-5 4-3-6-3 6-5-4z"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  zap: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>',
+  headset: '<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-4v-6h4a2 2 0 0 1 2 2zM3 19a2 2 0 0 0 2 2h4v-6H5a2 2 0 0 0-2 2z"/>',
 };
 const icon = (name) => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
 const data = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "tools.json"), "utf8"));
@@ -990,21 +995,21 @@ if (SB_UI) for (const [path, title, body] of sbPages) {
 // Halaman harga: hanya mode Supabase. Daftar paket dibaca dari tabel plans lewat initBilling di supabase-accounts.js.
 // live: true hanya untuk benefit yang sudah dijalankan kode. Selebihnya "Segera" sampai logikanya dibuat.
 const PREMIUM_BENEFITS = [
-  { title: "Tanpa iklan", desc: "Iklan di halaman tool tidak tampil selama paket aktif.", live: true },
-  { title: "Batas file lebih besar", desc: "Batas ukuran file lebih besar dari 20 MB per file di paket gratis.", live: false },
-  { title: "Tanpa batas konversi", desc: "Paket gratis dibatasi 20 konversi per hari. Premium tidak punya batas harian.", live: true },
-  { title: "Prioritas bantuan", desc: "Tiket bantuan dan masalah pembayaran dibalas lebih dulu.", live: false },
+  { title: "Tanpa iklan", icon: "ban", desc: "Iklan di halaman tool tidak tampil selama paket aktif.", live: true },
+  { title: "Batas file lebih besar", icon: "upload", desc: "Batas ukuran file lebih besar dari 20 MB per file di paket gratis.", live: false },
+  { title: "Tanpa batas konversi", icon: "zap", desc: "Paket gratis dibatasi 20 konversi per hari. Premium tidak punya batas harian.", live: true },
+  { title: "Prioritas bantuan", icon: "headset", desc: "Tiket bantuan dan masalah pembayaran dibalas lebih dulu.", live: false },
 ];
 if (SB_UI) write("harga.html", layout({
   title: "Langganan | Konvertin", desc: "Paket Premium Konvertin, pembayaran lewat Midtrans, dan keuntungan yang didapat.", path: "/harga.html",
   body: `
 <div class="wrap account-wrap pricing-page">
   <p class="eyebrow">Langganan</p>
-  <h1>Pilih paket Konvertin</h1>
+  <h1>${icon("crown")}Pilih paket Konvertin</h1>
   <p class="muted pricing-lead">Tool yang berjalan di browser bisa dipakai gratis, dengan batas 20 konversi per hari. Paket Premium menambah keuntungan di bawah.</p>
   <p id="account-message" class="notice" role="status" hidden></p>
   <section class="account-card pricing-free" aria-labelledby="harga-gratis">
-    <div><h2 id="harga-gratis">Gratis</h2><p class="muted">Semua tool yang berjalan di browser, 20 konversi per hari. File kamu tidak dikirim ke server.</p></div>
+    <div><h2 id="harga-gratis">${icon("grid")}Gratis</h2><p class="muted">Semua tool yang berjalan di browser, 20 konversi per hari. File kamu tidak dikirim ke server.</p></div>
     <a class="btn ghost" href="./index.html#tool">Lihat semua tool</a>
   </section>
   <h2 class="pricing-subtitle">Paket Premium</h2>
@@ -1012,7 +1017,16 @@ if (SB_UI) write("harga.html", layout({
   <section class="pricing-section" aria-labelledby="premium-benefit">
     <p class="eyebrow">Keuntungan Premium</p>
     <h2 id="premium-benefit">Yang kamu dapat</h2>
-    <div class="benefit-grid">${PREMIUM_BENEFITS.map((b) => `<article class="benefit"><span class="tag${b.live ? " on" : ""}">${b.live ? "Sudah aktif" : "Segera"}</span><h3>${esc(b.title)}</h3><p class="muted">${esc(b.desc)}</p></article>`).join("")}</div>
+    <div class="benefit-grid">${PREMIUM_BENEFITS.map((b) => `<article class="benefit"><span class="tag${b.live ? " on" : ""}">${b.live ? "Sudah aktif" : "Segera"}</span><span class="benefit-icon" aria-hidden="true">${icon(b.icon)}</span><h3>${esc(b.title)}</h3><p class="muted">${esc(b.desc)}</p></article>`).join("")}</div>
+  </section>
+  <section class="pricing-section" aria-labelledby="harga-faq">
+    <p class="eyebrow">Pertanyaan</p>
+    <h2 id="harga-faq">Sebelum berlangganan</h2>
+    <div class="pricing-faq">
+      <details><summary>Apa yang terjadi kalau masa aktif habis?</summary><p>Akun kembali ke paket gratis otomatis, dengan batas 20 konversi per hari.</p></details>
+      <details><summary>Kalau saya perpanjang sebelum habis, masa aktifnya hangus?</summary><p>Tidak. Perpanjangan dihitung dari tanggal berakhir yang masih berjalan, jadi sisa masa aktif tetap terpakai.</p></details>
+      <details><summary>Bagaimana cara bayar?</summary><p>Pilih paket, lalu bayar lewat Midtrans. Data kartu diisi di halaman Midtrans, bukan di Konvertin.</p></details>
+    </div>
   </section>
   <p class="muted pricing-note">Data kartu diisi langsung di halaman Midtrans, tidak lewat Konvertin. Setiap pembayaran berlaku untuk satu periode paket.</p>
 </div>`,
