@@ -44,6 +44,11 @@ const ICON_PATHS = {
   devices: '<rect x="3" y="4" width="13" height="10" rx="2"/><path d="M7 20h5M9.5 14v6"/><rect x="18" y="9" width="4" height="11" rx="1"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="M10.85 12.15L19 4M18 5l2 2M15 8l2 2"/>',
   check: '<path d="M20 6L9 17l-5-5"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M7 15v-3M12 15V8M17 15v-6"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  star: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
 };
 const icon = (name) => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
 const data = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "tools.json"), "utf8"));
@@ -906,17 +911,34 @@ const sbPages = [
 <div class="wrap account-wrap">
   <div class="history-page-heading">
     <div><p class="eyebrow">Akun Konvertin</p><h1>Riwayat konversi</h1><p class="muted">Temukan lagi tool yang pernah kamu gunakan.</p></div>
-    <a class="btn ghost" href="./index.html#tool">Konversi baru</a>
+    <a class="btn ghost" href="./index.html#tool">${icon("plus")}Konversi baru</a>
   </div>
   <p id="account-message" class="notice" role="status" hidden></p>
   <div class="stats-grid user-stats history-stats">
-    <article class="stat-card"><span>Aktivitas tersimpan</span><strong id="stat-total">—</strong><small>maksimal 200 terbaru</small></article>
-    <article class="stat-card"><span>7 hari terakhir</span><strong id="stat-week">—</strong><small>aktivitas minggu ini</small></article>
-    <article class="stat-card"><span>Tool favorit</span><strong id="stat-top">—</strong><small>paling sering digunakan</small></article>
+    <article class="stat-card"><span>${icon("history")}Aktivitas tersimpan</span><strong id="stat-total">—</strong><small>maksimal 200 terbaru</small></article>
+    <article class="stat-card"><span>${icon("calendar")}7 hari terakhir</span><strong id="stat-week">—</strong><small>aktivitas minggu ini</small></article>
+    <article class="stat-card"><span>${icon("star")}Tool favorit</span><strong id="stat-top">—</strong><small>paling sering digunakan</small></article>
   </div>
+  <section class="history-charts" aria-label="Grafik konversi">
+    <div class="account-card">
+      <div class="chart-head">
+        <h2>${icon("chart")}Tren konversi</h2>
+        <div class="range-switch" id="history-range" role="group" aria-label="Rentang waktu">
+          <button type="button" data-range="7" aria-pressed="true">7 hari</button>
+          <button type="button" data-range="30" aria-pressed="false">30 hari</button>
+        </div>
+      </div>
+      <div id="history-trend" class="chart-box"><p class="muted">Memuat grafik...</p></div>
+      <p id="trend-summary" class="chart-summary" aria-live="polite"></p>
+    </div>
+    <div class="account-card">
+      <div class="chart-head"><h2>${icon("grid")}Tool paling sering</h2></div>
+      <div id="history-tools" class="chart-box"><p class="muted">Memuat grafik...</p></div>
+    </div>
+  </section>
   <section class="history-panel account-card" aria-labelledby="history-title">
     <div class="history-panel-heading"><div><p class="eyebrow">Aktivitas akun</p><h2 id="history-title">Semua riwayat</h2><p id="history-count" class="muted" role="status">Memuat riwayat...</p></div><button class="btn ghost history-clear" id="clear-history" type="button">Hapus riwayat</button></div>
-    <div class="history-controls"><label class="history-search-label" for="history-search">Cari aktivitas</label><input id="history-search" type="search" placeholder="Cari tool, mis. jpg ke png" autocomplete="off"><span class="history-search-icon" aria-hidden="true">⌕</span></div>
+    <div class="history-controls"><label class="history-search-label" for="history-search">Cari aktivitas</label><input id="history-search" type="search" placeholder="Cari tool, mis. jpg ke png" autocomplete="off"><span class="history-search-icon" aria-hidden="true">${icon("search")}</span></div>
     <div id="history-list" class="history-list"><p class="muted">Memuat riwayat...</p></div>
   </section>
   <p class="history-privacy-note"><span aria-hidden="true">i</span> Riwayat hanya menyimpan jenis tool dan waktu konversi, bukan nama atau isi file. File hasil tool browser diunduh langsung ke perangkat.</p>

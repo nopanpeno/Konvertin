@@ -391,18 +391,146 @@
     });
   }
 
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  function svgEl(name, attrs) {
+    var node = document.createElementNS(SVG_NS, name);
+    Object.keys(attrs || {}).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+    return node;
+  }
+  function svgText(x, y, text, anchor) {
+    var node = svgEl("text", { x: x, y: y, "text-anchor": anchor || "middle" });
+    node.textContent = text;
+    return node;
+  }
+  function dayKey(date) {
+    return date.getFullYear() + "-" + (date.getMonth() + 1) + "-" + date.getDate();
+  }
+  function startOfDayAgo(days) {
+    var start = new Date();
+    start.setHours(0, 0, 0, 0);
+    start.setDate(start.getDate() - (days - 1));
+    return start;
+  }
+  // Satu ember per hari untuk N hari terakhir (waktu lokal), termasuk hari yang kosong.
+  function trendBuckets(rows, days) {
+    var buckets = [], index = {};
+    var start = startOfDayAgo(days);
+    for (var i = 0; i < days; i++) {
+      var d = new Date(start.getTime());
+      d.setDate(start.getDate() + i);
+      var bucket = { date: d, count: 0 };
+      index[dayKey(d)] = bucket;
+      buckets.push(bucket);
+    }
+    rows.forEach(function (row) {
+      var hit = index[dayKey(new Date(row.created_at))];
+      if (hit) hit.count += 1;
+    });
+    return buckets;
+  }
+  function shortDayLabel(date) {
+    return date.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+  }
+  function drawTrend(container, summary, rows, days, capped) {
+    var buckets = trendBuckets(rows, days);
+    var total = buckets.reduce(function (sum, b) { return sum + b.count; }, 0);
+    container.textContent = "";
+    summary.textContent = "";
+    if (!total) {
+      container.appendChild(el("p", "Belum ada konversi dalam " + days + " hari terakhir.", "muted"));
+      return;
+    }
+    var max = buckets.reduce(function (m, b) { return Math.max(m, b.count); }, 1);
+    var busiest = buckets.filter(function (b) { return b.count === max; })[0];
+    var W = 600, H = 220, padL = 30, padT = 14, padB = 30;
+    var plotH = H - padT - padB, plotW = W - padL - 6;
+    var slot = plotW / buckets.length;
+    var barW = Math.max(3, slot * 0.62);
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "class": "trend-svg",
+      "aria-label": "Grafik konversi " + days + " hari terakhir, total " + total });
+    svg.appendChild(svgEl("line", { x1: padL, x2: W - 6, y1: H - padB, y2: H - padB, "class": "chart-axis" }));
+    svg.appendChild(svgText(padL - 6, padT + 10, String(max), "end"));
+    buckets.forEach(function (b, i) {
+      var h = (b.count / max) * plotH;
+      var x = padL + i * slot + (slot - barW) / 2;
+      var rect = svgEl("rect", { x: x, y: H - padB - h, width: barW, height: b.count ? Math.max(h, 2) : 0, "class": "chart-bar" });
+      var title = svgEl("title");
+      title.textContent = shortDayLabel(b.date) + ": " + b.count + " konversi";
+      rect.appendChild(title);
+      svg.appendChild(rect);
+      if (days <= 7 || i % 5 === 0 || i === buckets.length - 1) {
+        svg.appendChild(svgText(x + barW / 2, H - 10, shortDayLabel(b.date)));
+      }
+    });
+    container.appendChild(svg);
+    var avg = (total / days).toFixed(1).replace(".", ",");
+    summary.textContent = "Total " + total + " konversi, rata-rata " + avg + " per hari. Hari tersibuk: " +
+      shortDayLabel(busiest.date) + " (" + busiest.count + ")." + (capped ? " Grafik memakai 200 aktivitas terbaru." : "");
+  }
+  function drawTools(container, rows, days) {
+    var start = startOfDayAgo(days).getTime();
+    var counts = {};
+    rows.forEach(function (row) {
+      if (new Date(row.created_at).getTime() < start) return;
+      var name = historyToolName(row);
+      counts[name] = (counts[name] || 0) + 1;
+    });
+    var top = Object.keys(counts).map(function (name) { return { name: name, count: counts[name] }; })
+      .sort(function (a, b) { return b.count - a.count; }).slice(0, 5);
+    container.textContent = "";
+    if (!top.length) {
+      container.appendChild(el("p", "Belum ada tool yang dipakai dalam rentang ini.", "muted"));
+      return;
+    }
+    var max = top[0].count;
+    var list = el("ul", null, "tool-bars");
+    top.forEach(function (item) {
+      var li = el("li", null, "tool-bar-row");
+      var label = el("span", null, "tool-bar-label");
+      label.appendChild(el("span", item.name));
+      label.appendChild(el("span", String(item.count)));
+      var track = el("span", null, "tool-bar-track");
+      var fill = el("span", null, "tool-bar-fill");
+      fill.style.width = Math.round((item.count / max) * 100) + "%";
+      track.appendChild(fill);
+      li.appendChild(label);
+      li.appendChild(track);
+      list.appendChild(li);
+    });
+    container.appendChild(list);
+  }
+
   function initHistory(user) {
     var list = $("history-list");
     if (!list) return;
     if (!user) { location.href = "./akun.html"; return; }
     var search = $("history-search");
     var count = $("history-count");
+    var trend = $("history-trend"), trendSummary = $("trend-summary"), tools = $("history-tools");
+    var rangeBox = $("history-range");
+    var chartRows = [], trendDays = 7;
+    function drawCharts() {
+      if (!trend || !trendSummary || !tools) return;
+      drawTrend(trend, trendSummary, chartRows, trendDays, chartRows.length >= 200);
+      drawTools(tools, chartRows, trendDays);
+    }
+    if (rangeBox) rangeBox.addEventListener("click", function (event) {
+      var button = event.target.closest("button[data-range]");
+      if (!button) return;
+      trendDays = Number(button.getAttribute("data-range")) || 7;
+      Array.prototype.forEach.call(rangeBox.querySelectorAll("button[data-range]"), function (b) {
+        b.setAttribute("aria-pressed", b === button ? "true" : "false");
+      });
+      drawCharts();
+    });
     function render() {
       sb.from("riwayat").select("id, tool, created_at").order("created_at", { ascending: false }).limit(200)
         .then(function (result) {
           if (result.error) throw result.error;
           var rows = result.data;
           fillStats(rows);
+          chartRows = rows;
+          drawCharts();
           if (clear) clear.disabled = !rows.length;
           function draw() {
             var term = search ? search.value.trim().toLowerCase() : "";
@@ -427,6 +555,8 @@
           draw();
         }).catch(function () {
           if (count) count.textContent = "Riwayat tidak tersedia";
+          if (trend) trend.textContent = "Grafik belum bisa dimuat.";
+          if (tools) tools.textContent = "Grafik belum bisa dimuat.";
           if (clear) clear.disabled = true;
           list.textContent = "Riwayat belum bisa dimuat. Coba muat ulang halaman.";
         });
