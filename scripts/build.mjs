@@ -53,6 +53,9 @@ const ICON_PATHS = {
   ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
   zap: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
   upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>',
+  file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/>',
   headset: '<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-4v-6h4a2 2 0 0 1 2 2zM3 19a2 2 0 0 0 2 2h4v-6H5a2 2 0 0 0-2 2z"/>',
 };
 const icon = (name) => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
@@ -917,7 +920,6 @@ const sbPages = [
 <div class="wrap account-wrap">
   <div class="history-page-heading">
     <div><p class="eyebrow">Akun Konvertin</p><h1>Riwayat konversi</h1><p class="muted">Temukan lagi tool yang pernah kamu gunakan.</p></div>
-    <a class="btn ghost" href="./index.html#tool">${icon("plus")}Konversi baru</a>
   </div>
   <p id="account-message" class="notice" role="status" hidden></p>
   <div class="stats-grid user-stats history-stats">
@@ -999,7 +1001,7 @@ const PREMIUM_BENEFITS = [
   { title: "Tanpa iklan", icon: "ban", desc: "Iklan di halaman tool tidak tampil selama paket aktif.", live: true },
   { title: "Tanpa batas ukuran file", icon: "upload", desc: "Berlaku untuk tool yang berjalan di browser, termasuk durasi audio dan video. Tool server tetap mengikuti batas di beranda.", live: true },
   { title: "Tanpa batas konversi", icon: "zap", desc: "Paket gratis dibatasi 20 konversi per hari. Premium tidak punya batas harian.", live: true },
-  { title: "Prioritas bantuan", icon: "headset", desc: "Tiket bantuan dan masalah pembayaran dibalas lebih dulu.", live: false },
+  { title: "Perpanjang tanpa hangus", icon: "refresh", desc: "Perpanjangan dihitung dari sisa masa aktif, jadi hari yang belum terpakai tetap berlaku.", live: true },
 ];
 if (SB_UI) write("harga.html", layout({
   title: "Langganan | Konvertin", desc: "Paket Premium Konvertin, pembayaran lewat Midtrans, dan keuntungan yang didapat.", path: "/harga.html",
@@ -1037,11 +1039,11 @@ else if (existsSync(join(root, "harga.html"))) unlinkSync(join(root, "harga.html
 write("privasi.html", layout({
   title: "Kebijakan Privasi | Konvertin", desc: "Apa yang diproses di browser, apa yang lewat server, dan kapan file dihapus.", path: "/privasi.html",
   body: `<div class="wrap prose">
-<h1>Kebijakan privasi</h1>
+<h1>${icon("shield")}Kebijakan privasi</h1>
 <p class="muted">Terakhir diubah 15 Oktober 2026. Tinjau ulang sebelum rilis publik, terutama bagian iklan dan cookie.</p>
-<h2>Yang diproses di browser</h2>
+<h2 class="sec-h">${icon("devices")}Yang diproses di browser</h2>
 <p>Konversi gambar, kompres gambar, ubah ukuran gambar, upscale gambar, konversi audio, gabung PDF, pisah PDF, dan gambar ke PDF berjalan sepenuhnya di browser kamu. File tidak dikirim ke server kami. ${FFMPEG_NOTE}</p>
-<h2>${STATIC_MODE ? "Privasi versi GitHub Pages" : "Yang lewat server"}</h2>
+<h2 class="sec-h">${icon("upload")}${STATIC_MODE ? "Privasi versi GitHub Pages" : "Yang lewat server"}</h2>
 <p>${STATIC_MODE ? "Versi GitHub Pages ini hanya menyediakan tool yang berjalan di browser. Tool yang memerlukan server belum aktif." : "Konversi Office, spreadsheet CSV/XLSX, dan kompres dokumen tertentu membutuhkan server. File kamu diunggah, diproses di wadah terisolasi tanpa akses internet, dan hasilnya tersedia untuk kamu unduh."}</p>
 ${!STATIC_MODE ? `<ul>
 <li>File input dan hasil dihapus otomatis paling lama 1 jam setelah selesai.</li>
@@ -1049,12 +1051,12 @@ ${!STATIC_MODE ? `<ul>
 <li>Kami tidak membaca isi file, dan isi file tidak dicatat di log.</li>
 <li>Kami mencatat jenis konversi, status, dan waktu. Alamat IP dipakai sementara di memori untuk pembatasan laju dan tidak disimpan di database.</li>
 </ul>` : `<p>Tool browser memproses file di perangkatmu. File tidak dikirim ke server Konvertin.</p>`}
-<h2>Akun</h2>
+<h2 class="sec-h">${icon("user")}Akun</h2>
 ${ACCOUNT_UI ? `<p>Kamu dapat memakai tool tanpa akun. Sistem mencatat jumlah konversi browser dan server secara agregat, termasuk penggunaan tanpa akun. Jika mendaftar, kami menyimpan email, nama tampilan, dan hash password untuk mengelola akun. Sesi masuk disimpan dalam cookie HttpOnly. Untuk akun login, riwayat mencatat jenis tool, sumber proses (browser/server), status, dan waktu; nama file serta isi file tidak dicatat. Riwayat disimpan sampai 1 tahun. File hasil tetap dihapus otomatis paling lama 1 jam setelah selesai.</p>
 <p>Admin hanya dapat melihat jumlah penggunaan agregat per hari dan jenis tool, tanpa akses ke file atau riwayat per pengguna.</p>` : SB_UI ? `<p>Kamu dapat memakai tool tanpa akun. Jika mendaftar, email, nama tampilan, dan hash password disimpan oleh Supabase untuk mengelola akun. Untuk akun login, riwayat mencatat jenis tool dan waktu konversi di browser; nama file serta isi file tidak dicatat. Jika berlangganan, Supabase menyimpan paket, nominal, dan status pembayaran. Data kartu diproses langsung oleh Midtrans.</p>` : `<p>Fitur akun, riwayat, dan dashboard admin belum tersedia di situs GitHub Pages ini.</p>`}
-<h2>Iklan dan cookie</h2>
+<h2 class="sec-h">${icon("lock")}Iklan dan cookie</h2>
 <p>Situs ini direncanakan menampilkan iklan lewat Google AdSense. Saat iklan aktif, Google dapat memakai cookie untuk menampilkan iklan, dan kami akan menampilkan banner persetujuan cookie. Bagian ini harus diperbarui saat iklan dipasang.</p>
-<h2>Kontak</h2>
+<h2 class="sec-h">${icon("mail")}Kontak</h2>
 ${EMAIL ? `<p>Pertanyaan soal privasi: ${EMAIL}.</p>` : "<p>Pertanyaan soal privasi: hubungi pengelola situs ini.</p>"}
 </div>`,
 }));
@@ -1062,19 +1064,19 @@ ${EMAIL ? `<p>Pertanyaan soal privasi: ${EMAIL}.</p>` : "<p>Pertanyaan soal priv
 write("tentang.html", layout({
   title: "Tentang Konvertin", desc: "Apa itu Konvertin, siapa yang membuatnya, dan kenapa sebagian besar konversi berjalan di browser.", path: "/tentang.html",
   body: `<div class="wrap prose">
-<h1>Tentang Konvertin</h1>
+<h1>${icon("book")}Tentang Konvertin</h1>
 <p>Konvertin adalah konverter file berbahasa Indonesia untuk pekerjaan sehari-hari: mengubah format gambar dan audio, memperkecil ukuran gambar, serta mengubah dokumen PDF, Word, PowerPoint, dan Excel.</p>
-<h2>Kenapa dibuat</h2>
+<h2 class="sec-h">${icon("star")}Kenapa dibuat</h2>
 <p>${ACCOUNT_UI ? "Konvertin bisa dipakai tanpa akun, dan sebisa mungkin file tidak meninggalkan perangkatmu. Akun opsional menyimpan riwayat metadata konversi, bukan file." : SB_UI ? "Versi ini memakai tool browser. Akun opsional lewat Supabase menyimpan riwayat metadata konversi, bukan file." : STATIC_MODE ? "Versi GitHub Pages ini memakai tool browser dan tidak menyediakan akun. File yang diproses tool browser tidak diunggah ke server." : "Gambar dan audio diproses di browser; dokumen dikirim ke backend untuk diproses. Versi ini belum menyediakan akun."}</p>
-<h2>Cara kerjanya</h2>
+<h2 class="sec-h">${icon("sliders")}Cara kerjanya</h2>
 <ul>
 <li><b>Gambar dan audio</b> diproses di browser. File tidak diunggah ke server kami.</li>
 <li><b>Dokumen</b> membutuhkan server. Jika backend tersedia, file diproses di wadah terisolasi dan dihapus otomatis paling lama 1 jam setelah selesai.</li>
 </ul>
 <p>Rincian lengkap ada di <a href="./privasi.html">kebijakan privasi</a>.</p>
-<h2>Pembuat</h2>
+<h2 class="sec-h">${icon("user")}Pembuat</h2>
 <p>Konvertin dibuat oleh seorang mahasiswa sebagai proyek kuliah, dan dikembangkan terbuka di <a href="https://github.com/nopanpeno/konvertin" rel="noopener">GitHub</a>. Masukan dan laporan masalah bisa dikirim lewat halaman <a href="./kontak.html">kontak</a>.</p>
-<h2>Batasan yang jujur</h2>
+<h2 class="sec-h">${icon("info")}Batasan yang jujur</h2>
 <p>Hasil konversi bisa berbeda dari file asli, terutama PDF ke Word. Periksa hasilnya sebelum dipakai untuk hal penting. Tidak ada OCR, jadi PDF hasil scan belum didukung.</p>
 </div>`,
 }));
@@ -1082,9 +1084,10 @@ write("tentang.html", layout({
 write("kontak.html", layout({
   title: "Kontak | Konvertin", desc: "Cara menghubungi Konvertin untuk laporan masalah, saran, atau pertanyaan.", path: "/kontak.html",
   body: `<div class="wrap prose">
-<h1>Kontak</h1>
-<p>Kirim laporan masalah, saran tool baru, atau pertanyaan ke <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
-<h2>Supaya laporan cepat ditangani</h2>
+<h1>${icon("mail")}Kontak</h1>
+<p>Kirim laporan masalah, saran tool baru, atau pertanyaan lewat email di bawah.</p>
+<a class="contact-card" href="mailto:${EMAIL}">${icon("mail")}<span><strong>Email Konvertin</strong><small>${EMAIL}</small></span></a>
+<h2 class="sec-h">${icon("check")}Supaya laporan cepat ditangani</h2>
 <ul>
 <li>Sebutkan tool yang dipakai, misalnya "JPG ke WEBP".</li>
 <li>Sebutkan jenis dan ukuran file, serta browser dan perangkat yang dipakai.</li>
@@ -1099,16 +1102,16 @@ write("kontak.html", layout({
 write("bantuan.html", layout({
   title: "Pusat bantuan | Konvertin", desc: "Panduan cepat: cara kerja, privasi file, pertanyaan umum, dan cara menghubungi Konvertin.", path: "/bantuan.html",
   body: `<div class="wrap prose">
-<h1>Pusat bantuan</h1>
+<h1>${icon("help")}Pusat bantuan</h1>
 <p>Pilih topik yang kamu butuhkan. Setiap panduan punya halaman sendiri supaya lebih fokus.</p>
-<h2>Topik</h2>
-<ul>
-<li><a href="./cara-kerja.html">Cara kerja konversi</a>: dari memilih tool sampai mengunduh hasil.</li>
-<li><a href="./privasi-file.html">Privasi file</a>: file yang diproses di browser dan yang lewat server.</li>
-<li><a href="./faq.html">Pertanyaan umum</a>: format, batas file, dan kualitas hasil.</li>
-<li><a href="./kontak.html">Kontak</a>: laporan masalah atau saran tool baru.</li>
+<h2 class="sec-h">${icon("book")}Topik</h2>
+<ul class="help-grid">
+<li><a class="help-card" href="./cara-kerja.html">${icon("sliders")}<span><strong>Cara kerja konversi</strong><small>Dari memilih tool sampai mengunduh hasil.</small></span></a></li>
+<li><a class="help-card" href="./privasi-file.html">${icon("shield")}<span><strong>Privasi file</strong><small>File yang diproses di browser dan yang lewat server.</small></span></a></li>
+<li><a class="help-card" href="./faq.html">${icon("help")}<span><strong>Pertanyaan umum</strong><small>Format, batas file, dan kualitas hasil.</small></span></a></li>
+<li><a class="help-card" href="./kontak.html">${icon("mail")}<span><strong>Kontak</strong><small>Laporan masalah atau saran tool baru.</small></span></a></li>
 </ul>
-<h2>Belum menemukan solusinya?</h2>
+<h2 class="sec-h">${icon("search")}Belum menemukan solusinya?</h2>
 <p>Sertakan nama tool, format dan ukuran file, browser yang dipakai, dan pesan kesalahan yang muncul. Jangan kirim file pribadi atau rahasia.</p>
 </div>`,
 }));
@@ -1207,15 +1210,15 @@ write("blog.html", layout({
 write("syarat.html", layout({
   title: "Syarat Penggunaan | Konvertin", desc: "Syarat memakai Konvertin.", path: "/syarat.html",
   body: `<div class="wrap prose">
-<h1>Syarat penggunaan</h1>
+<h1>${icon("file")}Syarat penggunaan</h1>
 <p class="muted">Draft. Terakhir diubah 9 Oktober 2026. Tinjau ulang sebelum rilis publik.</p>
-<h2>Pemakaian</h2>
+<h2 class="sec-h">${icon("check")}Pemakaian</h2>
 <p>Konvertin gratis untuk pemakaian dasar dengan batas ukuran dan jumlah yang tertera di beranda. Kamu bertanggung jawab atas file yang kamu proses dan hak atas isinya. Jangan unggah file yang melanggar hukum atau hak orang lain.</p>
-<h2>Tanpa jaminan hasil</h2>
+<h2 class="sec-h">${icon("shield")}Tanpa jaminan hasil</h2>
 <p>Hasil konversi, terutama PDF ke Word, bisa berbeda dari file asli. Periksa hasilnya sebelum dipakai untuk hal penting. Layanan diberikan apa adanya, tanpa jaminan ketersediaan atau kecocokan untuk tujuan tertentu.</p>
-<h2>Pembatasan</h2>
+<h2 class="sec-h">${icon("ban")}Pembatasan</h2>
 <p>Kami membatasi jumlah proses per alamat IP dan boleh menolak file yang mencurigakan atau berukuran tidak wajar untuk menjaga layanan tetap stabil.</p>
-<h2>Perubahan</h2>
+<h2 class="sec-h">${icon("history")}Perubahan</h2>
 <p>Syarat ini bisa berubah. Tanggal perubahan terakhir ada di atas halaman.</p>
 </div>`,
 }));
