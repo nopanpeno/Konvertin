@@ -1044,6 +1044,8 @@ footer a { color: var(--foot-link); font-weight: 600; }
 .profile-badge { display: inline-block; margin: 0 8px 8px 0; padding: 3px 10px; background: var(--ok); color: #fff; border: 2px solid var(--ink); font: 800 0.78rem/1.5 var(--mono); }
 .profile-badge.is-free { background: var(--paper); color: var(--ink); }
 .profile-badge.is-premium { background: var(--accent); color: var(--on-accent); }
+.profile-section-icon .ui-icon { width: 22px; height: 22px; }
+.profile-page .btn .ui-icon { width: 18px; height: 18px; margin-right: 8px; vertical-align: -4px; }
 .profile-columns { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 8px; }
 .profile-columns > .account-card { margin: 0; }
 .profile-identity input:disabled { background: var(--sky-soft); }
