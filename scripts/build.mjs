@@ -431,6 +431,7 @@ ${catBlocks}
       </tbody>
     </table>
     </div>
+    ${SB_UI ? '<p class="muted">Untuk tool yang berjalan di browser, paket Premium tanpa batas ukuran dan durasi. Tool server tetap mengikuti batas di atas.</p>' : ""}
   </div>
 </section>
 
@@ -996,7 +997,7 @@ if (SB_UI) for (const [path, title, body] of sbPages) {
 // live: true hanya untuk benefit yang sudah dijalankan kode. Selebihnya "Segera" sampai logikanya dibuat.
 const PREMIUM_BENEFITS = [
   { title: "Tanpa iklan", icon: "ban", desc: "Iklan di halaman tool tidak tampil selama paket aktif.", live: true },
-  { title: "Batas file lebih besar", icon: "upload", desc: "Batas ukuran file lebih besar dari 20 MB per file di paket gratis.", live: false },
+  { title: "Tanpa batas ukuran file", icon: "upload", desc: "Berlaku untuk tool yang berjalan di browser, termasuk durasi audio dan video. Tool server tetap mengikuti batas di beranda.", live: true },
   { title: "Tanpa batas konversi", icon: "zap", desc: "Paket gratis dibatasi 20 konversi per hari. Premium tidak punya batas harian.", live: true },
   { title: "Prioritas bantuan", icon: "headset", desc: "Tiket bantuan dan masalah pembayaran dibalas lebih dulu.", live: false },
 ];
