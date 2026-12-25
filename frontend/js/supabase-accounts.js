@@ -221,6 +221,21 @@
     if (user) $("welcome-name").textContent = "Halo, " + displayName(user);
   }
 
+  function fillStats(rows) {
+    var weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    var counts = {};
+    rows.forEach(function (row) { counts[row.tool] = (counts[row.tool] || 0) + 1; });
+    var top = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
+    setStat("stat-total", rows.length >= 200 ? "200+" : String(rows.length));
+    setStat("stat-week", String(rows.filter(function (row) {
+      return new Date(row.created_at).getTime() >= weekAgo;
+    }).length));
+    setStat("stat-top", top ? String(top).replace(/-/g, " ") : "—");
+  }
+  function setAvatar(name) {
+    var avatar = $("profile-avatar");
+    if (avatar) avatar.textContent = (name || "?").trim().charAt(0).toUpperCase() || "?";
+  }
   function historyToolName(row) {
     return String(row.tool || "Tool konversi").replace(/-/g, " ");
   }
