@@ -883,10 +883,19 @@ const sbPages = [
     <article class="stat-card"><span>7 hari terakhir</span><strong id="stat-week">—</strong><small>dari riwayat akunmu</small></article>
     <article class="stat-card"><span>Tool favorit</span><strong id="stat-top">—</strong><small>paling sering kamu gunakan</small></article>
   </div>
-  <section id="riwayat" class="dashboard-section">
-    <div class="section-heading"><div><p class="eyebrow">Aktivitas terbaru</p><h2>Riwayat konversi</h2><p class="muted">Lihat tool yang terakhir kamu pakai.</p></div><a class="btn ghost" href="./riwayat.html">Lihat semua <span aria-hidden="true">→</span></a></div>
-    <div id="recent-history" class="account-card"><p class="muted">Memuat aktivitas...</p></div>
-  </section>
+  <div class="profile-columns profile-security">
+    <form id="password-form" class="account-card profile-identity">
+      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">03</span><div><h2>Ganti password</h2><p class="muted">Minimal 8 karakter.</p></div></div>
+      <label>Password baru<input type="password" name="new_password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+      <label>Ulangi password baru<input type="password" name="confirm_password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+      <div class="profile-actions"><button class="btn" type="submit">Ganti password</button></div>
+    </form>
+    <section class="account-card profile-privacy">
+      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">04</span><div><h2>Sesi login</h2><p class="muted">Keluar dari semua perangkat sekaligus.</p></div></div>
+      <p>Kalau kamu masuk di perangkat yang bukan milikmu, tombol ini mengakhiri sesi di semua perangkat. Kamu perlu masuk lagi di tiap perangkat.</p>
+      <div class="profile-actions"><button class="btn ghost" id="logout-all" type="button">Keluar dari semua perangkat</button></div>
+    </section>
+  </div>
   <section id="billing" class="dashboard-section">
     <div class="section-heading"><div><p class="eyebrow">Paket dan pembayaran</p><h2>Kelola langganan</h2></div><p class="muted" id="billing-status"></p></div>
     <div id="plans-list" class="plan-grid"><p class="muted">Memuat paket...</p></div>

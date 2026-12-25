@@ -311,6 +311,7 @@
       }) + ".";
     }
     bindProfileForm(form);
+    bindSecurity();
     loadProfile();
   }
   function bindProfileForm(form) {
@@ -338,13 +339,42 @@
     });
   }
   function loadProfile() {
-    var recent = $("recent-history");
+    // Riwayat lengkap ada di riwayat.html; profil hanya memakai datanya untuk statistik.
     historyRows().then(function (rows) {
       fillStats(rows);
-      if (!recent) return;
-      renderHistoryRows(recent, rows.slice(0, 5), "Belum ada riwayat konversi", "Jelajahi tool", "./index.html#tool");
     }).catch(function () {
-      if (recent) recent.textContent = "Riwayat belum bisa dimuat. Coba muat ulang halaman.";
+      setStat("stat-total", "—");
+      setStat("stat-week", "—");
+      setStat("stat-top", "—");
+    });
+  }
+
+  function bindSecurity() {
+    var passwordForm = $("password-form");
+    if (passwordForm) passwordForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var newPassword = passwordForm.elements.new_password.value;
+      var confirmPassword = passwordForm.elements.confirm_password.value;
+      if (newPassword.length < 8) { message("Password minimal 8 karakter.", true); return; }
+      if (newPassword !== confirmPassword) { message("Ulangi password baru belum sama.", true); return; }
+      var button = passwordForm.querySelector("button[type=submit]");
+      button.disabled = true;
+      message("", false);
+      sb.auth.updateUser({ password: newPassword }).then(function (result) {
+        if (result.error) throw result.error;
+        passwordForm.reset();
+        message("Password berhasil diganti.", false);
+      }).catch(function (error) {
+        message(errorText(error), true);
+      }).then(function () { button.disabled = false; });
+    });
+    var logoutAll = $("logout-all");
+    if (logoutAll) logoutAll.addEventListener("click", function () {
+      if (!window.confirm("Keluar dari semua perangkat? Kamu perlu masuk lagi di tiap perangkat.")) return;
+      logoutAll.disabled = true;
+      sb.auth.signOut({ scope: "global" }).then(function () {
+        location.replace(new URL("./akun.html?logout=1", location.href).href);
+      }).catch(function () { logoutAll.disabled = false; message("Gagal keluar dari semua perangkat. Coba lagi.", true); });
     });
   }
 
