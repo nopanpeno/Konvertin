@@ -1372,3 +1372,19 @@ footer a { color: var(--foot-link); font-weight: 600; }
 .pricing-faq details { padding: 14px 16px; background: var(--paper); border: 2px solid var(--ink); box-shadow: var(--sh-sm); }
 .pricing-faq summary { font-weight: 800; cursor: pointer; }
 .pricing-faq details p { margin: 10px 0 0; color: var(--muted); }
+
+/* Halaman footer: ikon judul, ikon subjudul, kartu bantuan dan kontak */
+.prose h1 { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.prose h1 .ui-icon { width: 40px; height: 40px; flex: none; color: var(--accent); }
+.prose .sec-h { display: flex; align-items: center; gap: 10px; }
+.prose .sec-h .ui-icon { width: 24px; height: 24px; flex: none; color: var(--accent); }
+.help-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.help-grid li { margin: 0; }
+.help-card { display: flex; gap: 12px; align-items: flex-start; height: 100%; padding: 16px; background: var(--paper); border: 2px solid var(--ink); box-shadow: var(--sh-sm); color: var(--ink); text-decoration: none; }
+.help-card .ui-icon { width: 24px; height: 24px; flex: none; margin-top: 2px; color: var(--accent); }
+.help-card strong { display: block; font-weight: 800; }
+.help-card small { display: block; margin-top: 4px; color: var(--muted); }
+.contact-card { display: flex; gap: 14px; align-items: center; max-width: 420px; margin: 16px 0 24px; padding: 18px; background: var(--paper); border: 2px solid var(--ink); box-shadow: var(--sh-sm); color: var(--ink); text-decoration: none; }
+.contact-card .ui-icon { width: 32px; height: 32px; flex: none; color: var(--accent); }
+.contact-card strong { display: block; font-weight: 800; }
+.contact-card small { display: block; margin-top: 2px; color: var(--muted); overflow-wrap: anywhere; }
