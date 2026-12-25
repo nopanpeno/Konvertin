@@ -1324,3 +1324,30 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .admin-page .section-heading { flex-direction: column; align-items: stretch; }
   .admin-page .section-heading input { width: 100%; }
 }
+
+/* Grafik riwayat konversi */
+.history-stats .stat-card span .ui-icon { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
+.history-search-icon .ui-icon { width: 20px; height: 20px; }
+.history-charts { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; margin: 0 0 26px; }
+.history-charts > .account-card { margin: 0; }
+.chart-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.chart-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.15rem; }
+.chart-head .ui-icon { width: 20px; height: 20px; }
+.range-switch { display: inline-flex; border: 2px solid var(--ink); }
+.range-switch button { min-height: 36px; padding: 0 12px; border: 0; background: var(--paper); color: var(--ink); font: 800 0.8rem/1 var(--mono); cursor: pointer; }
+.range-switch button + button { border-left: 2px solid var(--ink); }
+.range-switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.range-switch button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.trend-svg { display: block; width: 100%; height: auto; }
+.trend-svg .chart-axis { stroke: var(--ink); stroke-width: 2; }
+.trend-svg .chart-bar { fill: var(--accent); }
+.trend-svg .chart-bar:hover { fill: var(--navy); }
+.trend-svg text { fill: var(--muted); font: 700 11px var(--mono); }
+.chart-summary { margin: 12px 0 0; color: var(--muted); font-size: 0.9rem; }
+.tool-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.tool-bar-row { display: grid; gap: 6px; }
+.tool-bar-label { display: flex; justify-content: space-between; gap: 12px; font-weight: 800; font-size: 0.92rem; }
+.tool-bar-label > span:first-child { text-transform: capitalize; overflow-wrap: anywhere; }
+.tool-bar-track { display: block; height: 16px; border: 2px solid var(--ink); background: #fff; }
+.tool-bar-fill { display: block; height: 100%; background: var(--sky); border-right: 2px solid var(--ink); }
+@media (max-width: 760px) { .history-charts { grid-template-columns: 1fr; } }
