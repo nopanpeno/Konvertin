@@ -41,6 +41,9 @@ const ICON_PATHS = {
   archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/>',
   tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  devices: '<rect x="3" y="4" width="13" height="10" rx="2"/><path d="M7 20h5M9.5 14v6"/><rect x="18" y="9" width="4" height="11" rx="1"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M10.85 12.15L19 4M18 5l2 2M15 8l2 2"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
 };
 const icon = (name) => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
 const data = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "tools.json"), "utf8"));
@@ -860,42 +863,36 @@ const sbPages = [
         <p id="plan-detail" class="muted"></p>
       </div>
     </div>
-    <div class="hero-actions"><a class="btn" href="./riwayat.html">Lihat riwayat <span aria-hidden="true">→</span></a><button class="btn ghost" data-account-logout type="button">Keluar</button></div>
+    <div class="hero-actions"><a class="btn" href="./riwayat.html">${icon("history")}Lihat riwayat <span aria-hidden="true">→</span></a><button class="btn ghost" data-account-logout type="button">${icon("logout")}Keluar</button></div>
   </section>
   <div class="profile-columns">
     <form id="profile-form" class="account-card profile-identity">
-      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">01</span><div><h2>Data profil</h2><p class="muted">Nama dan kontak yang kamu berikan.</p></div></div>
+      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">${icon("user")}</span><div><h2>Data profil</h2><p class="muted">Nama dan kontak yang kamu berikan.</p></div></div>
       <label>Nama lengkap (resmi)<input type="text" name="full_name" autocomplete="name" maxlength="80"></label>
       <label>Email<input type="email" name="email" disabled></label>
       <label>Nama tampilan<input type="text" name="display_name" required maxlength="80"></label>
       <label>Nomor telepon<input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="Opsional"></label>
       <p id="profile-registered" class="hint"></p>
-      <div class="profile-actions"><button class="btn" type="submit">Simpan perubahan</button></div>
+      <div class="profile-actions"><button class="btn" type="submit">${icon("check")}Simpan perubahan</button></div>
     </form>
     <section class="account-card profile-privacy">
-      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">02</span><div><h2>Privasi file</h2><p class="muted">File konversimu tetap milikmu.</p></div></div>
+      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">${icon("shield")}</span><div><h2>Privasi file</h2><p class="muted">File konversimu tetap milikmu.</p></div></div>
       <div class="privacy-highlight"><span aria-hidden="true">✓</span><strong>Riwayat hanya mencatat metadata</strong></div>
       <p>Riwayat akun menyimpan jenis tool dan waktu, bukan file. Tool browser memproses file di perangkat; tool server mengikuti kebijakan penghapusan file.</p>
       <a class="text-link" href="./privasi.html">Baca kebijakan privasi <span aria-hidden="true">→</span></a>
     </section>
   </div>
-  <div class="stats-grid user-stats profile-stats">
-    <article class="stat-card"><span>Riwayat tersimpan</span><strong id="stat-total">—</strong><small>maksimal 200 aktivitas terbaru</small></article>
-    <article class="stat-card"><span>7 hari terakhir</span><strong id="stat-week">—</strong><small>dari riwayat akunmu</small></article>
-    <article class="stat-card"><span>Tool favorit</span><strong id="stat-top">—</strong><small>paling sering kamu gunakan</small></article>
-    <article class="stat-card"><span>Masa aktif premium</span><strong id="stat-premium">—</strong><small id="stat-premium-note">belum berlangganan</small></article>
-  </div>
   <div class="profile-columns profile-security">
     <form id="password-form" class="account-card profile-identity">
-      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">03</span><div><h2>Ganti password</h2><p class="muted">Minimal 8 karakter.</p></div></div>
+      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">${icon("lock")}</span><div><h2>Ganti password</h2><p class="muted">Minimal 8 karakter.</p></div></div>
       <label>Password baru<input type="password" name="new_password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
       <label>Ulangi password baru<input type="password" name="confirm_password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
-      <div class="profile-actions"><button class="btn" type="submit">Ganti password</button></div>
+      <div class="profile-actions"><button class="btn" type="submit">${icon("key")}Ganti password</button></div>
     </form>
     <section class="account-card profile-privacy">
-      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">04</span><div><h2>Sesi login</h2><p class="muted">Keluar dari semua perangkat sekaligus.</p></div></div>
+      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">${icon("devices")}</span><div><h2>Sesi login</h2><p class="muted">Keluar dari semua perangkat sekaligus.</p></div></div>
       <p>Kalau kamu masuk di perangkat yang bukan milikmu, tombol ini mengakhiri sesi di semua perangkat. Kamu perlu masuk lagi di tiap perangkat.</p>
-      <div class="profile-actions"><button class="btn ghost" id="logout-all" type="button">Keluar dari semua perangkat</button></div>
+      <div class="profile-actions"><button class="btn ghost" id="logout-all" type="button">${icon("logout")}Keluar dari semua perangkat</button></div>
     </section>
   </div>
   <section id="billing" class="dashboard-section">

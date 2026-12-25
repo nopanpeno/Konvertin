@@ -1,0 +1,52 @@
+name: PR check
+# Build dan verifikasi untuk setiap PR. Tidak ada deploy; deploy tetap di pages.yml (hanya push ke main).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  build-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Build situs untuk GitHub Pages
+        run: npm run build:static
+        env:
+          API_BASE: ${{ vars.KONVERTIN_API_BASE }}
+          SUPABASE_URL: ${{ vars.KONVERTIN_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.KONVERTIN_SUPABASE_KEY }}
+          SUPABASE_GOOGLE: ${{ vars.KONVERTIN_SUPABASE_GOOGLE }}
+      - name: Verifikasi hasil build
+        run: |
+          test -f frontend/index.html
+          grep -q 'id="tool"' frontend/index.html
+          # Backend akun lama tidak pernah ikut build Pages.
+          ! grep -rq --include='*.html' 'js/accounts.js' frontend/
+          test ! -e frontend/admin.html
+          if [ -n "$SUPABASE_URL" ]; then
+            grep -q 'id="account-link"' frontend/index.html
+            grep -q 'js/supabase-accounts.js' frontend/index.html
+            test -f frontend/akun.html
+            test -f frontend/riwayat.html
+            test -f frontend/profil.html && test -f frontend/harga.html && grep -q 'id="plans-list"' frontend/harga.html
+            grep -q 'id="profile-form"' frontend/profil.html
+            grep -Fq "supabaseUrl: \"$SUPABASE_URL\"" frontend/js/config.js
+            ! grep -rqE --include='*.html' --include='config.js' 'sb_secret_|service_role' frontend/
+          else
+            ! grep -q 'id="account-link"' frontend/index.html
+            ! grep -rq --include='*.html' 'id="account-link"' frontend/
+            test ! -e frontend/akun.html
+            test ! -e frontend/riwayat.html
+            test ! -e frontend/profil.html && test ! -e frontend/harga.html
+          fi
+          test -f frontend/.nojekyll
+          ! grep -rq 'fonts.googleapis.com' frontend/ || { echo "Masih ada font pihak ketiga"; exit 1; }
+          test -s frontend/vendor/ffmpeg-core/ffmpeg-core.wasm
+          test -s frontend/fonts/schibsted-grotesk-latin-wght-normal.woff2
+          for f in $(find frontend -name '*.html'); do grep -q '</html>' "$f" || { echo "HTML rusak: $f"; exit 1; }; done
+        env:
+          API_BASE: ${{ vars.KONVERTIN_API_BASE }}
+          SUPABASE_URL: ${{ vars.KONVERTIN_SUPABASE_URL }}
