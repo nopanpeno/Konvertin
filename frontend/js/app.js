@@ -84,6 +84,8 @@
     });
   }
   function KError(msg) { var e = new Error(msg); e.user = true; return e; }
+  // Premium (Supabase) menambah class ini ke body. Tanpa class ini, batas gratis berlaku.
+  function paidPlan() { return document.body.classList.contains("premium-active"); }
 
   // ---------- beranda: cari tool ----------
   function initHome() {
@@ -939,7 +941,7 @@
     var spec = AUDIO[o.format], dur = 0;
     return audioDuration(item.file).then(function (d) {
       dur = d;
-      if (d > 600) throw KError(t("audioTooLong", { min: Math.round(d / 60) }));
+      if (!paidPlan() && d > 600) throw KError(t("audioTooLong", { min: Math.round(d / 60) }));
       return getFFmpeg(ctx.note);
     }).then(function (ff) {
       ctx.note("");
@@ -952,7 +954,7 @@
         // Browser tidak membaca durasi AVI, WMV, FLV, MPEG, VOB, dan TS. Batas 10 menit dicek lewat ffmpeg.
         if (dur > 0) return;
         return probeSeconds(ff, inName).then(function (sec) {
-          if (sec > 600) throw KError(t("audioTooLong", { min: Math.round(sec / 60) }));
+          if (!paidPlan() && sec > 600) throw KError(t("audioTooLong", { min: Math.round(sec / 60) }));
         });
       }).then(function () {
         var args = ["-i", inName];
@@ -986,7 +988,7 @@
     var spec = VIDEO[o.format], dur = 0;
     return audioDuration(item.file).then(function (d) {
       dur = d;
-      if (d > 600) throw KError(t("videoTooLong", { min: Math.round(d / 60) }));
+      if (!paidPlan() && d > 600) throw KError(t("videoTooLong", { min: Math.round(d / 60) }));
       return getFFmpeg(ctx.note);
     }).then(function (ff) {
       ctx.note("");
@@ -998,7 +1000,7 @@
       }).then(function () {
         if (dur > 0) return;
         return probeSeconds(ff, inName).then(function (sec) {
-          if (sec > 600) throw KError(t("videoTooLong", { min: Math.round(sec / 60) }));
+          if (!paidPlan() && sec > 600) throw KError(t("videoTooLong", { min: Math.round(sec / 60) }));
         });
       }).then(function () {
         var args = ["-i", inName];
@@ -4697,7 +4699,7 @@
         return sniff(f).then(function (kind) {
           var it = { id: ++seq, file: f, kind: kind, state: "idle", note: "", error: "" };
           var err = "";
-          if (f.size > cfg.maxMB * 1048576) err = t("tooBig", { size: fmtSize(f.size), max: cfg.maxMB + " MB" });
+          if (!paidPlan() && f.size > cfg.maxMB * 1048576) err = t("tooBig", { size: fmtSize(f.size), max: cfg.maxMB + " MB" });
           else if (!kind) err = t("unknownType");
           else if (!allowed[kind]) err = t("wrongType", { types: cfg.accept.replace(/\./g, "").toUpperCase().split(",").join(", "), got: KIND_LABEL[kind] || kind });
           else if (kind === "zip" && !cfg.accept.split(",").some(function (e) { return e === "." + extOf(f.name); })) err = t("wrongType", { types: cfg.accept.replace(/\./g, "").toUpperCase(), got: extOf(f.name).toUpperCase() });
