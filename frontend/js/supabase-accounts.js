@@ -221,29 +221,6 @@
     if (user) $("welcome-name").textContent = "Halo, " + displayName(user);
   }
 
-  function historyRows() {
-    return sb.from("riwayat").select("id, tool, created_at").order("created_at", { ascending: false }).limit(200)
-      .then(function (result) {
-        if (result.error) throw result.error;
-        return result.data;
-      });
-  }
-  function fillStats(rows) {
-    var weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    var counts = {};
-    rows.forEach(function (row) { counts[row.tool] = (counts[row.tool] || 0) + 1; });
-    var top = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
-    setStat("stat-total", rows.length >= 200 ? "200+" : String(rows.length));
-    setStat("stat-week", String(rows.filter(function (row) {
-      return new Date(row.created_at).getTime() >= weekAgo;
-    }).length));
-    setStat("stat-top", top ? String(top).replace(/-/g, " ") : "—");
-  }
-  function setAvatar(name) {
-    var avatar = $("profile-avatar");
-    if (avatar) avatar.textContent = (name || "?").trim().charAt(0).toUpperCase() || "?";
-  }
-
   function historyToolName(row) {
     return String(row.tool || "Tool konversi").replace(/-/g, " ");
   }
@@ -312,7 +289,6 @@
     }
     bindProfileForm(form);
     bindSecurity();
-    loadProfile();
     loadPlanInfo();
   }
   function bindProfileForm(form) {
@@ -347,8 +323,6 @@
     var badge = $("plan-badge");
     if (!badge) return;
     var detail = $("plan-detail");
-    var premium = $("stat-premium");
-    var premiumNote = $("stat-premium-note");
     Promise.all([
       sb.from("subscriptions").select("plan_id,ends_at").eq("status", "active").gt("ends_at", new Date().toISOString()).order("ends_at", { ascending: false }).limit(1),
       sb.from("plans").select("plan_id,name"),
@@ -359,8 +333,6 @@
         badge.textContent = "Gratis";
         badge.className = "profile-badge is-free";
         detail.textContent = "Batas " + FREE_DAILY_LIMIT + " konversi per hari. Berlangganan untuk konversi tanpa batas.";
-        premium.textContent = "—";
-        premiumNote.textContent = "belum berlangganan";
         return;
       }
       var plans = results[1].data || [];
@@ -368,26 +340,13 @@
       var days = Math.max(0, Math.ceil((new Date(sub.ends_at).getTime() - Date.now()) / 86400000));
       badge.textContent = "Premium";
       badge.className = "profile-badge is-premium";
-      detail.textContent = (plan ? plan.name : "Premium") + " aktif sampai " + shortDate(sub.ends_at) + ".";
-      premium.textContent = shortDate(sub.ends_at);
-      premiumNote.textContent = "sisa " + days + " hari";
+      detail.textContent = (plan ? plan.name : "Premium") + " aktif sampai " + shortDate(sub.ends_at) + " (sisa " + days + " hari).";
     }).catch(function () {
       badge.textContent = "Paket belum bisa dimuat";
       badge.className = "profile-badge is-free";
       detail.textContent = "Muat ulang halaman untuk mencoba lagi.";
     });
   }
-  function loadProfile() {
-    // Riwayat lengkap ada di riwayat.html; profil hanya memakai datanya untuk statistik.
-    historyRows().then(function (rows) {
-      fillStats(rows);
-    }).catch(function () {
-      setStat("stat-total", "—");
-      setStat("stat-week", "—");
-      setStat("stat-top", "—");
-    });
-  }
-
   function bindSecurity() {
     var passwordForm = $("password-form");
     if (passwordForm) passwordForm.addEventListener("submit", function (event) {
