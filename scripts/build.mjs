@@ -856,7 +856,8 @@ const sbPages = [
       <div>
         <h2 id="dashboard-welcome">Memuat akun...</h2>
         <p id="dashboard-email" class="muted"></p>
-        <span class="profile-badge">Akun pribadi</span>
+        <span id="plan-badge" class="profile-badge is-free">Memuat paket...</span>
+        <p id="plan-detail" class="muted"></p>
       </div>
     </div>
     <div class="hero-actions"><a class="btn" href="./riwayat.html">Lihat riwayat <span aria-hidden="true">→</span></a><button class="btn ghost" data-account-logout type="button">Keluar</button></div>
@@ -882,6 +883,7 @@ const sbPages = [
     <article class="stat-card"><span>Riwayat tersimpan</span><strong id="stat-total">—</strong><small>maksimal 200 aktivitas terbaru</small></article>
     <article class="stat-card"><span>7 hari terakhir</span><strong id="stat-week">—</strong><small>dari riwayat akunmu</small></article>
     <article class="stat-card"><span>Tool favorit</span><strong id="stat-top">—</strong><small>paling sering kamu gunakan</small></article>
+    <article class="stat-card"><span>Masa aktif premium</span><strong id="stat-premium">—</strong><small id="stat-premium-note">belum berlangganan</small></article>
   </div>
   <div class="profile-columns profile-security">
     <form id="password-form" class="account-card profile-identity">

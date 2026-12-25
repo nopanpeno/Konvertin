@@ -313,6 +313,7 @@
     bindProfileForm(form);
     bindSecurity();
     loadProfile();
+    loadPlanInfo();
   }
   function bindProfileForm(form) {
     form.addEventListener("submit", function (event) {
@@ -336,6 +337,44 @@
       }).catch(function (error) {
         message(errorText(error), true);
       }).then(function () { button.disabled = false; });
+    });
+  }
+  function shortDate(iso) {
+    return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  }
+  // Status paket di bagian atas profil: gratis atau premium, dan sampai kapan masa aktifnya.
+  function loadPlanInfo() {
+    var badge = $("plan-badge");
+    if (!badge) return;
+    var detail = $("plan-detail");
+    var premium = $("stat-premium");
+    var premiumNote = $("stat-premium-note");
+    Promise.all([
+      sb.from("subscriptions").select("plan_id,ends_at").eq("status", "active").gt("ends_at", new Date().toISOString()).order("ends_at", { ascending: false }).limit(1),
+      sb.from("plans").select("plan_id,name"),
+    ]).then(function (results) {
+      if (results[0].error) throw results[0].error;
+      var sub = (results[0].data || [])[0];
+      if (!sub) {
+        badge.textContent = "Gratis";
+        badge.className = "profile-badge is-free";
+        detail.textContent = "Batas " + FREE_DAILY_LIMIT + " konversi per hari. Berlangganan untuk konversi tanpa batas.";
+        premium.textContent = "—";
+        premiumNote.textContent = "belum berlangganan";
+        return;
+      }
+      var plans = results[1].data || [];
+      var plan = plans.filter(function (p) { return p.plan_id === sub.plan_id; })[0];
+      var days = Math.max(0, Math.ceil((new Date(sub.ends_at).getTime() - Date.now()) / 86400000));
+      badge.textContent = "Premium";
+      badge.className = "profile-badge is-premium";
+      detail.textContent = (plan ? plan.name : "Premium") + " aktif sampai " + shortDate(sub.ends_at) + ".";
+      premium.textContent = shortDate(sub.ends_at);
+      premiumNote.textContent = "sisa " + days + " hari";
+    }).catch(function () {
+      badge.textContent = "Paket belum bisa dimuat";
+      badge.className = "profile-badge is-free";
+      detail.textContent = "Muat ulang halaman untuk mencoba lagi.";
     });
   }
   function loadProfile() {
