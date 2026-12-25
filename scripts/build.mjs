@@ -232,7 +232,7 @@ ${scripts}
 
 // ---------- beranda ----------
 function toolCard(t) {
-  const tag = isSoon(t) ? `<span class="tag">Segera</span>` : `<span class="tag on">${t.side === "browser" ? "Di browser" : "Server"}</span>`;
+  const tag = isSoon(t) ? `<span class="tag">Segera</span>` : "";
   const inner = `<span><span class="t">${esc(t.name)}</span><span class="s">${esc(t.short)}</span></span>${tag}`;
   const search = esc((t.name + " " + t.short + " " + t.inputs + " " + t.slug).toLowerCase());
   return isSoon(t)
