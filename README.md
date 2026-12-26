@@ -90,7 +90,7 @@ Webhook menolak notifikasi dengan signature atau nominal yang tidak cocok. Notif
 Riwayat hanya berisi nama tool dan waktu konversi; job retensi menghapus data setelah 365 hari. Supabase key yang dipublikasikan harus berupa publishable/anon key, dan keamanan akses baris bergantung pada RLS.
 
 ## Sebelum rilis (TODO)
-- Kontak: set env `EMAIL` saat build ke alamat resmi. Tanpa `EMAIL`, halaman privasi memakai teks umum tanpa alamat. Isi `SITE_URL` untuk sitemap, lalu build ulang.
+- Kontak: email di halaman privasi dan kontak diambil dari env `EMAIL`. Kalau kosong, dipakai `novankaresa@students.amikom.ac.id`. Isi `SITE_URL` untuk sitemap, lalu build ulang.
 - Tes otomatis: tool browser belum punya tes di repo. Pengujian sejauh ini manual dengan Playwright (Chromium). Prioritas: audio (D) dan HEIC (B2).
 - SheetJS di `frontend/vendor/` masih 0.18.5, yang punya celah keamanan yang sudah diperbaiki di versi lebih baru. Upgrade, lalu tes ulang tool xlsx dan csv.
 - Uji beban, Sentry, wireframe/warna aksen final.
