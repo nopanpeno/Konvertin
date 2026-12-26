@@ -5,6 +5,8 @@
   "description": "Konvertin: konverter file serbaguna. Frontend statis tanpa backend.",
   "scripts": {
     "build:static": "node scripts/build.mjs",
+    "check": "node scripts/check-tools.mjs",
+    "test": "node --experimental-strip-types --test supabase/functions/_shared/midtrans.test.ts",
     "serve": "python3 -m http.server 8080 --directory frontend"
   }
 }

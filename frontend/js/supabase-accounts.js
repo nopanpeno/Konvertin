@@ -63,6 +63,8 @@
 
   // Batas paket gratis: 20 konversi per hari. Dihitung per klik Konversi, bukan per file.
   // Pengguna dengan langganan aktif tidak dibatasi. Tamu dihitung di browser, pengguna login dihitung dari tabel riwayat.
+  // Ini aturan aplikasi, bukan aturan server: file diproses di browser, jadi server tidak melihat konversinya.
+  // Lihat bagian "Batas paket gratis" di README.
   var FREE_DAILY_LIMIT = 20;
   var GUEST_USAGE_KEY = "konvertin-usage-harian";
 
