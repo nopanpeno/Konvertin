@@ -444,6 +444,16 @@ p { margin: 0 0 1em; }
 .home-page table { font-size: 0.9rem; }
 .home-page th, .home-page td { padding: 15px 18px; border-bottom-width: 1px; border-color: #e2e8f0; }
 .home-page th { background: #eaf2ff; border-bottom: 2px solid var(--ink); font-size: 0.76rem; letter-spacing: 0.04em; text-transform: uppercase; }
+@media (max-width: 680px) {
+  .home-page .table-scroll { overflow: visible; }
+  .home-page .table-scroll table, .home-page .table-scroll tbody, .home-page .table-scroll tr, .home-page .table-scroll td { display: block; width: 100%; }
+  .home-page .table-scroll thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .home-page .table-scroll tr { padding: 14px 18px; border-bottom: 2px solid #e2e8f0; }
+  .home-page .table-scroll tr:last-child { border-bottom: 0; }
+  .home-page .table-scroll td { border: 0; padding: 3px 0; }
+  .home-page .table-scroll td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  .home-page .table-scroll td.mono { white-space: normal; }
+}
 .home-page tbody tr:nth-child(even) { background: #f8fafc; }
 .home-page td:first-child { font-weight: 800; }
 .home-page td.mono { color: var(--navy); font-weight: 800; }

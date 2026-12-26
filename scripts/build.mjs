@@ -427,10 +427,10 @@ ${catBlocks}
     <table>
       <thead><tr><th>Jenis file</th><th>Ukuran maksimal</th><th>Catatan penggunaan</th></tr></thead>
       <tbody>
-        <tr><td>Dokumen</td><td class="mono">25 MB</td><td>Tidak ada OCR. PDF hasil scan belum didukung.</td></tr>
-        <tr><td>PDF di browser</td><td class="mono">50 MB</td><td>Gabung dan pisah PDF. Sampai 10 file per proses.</td></tr>
-        <tr><td>Gambar</td><td class="mono">20 MB</td><td>Sampai 10 file per proses.</td></tr>
-        <tr><td>Audio</td><td class="mono">50 MB / 10 menit</td><td>Mana yang lebih dulu tercapai.</td></tr>
+        <tr><td data-label="Jenis file">Dokumen</td><td class="mono" data-label="Ukuran maksimal">25 MB</td><td data-label="Catatan penggunaan">Tidak ada OCR. PDF hasil scan belum didukung.</td></tr>
+        <tr><td data-label="Jenis file">PDF di browser</td><td class="mono" data-label="Ukuran maksimal">50 MB</td><td data-label="Catatan penggunaan">Gabung dan pisah PDF. Sampai 10 file per proses.</td></tr>
+        <tr><td data-label="Jenis file">Gambar</td><td class="mono" data-label="Ukuran maksimal">20 MB</td><td data-label="Catatan penggunaan">Sampai 10 file per proses.</td></tr>
+        <tr><td data-label="Jenis file">Audio</td><td class="mono" data-label="Ukuran maksimal">50 MB / 10 menit</td><td data-label="Catatan penggunaan">Mana yang lebih dulu tercapai.</td></tr>
       </tbody>
     </table>
     </div>
