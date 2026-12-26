@@ -1,7 +1,7 @@
 // POST /functions/v1/create-checkout  body: { plan_id }
 // Harga diambil dari tabel plans di server, bukan dari browser. Mengembalikan redirect_url Midtrans Snap.
 import { createClient } from "npm:@supabase/supabase-js@2.120.1";
-import { buildSnapPayload, basicAuth, snapBaseUrl } from "../_shared/midtrans.ts";
+import { buildSnapPayload, basicAuth, checkoutAllowed, PENDING_WINDOW_MINUTES, snapBaseUrl } from "../_shared/midtrans.ts";
 import { CORS_HEADERS, json } from "../_shared/http.ts";
 import { publishableKey, secretKey } from "../_shared/keys.ts";
 
@@ -36,6 +36,19 @@ Deno.serve(async (req) => {
     return json({ error: "Server belum bisa membaca paket. Coba lagi nanti." }, 500);
   }
   if (!plan || plan.price <= 0) return json({ error: "Paket langganan tidak valid." }, 400);
+
+  // Batasi pesanan yang belum dibayar per user, supaya tabel tidak dipenuhi baris pending.
+  const since = new Date(Date.now() - PENDING_WINDOW_MINUTES * 60_000).toISOString();
+  const { count: pendingCount, error: pendingError } = await admin.from("payments")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id).eq("status", "pending").gte("created_at", since);
+  if (pendingError) {
+    console.error("hitung pesanan pending gagal:", pendingError.message);
+    return json({ error: "Server belum bisa memeriksa pesanan. Coba lagi nanti." }, 500);
+  }
+  if (!checkoutAllowed(pendingCount ?? 0)) {
+    return json({ error: "Ada terlalu banyak pesanan yang belum dibayar. Selesaikan salah satunya, atau coba lagi nanti." }, 429);
+  }
 
   const orderId = "KVT-" + crypto.randomUUID().replaceAll("-", "");
   const { data: sub, error: subError } = await admin.from("subscriptions")

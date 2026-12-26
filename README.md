@@ -43,6 +43,8 @@ npm run build:static  # situs statis; akun Supabase aktif jika SUPABASE_URL dan 
 
 Tool browser baru: tambah entri di `scripts/tools.json` dengan `"side": "browser"`, lalu tulis operasinya di `frontend/js/app.js` dengan nama `op` yang sama.
 
+Sebelum membuka PR, jalankan `npm run check` (memeriksa daftar tool dan angka di README) dan `npm test` (tes logika Midtrans). Keduanya juga jalan di `pr-check.yml`.
+
 Jangan menjalankan build di dalam folder repo untuk eksperimen. Salin repo dulu ke folder sementara, karena build menulis ulang seluruh `frontend/`.
 
 Workflow `.github/workflows/pages.yml` membangun situs statis dari `main` dan memublikasikannya ke GitHub Pages. Akun opsional lewat Supabase dijelaskan di bagian **Akun di GitHub Pages (Supabase)**.
@@ -75,7 +77,7 @@ Mode ini menyediakan akun opsional untuk login dan menyimpan riwayat tool browse
 
 ### Langganan Midtrans (mode Supabase)
 
-Pembayaran berjalan lewat Supabase Edge Functions, tanpa server sendiri. Tabel `plans`, `subscriptions`, dan `payments` memakai RLS. Browser hanya membaca datanya sendiri dan tidak bisa menulis ke tabel billing. Status paket saat ini belum membatasi kuota atau fitur tool.
+Pembayaran berjalan lewat Supabase Edge Functions, tanpa server sendiri. Tabel `plans`, `subscriptions`, dan `payments` memakai RLS. Browser hanya membaca datanya sendiri dan tidak bisa menulis ke tabel billing. Langganan aktif membuka batas konversi, lihat **Batas paket gratis**.
 
 1. Jalankan `supabase/billing.sql` di SQL Editor setelah `schema.sql`. Harga awal di file itu adalah **placeholder**. Ganti sebelum dipakai, atau ubah lewat tabel `plans`.
 2. Di GitHub, buka **Settings → Secrets and variables → Actions**:
@@ -87,11 +89,27 @@ Pembayaran berjalan lewat Supabase Edge Functions, tanpa server sendiri. Tabel `
 
 Webhook menolak notifikasi dengan signature atau nominal yang tidak cocok. Notifikasi yang datang dua kali tidak memperpanjang langganan dua kali.
 
+Setiap akun hanya boleh punya 3 pesanan yang belum dibayar dalam 1 jam. Lebih dari itu, `create-checkout` menolak dengan status 429.
+
 Riwayat hanya berisi nama tool dan waktu konversi; job retensi menghapus data setelah 365 hari. Supabase key yang dipublikasikan harus berupa publishable/anon key, dan keamanan akses baris bergantung pada RLS.
+
+## Batas paket gratis
+
+Batas ini ditegakkan oleh aplikasi di browser, bukan oleh server. File diproses di perangkat, jadi server tidak melihat konversinya, dan siapa pun yang mengubah kode di browser bisa melewatinya. Batas ini mencegah pemakaian biasa, bukan penyalahgunaan yang disengaja.
+
+| Batas | Gratis | Langganan aktif |
+|---|---|---|
+| Konversi per hari | 20 | Tanpa batas |
+| Ukuran per file | 10 sampai 100 MB, sesuai tool (lihat `maxMB` di `scripts/tools.json`) | Tanpa batas |
+| Durasi audio dan video | 10 menit | Tanpa batas |
+| File per sekali proses | 10 | 10 |
+
+- Konversi harian dihitung per klik Konversi. Tamu dihitung di `localStorage` browser, jadi hitungannya hilang kalau data situs dihapus. Pengguna yang login dihitung dari tabel `riwayat`.
+- Kalau pengecekan batas gagal karena koneksi, konversi tetap diizinkan supaya pengguna tidak terkunci. Artinya batas bisa terlewat saat koneksi bermasalah.
 
 ## Sebelum rilis (TODO)
 - Kontak: email di halaman privasi dan kontak diambil dari env `EMAIL`. Kalau kosong, dipakai `novankaresa@students.amikom.ac.id`. Isi `SITE_URL` untuk sitemap, lalu build ulang.
-- Tes otomatis: tool browser belum punya tes di repo. Pengujian sejauh ini manual dengan Playwright (Chromium). Prioritas: audio (D) dan HEIC (B2).
+- Tes otomatis: `npm run check` dan `npm test` jalan di setiap PR. Keduanya hanya memeriksa daftar tool, angka README, dan logika Midtrans. Tes konversi tool browser belum ada; pengujian sejauh ini manual dengan Playwright (Chromium). Prioritas: audio (D) dan HEIC (B2).
 - SheetJS di `frontend/vendor/` masih 0.18.5, yang punya celah keamanan yang sudah diperbaiki di versi lebih baru. Upgrade, lalu tes ulang tool xlsx dan csv.
 - Uji beban, Sentry, wireframe/warna aksen final.
 - Iklan hanya di Fase 4 (slot `ad-slot` sudah ada di template, aktif dengan `ADS=1`).
