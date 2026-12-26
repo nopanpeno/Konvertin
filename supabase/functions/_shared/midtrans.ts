@@ -92,3 +92,12 @@ export function buildSnapPayload(input: {
   if (input.finishUrl) payload.callbacks = { finish: input.finishUrl };
   return payload;
 }
+
+// Batas pesanan yang masih pending per user dalam jendela waktu tertentu. Dipakai create-checkout
+// supaya satu akun tidak bisa membuat baris pending tanpa batas.
+export const PENDING_WINDOW_MINUTES = 60;
+export const MAX_PENDING_CHECKOUTS = 3;
+
+export function checkoutAllowed(pendingCount: number): boolean {
+  return Number.isInteger(pendingCount) && pendingCount >= 0 && pendingCount < MAX_PENDING_CHECKOUTS;
+}

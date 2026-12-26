@@ -18,6 +18,10 @@ jobs:
           SUPABASE_URL: ${{ vars.KONVERTIN_SUPABASE_URL }}
           SUPABASE_KEY: ${{ vars.KONVERTIN_SUPABASE_KEY }}
           SUPABASE_GOOGLE: ${{ vars.KONVERTIN_SUPABASE_GOOGLE }}
+      - name: Cek daftar tool dan angka README
+        run: npm run check
+      - name: Tes logika Midtrans
+        run: npm test
       - name: Verifikasi hasil build
         run: |
           test -f frontend/index.html

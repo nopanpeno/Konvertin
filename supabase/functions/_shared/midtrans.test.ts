@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { basicAuth, buildSnapPayload, mapTransaction, parseGrossAmount, safeEqual, snapBaseUrl, verifySignature } from "./midtrans.ts";
+import { basicAuth, buildSnapPayload, checkoutAllowed, MAX_PENDING_CHECKOUTS, mapTransaction, parseGrossAmount, safeEqual, snapBaseUrl, verifySignature } from "./midtrans.ts";
 
 const KEY = "SB-Mid-server-test-key";
 
@@ -71,4 +71,13 @@ test("buildSnapPayload memotong teks dan menambah callback hanya jika ada", () =
   assert.equal(withFinish.callbacks.finish, "https://x.example/profil.html#billing");
   const long = buildSnapPayload({ ...base, customerName: "n".repeat(90) }) as Record<string, any>;
   assert.equal(long.customer_details.first_name.length, 50);
+});
+
+test("checkoutAllowed menolak setelah batas pesanan pending tercapai", () => {
+  assert.equal(checkoutAllowed(0), true);
+  assert.equal(checkoutAllowed(MAX_PENDING_CHECKOUTS - 1), true);
+  assert.equal(checkoutAllowed(MAX_PENDING_CHECKOUTS), false);
+  assert.equal(checkoutAllowed(MAX_PENDING_CHECKOUTS + 5), false);
+  assert.equal(checkoutAllowed(-1), false);
+  assert.equal(checkoutAllowed(NaN), false);
 });
