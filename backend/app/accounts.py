@@ -181,17 +181,19 @@ def init() -> None:
             raise RuntimeError(f"At most {config.MAX_STAFF_ADMINS} subordinate admin accounts are allowed.")
         defaults = (
             ("free", "Free", "month", 0, 1, ["20 konversi per hari", f"Maks. {config.MAX_DOC_BYTES // 1048576} MB per file", "File sementara 1 jam"]),
-            ("premium_monthly", "Premium Bulanan", "month", 0, 1, ["Kuota 500 konversi per hari", "File hingga 100 MB", "Prioritas dukungan"]),
-            ("premium_yearly", "Premium Tahunan", "year", 0, 1, ["Kuota 500 konversi per hari", "File hingga 100 MB", "Prioritas dukungan"]),
+            ("premium_monthly", "Premium Bulanan", "month", 0, 1, ["Tanpa batas konversi harian", "File hingga 100 MB", "Prioritas dukungan"]),
+            ("premium_yearly", "Premium Tahunan", "year", 0, 1, ["Tanpa batas konversi harian", "File hingga 100 MB", "Prioritas dukungan"]),
         )
         for plan_id, name, interval, price, active, features in defaults:
             c.execute(
                 "INSERT OR IGNORE INTO plans(plan_id,name,interval,price,active,features,updated_at) VALUES(?,?,?,?,?,?,?)",
                 (plan_id, name, interval, price, active, json.dumps(features), now),
             )
+        # Premium tidak punya batas harian. Baris paket yang sudah ada ikut diperbarui.
+        c.execute("UPDATE plans SET features=REPLACE(features, ?, ?) WHERE features LIKE ?",
+                  ("Kuota 500 konversi per hari", "Tanpa batas konversi harian", "%Kuota 500 konversi per hari%"))
         for key, value in (
             ("free_daily_quota", "20"),
-            ("premium_daily_quota", "500"),
             ("free_max_file_mb", str(config.MAX_DOC_BYTES // 1048576)),
             ("premium_max_file_mb", "100"),
             ("max_pdf_pages", str(config.MAX_PDF_PAGES)),
@@ -508,7 +510,8 @@ def account_summary(user_id: int) -> dict:
     settings_map = settings()
     subscription = active_subscription(user_id)
     premium = subscription is not None
-    quota = int(settings_map.get("premium_daily_quota" if premium else "free_daily_quota", 500 if premium else 20))
+    # Premium tidak punya batas harian: daily_limit dan remaining_today bernilai None.
+    daily_limit = None if premium else int(settings_map.get("free_daily_quota", 20))
     max_mb = int(settings_map.get("premium_max_file_mb" if premium else "free_max_file_mb", config.MAX_DOC_BYTES // 1048576))
     day_start = time.time() - (time.time() % 86400)
     with _db() as c:
@@ -520,7 +523,9 @@ def account_summary(user_id: int) -> dict:
     return {
         "plan": plan,
         "subscription": dict(subscription) if subscription else None,
-        "quota": {"daily_limit": quota, "used_today": used, "remaining_today": max(0, quota - used), "max_file_mb": max_mb},
+        "quota": {"daily_limit": daily_limit, "used_today": used,
+                  "remaining_today": None if premium else max(0, daily_limit - used),
+                  "unlimited": premium, "max_file_mb": max_mb},
         "payments": [dict(r) for r in payment_rows],
         "payment_enabled": bool(config.MIDTRANS_SERVER_KEY and config.MIDTRANS_CLIENT_KEY),
     }

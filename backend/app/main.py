@@ -123,6 +123,8 @@ def _has_feature(tool_type: str) -> bool:
 def _quota(user) -> dict | None:
     if user is None:
         return None
+    if accounts.active_subscription(user["user_id"]) is not None:
+        return None  # Premium tidak punya batas harian.
     return accounts.account_summary(user["user_id"])["quota"]
 
 
@@ -656,7 +658,7 @@ async def admin_update_settings(request: Request):
     _same_origin(request)
     admin = _superadmin_user(request)
     data = await _body(request)
-    allowed = {"free_daily_quota", "premium_daily_quota", "free_max_file_mb", "premium_max_file_mb"}
+    allowed = {"free_daily_quota", "free_max_file_mb", "premium_max_file_mb"}
     if not data or any(key not in allowed for key in data):
         raise ConvertError("Pengaturan layanan tidak valid.")
     parsed = {}

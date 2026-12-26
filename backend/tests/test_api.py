@@ -746,3 +746,30 @@ def test_profile_saves_full_name_and_reports_registration_date(client, monkeypat
     assert client.get("/api/account").json()["profile"]["full_name"] == "Nopeno Tujuh"
     too_long = client.patch("/api/auth/profile", json={"display_name": "Nopeno", "full_name": "x" * 81})
     assert too_long.status_code == 400
+
+
+def test_premium_has_no_daily_quota_while_free_is_capped(client):
+    from app import accounts, main
+
+    free_id, error = accounts.create_user("free-quota@example.test", "user-password-2026", "Free Quota")
+    assert error is None
+    premium_id, error = accounts.create_user("premium-quota@example.test", "user-password-2026", "Premium Quota")
+    assert error is None
+    with accounts._db() as c:
+        for user_id in (free_id, premium_id):
+            c.execute("UPDATE users SET email_verified=1 WHERE user_id=?", (user_id,))
+        c.execute("""INSERT INTO subscriptions(user_id,plan_id,status,started_at,ends_at,created_at)
+            VALUES(?,'premium_monthly','active',?,?,?)""", (premium_id, time.time() - 3600, time.time() + 86400, time.time() - 3600))
+    for _ in range(25):
+        accounts.record_browser_usage(free_id, "jpg-ke-png")
+        accounts.record_browser_usage(premium_id, "jpg-ke-png")
+
+    free_quota = main._quota({"user_id": free_id})
+    assert free_quota["daily_limit"] == 20
+    assert free_quota["remaining_today"] == 0
+    assert main._quota({"user_id": premium_id}) is None
+
+    premium_quota = accounts.account_summary(premium_id)["quota"]
+    assert premium_quota["daily_limit"] is None
+    assert premium_quota["remaining_today"] is None
+    assert premium_quota["unlimited"] is True
