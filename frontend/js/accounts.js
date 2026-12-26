@@ -199,11 +199,15 @@
       var account = data.account, quota = account.quota, subscription = account.subscription;
       $("account-plan-name").textContent = account.plan ? account.plan.name : "Free";
       $("account-plan-status").textContent = subscription ? "Aktif sampai " + dateLabel(subscription.ends_at) : "Paket gratis";
-      $("account-quota-remaining").textContent = quota.remaining_today.toLocaleString("id-ID");
-      $("account-quota-detail").textContent = quota.used_today.toLocaleString("id-ID") + " dari " + quota.daily_limit.toLocaleString("id-ID") + " penggunaan hari ini";
+      var unlimited = quota.daily_limit === null;
+      $("account-quota-remaining").textContent = unlimited ? "Tanpa batas" : quota.remaining_today.toLocaleString("id-ID");
+      $("account-quota-detail").textContent = unlimited
+        ? quota.used_today.toLocaleString("id-ID") + " konversi hari ini"
+        : quota.used_today.toLocaleString("id-ID") + " dari " + quota.daily_limit.toLocaleString("id-ID") + " penggunaan hari ini";
       $("account-file-limit").textContent = quota.max_file_mb + " MB";
       var fill = $("quota-fill");
-      if (fill && quota.daily_limit > 0) {
+      if (fill && fill.parentNode) fill.parentNode.hidden = unlimited;
+      if (fill && !unlimited && quota.daily_limit > 0) {
         var percent = Math.min(100, Math.round(quota.used_today / quota.daily_limit * 100));
         fill.style.width = percent + "%";
         if (fill.parentNode) fill.parentNode.setAttribute("aria-valuenow", String(percent));

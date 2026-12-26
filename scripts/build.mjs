@@ -781,7 +781,6 @@ const accountPages = [
   <section id="admin-tools" class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">Konfigurasi layanan</p><h2>Konverter, format, dan batas</h2></div></div>
     <form id="limits-form" class="account-card limits-grid">
       <label>Kuota Free per hari<input name="free_daily_quota" type="number" min="1" max="100000" required></label>
-      <label>Kuota Premium per hari<input name="premium_daily_quota" type="number" min="1" max="100000" required></label>
       <label>Maksimum file Free (MB)<input name="free_max_file_mb" type="number" min="1" required></label>
       <label>Maksimum file Premium (MB)<input name="premium_max_file_mb" type="number" min="1" required></label>
       <p class="hint">Batas ukuran maksimum ini tidak dapat melewati limit server yang ditetapkan saat deployment. Batas halaman PDF adalah konfigurasi server.</p><button class="btn" type="submit">Simpan batas</button>

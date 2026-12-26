@@ -161,7 +161,7 @@
   function loadOperations() {
     request("/api/admin/operations").then(function (data) {
       var form = $("limits-form");
-      ["free_daily_quota", "premium_daily_quota", "free_max_file_mb", "premium_max_file_mb"].forEach(function (key) {
+      ["free_daily_quota", "free_max_file_mb", "premium_max_file_mb"].forEach(function (key) {
         form.elements[key].value = data.settings[key] || "";
       });
       form.elements.free_max_file_mb.max = data.limits.server_max_file_mb;
@@ -237,7 +237,7 @@
           ["Verifikasi email", user.email_verified ? "Terverifikasi" : "Belum terverifikasi"],
           ["Status akun", statusName(user.status)], ["Tanggal daftar", date(user.created_at)],
           ["Paket saat ini", account.plan ? account.plan.name : "Free"],
-          ["Kuota hari ini", number(account.quota.used_today) + " / " + number(account.quota.daily_limit)],
+          ["Kuota hari ini", account.quota.daily_limit === null ? number(account.quota.used_today) + " (tanpa batas)" : number(account.quota.used_today) + " / " + number(account.quota.daily_limit)],
           ["Maksimum ukuran file", number(account.quota.max_file_mb) + " MB"],
           ["Notifikasi email", data.preferences.email_notifications ? "Aktif" : "Nonaktif"]]
           .map(function (item) { return "<div><span>" + esc(item[0]) + "</span><strong>" + esc(item[1]) + "</strong></div>"; }).join("") +
@@ -312,7 +312,7 @@
     $("limits-form").addEventListener("submit", function (event) {
       event.preventDefault();
       var form = event.currentTarget, body = {};
-      ["free_daily_quota", "premium_daily_quota", "free_max_file_mb", "premium_max_file_mb"].forEach(function (key) {
+      ["free_daily_quota", "free_max_file_mb", "premium_max_file_mb"].forEach(function (key) {
         body[key] = Number(form.elements[key].value);
       });
       bindAction(form.querySelector("button[type=submit]"), function () {
