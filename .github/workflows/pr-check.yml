@@ -15,7 +15,6 @@ jobs:
       - name: Build situs untuk GitHub Pages
         run: npm run build:static
         env:
-          API_BASE: ${{ vars.KONVERTIN_API_BASE }}
           SUPABASE_URL: ${{ vars.KONVERTIN_SUPABASE_URL }}
           SUPABASE_KEY: ${{ vars.KONVERTIN_SUPABASE_KEY }}
           SUPABASE_GOOGLE: ${{ vars.KONVERTIN_SUPABASE_GOOGLE }}
@@ -48,5 +47,4 @@ jobs:
           test -s frontend/fonts/schibsted-grotesk-latin-wght-normal.woff2
           for f in $(find frontend -name '*.html'); do grep -q '</html>' "$f" || { echo "HTML rusak: $f"; exit 1; }; done
         env:
-          API_BASE: ${{ vars.KONVERTIN_API_BASE }}
           SUPABASE_URL: ${{ vars.KONVERTIN_SUPABASE_URL }}
