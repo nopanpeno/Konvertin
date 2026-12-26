@@ -291,7 +291,7 @@ const slot = (id, labels) => `<b class="slot" id="${id}">${labels.map((l, i) => 
 
 const index = layout({
   title: "Konvertin: Konverter Dokumen, Spreadsheet, Presentasi, Gambar, dan Audio",
-  desc: "Konversi file dokumen, spreadsheet, presentasi, gambar, dan audio di browser atau backend. File server dihapus otomatis.",
+  desc: "Konversi file dokumen, spreadsheet, presentasi, gambar, dan audio langsung di browser. File tidak diunggah ke server.",
   path: "/",
   body: `
 <section class="hero">
@@ -307,14 +307,14 @@ const index = layout({
           <b class="slot" id="swap-to">${toLabels.map((l, i) => `<span${i === 0 ? ' class="on"' : ""}>${l}</span>`).join("")}</b>
         </div>
       </div>
-      <p class="lead">${STATIC_MODE ? "Gambar, audio, dan dokumen dasar diproses di browser, jadi file tidak keluar dari perangkatmu. Tool yang butuh server belum aktif di versi ini." + (SB_UI ? " Masuk untuk menyimpan riwayat." : "") : ACCOUNT_UI ? "Gambar dan audio diproses di browser. Konversi Office, spreadsheet, dan presentasi tertentu diproses di server lalu file dihapus paling lama 1 jam setelah selesai. Pakai tanpa akun, atau masuk untuk menyimpan riwayat." : "Gambar dan audio diproses di browser; tool dokumen dan Office tertentu diunggah ke server lalu dihapus otomatis. Versi ini belum menyediakan akun atau riwayat."}</p>
+      <p class="lead">${STATIC_MODE ? "Semua tool diproses langsung di browser, jadi file tidak keluar dari perangkatmu." + (SB_UI ? " Masuk untuk menyimpan riwayat." : "") : ACCOUNT_UI ? "Semua tool diproses langsung di browser, jadi file tidak diunggah. Pakai tanpa akun, atau masuk untuk menyimpan riwayat." : "Semua tool diproses langsung di browser; file tidak diunggah. Versi ini belum menyediakan akun atau riwayat."}</p>
       <div class="hero-go">
         <a class="btn" href="#tool">Jelajahi semua tool <span aria-hidden="true">→</span></a>
         <a class="btn ghost" href="#cara-kerja">Lihat cara kerja</a>
       </div>
       <ul class="hero-highlights" aria-label="Keunggulan Konvertin">
         <li><span aria-hidden="true">✓</span> Tanpa instalasi</li>
-        <li><span aria-hidden="true">✓</span> File server dihapus otomatis</li>
+        <li><span aria-hidden="true">✓</span> File tidak diunggah ke server</li>
       </ul>
     </div>
     <div class="hero-visual" aria-hidden="true">
@@ -406,9 +406,9 @@ ${catBlocks}
       </div>
     </div>
     <div class="cols privacy-cards">
-      <div><span class="privacy-index">A / LOKAL</span><h3>Di browser</h3><p>Gambar, audio, dan beberapa tool PDF diproses langsung di perangkat. File tidak diunggah ke server.</p><span class="privacy-status"><i></i> Tetap di perangkat</span></div>
-      <div><span class="privacy-index">B / SERVER</span><h3>Di server</h3><p>Konversi Office dan spreadsheet tertentu diproses server. Nama file diacak selama proses.</p><span class="privacy-status"><i></i> Pemrosesan sementara</span></div>
-      <div><span class="privacy-index">C / RETENSI</span><h3>Dihapus otomatis</h3><p>File hasil di server dihapus otomatis paling lama satu jam setelah konversi selesai.</p><span class="privacy-status"><i></i> Maks. 1 jam</span></div>
+      <div><span class="privacy-index">A / LOKAL</span><h3>Di browser</h3><p>Semua tool, termasuk dokumen, spreadsheet, presentasi, gambar, audio, dan video, diproses langsung di perangkatmu. File tidak diunggah ke server.</p><span class="privacy-status"><i></i> Tetap di perangkat</span></div>
+      <div><span class="privacy-index">B / UNGGAH</span><h3>Tidak diunggah</h3><p>Tidak ada tool yang mengirim file ke server. Hasil langsung diunduh dari perangkatmu.</p><span class="privacy-status"><i></i> Tanpa unggahan</span></div>
+      <div><span class="privacy-index">C / RIWAYAT</span><h3>Hanya jenis tool</h3><p>Jika masuk, riwayat mencatat jenis tool dan waktu, bukan nama atau isi file.</p><span class="privacy-status"><i></i> Tanpa file</span></div>
     </div>
   </div>
 </section>
@@ -434,7 +434,7 @@ ${catBlocks}
       </tbody>
     </table>
     </div>
-    ${SB_UI ? '<p class="muted">Untuk tool yang berjalan di browser, paket Premium tanpa batas ukuran dan durasi. Tool server tetap mengikuti batas di atas.</p>' : ""}
+    ${SB_UI ? '<p class="muted">Untuk tool yang berjalan di browser, paket Premium tanpa batas ukuran dan durasi.</p>' : ""}
   </div>
 </section>
 
@@ -449,7 +449,7 @@ ${catBlocks}
       <a class="faq-contact" href="./kontak.html">Butuh bantuan? <span aria-hidden="true">↗</span></a>
     </div>
     <div class="faq-list">
-    <details><summary>Apakah file saya diunggah?</summary><p>Tergantung tool. Gambar dan audio diproses di browser, jadi tidak diunggah. Konversi dokumen dan kompres PDF, Word, PowerPoint berjalan di server, dan file dihapus otomatis paling lama 1 jam setelah selesai.</p></details>
+    <details><summary>Apakah file saya diunggah?</summary><p>Tidak. Semua tool diproses di browser kamu, jadi file tidak diunggah ke server. Yang dikirim ke server hanya data akun, riwayat jenis tool, dan pembayaran.</p></details>
     <details><summary>Kenapa hasil PDF ke Word layoutnya berubah?</summary><p>PDF menyimpan posisi tiap huruf, bukan struktur paragraf. Mengubahnya ke Word berarti menebak struktur itu, dan tebakan tidak selalu tepat. Tabel rumit dan kolom ganda paling sering bergeser.</p></details>
     <details><summary>Bisa untuk PDF hasil scan?</summary><p>Belum. PDF hasil scan berisi gambar, jadi butuh OCR untuk jadi teks. OCR belum ada di versi ini.</p></details>
     <details><summary>Kenapa konversi audio mengunduh file besar dulu?</summary><p>Mesin konversi audio (sekitar 30 MB) dimuat sekali supaya audio bisa diproses di browser. Setelah itu disimpan oleh browser.</p></details>
@@ -892,7 +892,7 @@ const sbPages = [
     <section class="account-card profile-privacy">
       <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">${icon("shield")}</span><div><h2>Privasi file</h2><p class="muted">File konversimu tetap milikmu.</p></div></div>
       <div class="privacy-highlight"><span aria-hidden="true">✓</span><strong>Riwayat hanya mencatat metadata</strong></div>
-      <p>Riwayat akun menyimpan jenis tool dan waktu, bukan file. Tool browser memproses file di perangkat; tool server mengikuti kebijakan penghapusan file.</p>
+      <p>Riwayat akun menyimpan jenis tool dan waktu, bukan file. Semua tool memproses file di perangkat.</p>
       <a class="text-link" href="./privasi.html">Baca kebijakan privasi <span aria-hidden="true">→</span></a>
     </section>
   </div>
@@ -999,7 +999,7 @@ if (SB_UI) for (const [path, title, body] of sbPages) {
 // live: true hanya untuk benefit yang sudah dijalankan kode. Selebihnya "Segera" sampai logikanya dibuat.
 const PREMIUM_BENEFITS = [
   { title: "Tanpa iklan", icon: "ban", desc: "Iklan di halaman tool tidak tampil selama paket aktif.", live: true },
-  { title: "Tanpa batas ukuran file", icon: "upload", desc: "Berlaku untuk tool yang berjalan di browser, termasuk durasi audio dan video. Tool server tetap mengikuti batas di beranda.", live: true },
+  { title: "Tanpa batas ukuran file", icon: "upload", desc: "Berlaku untuk tool yang berjalan di browser, termasuk durasi audio dan video.", live: true },
   { title: "Tanpa batas konversi", icon: "zap", desc: "Paket gratis dibatasi 20 konversi per hari. Premium tidak punya batas harian.", live: true },
   { title: "Perpanjang tanpa hangus", icon: "refresh", desc: "Perpanjangan dihitung dari sisa masa aktif, jadi hari yang belum terpakai tetap berlaku.", live: true },
 ];
@@ -1037,17 +1037,16 @@ if (SB_UI) write("harga.html", layout({
 else if (existsSync(join(root, "harga.html"))) unlinkSync(join(root, "harga.html"));
 
 write("privasi.html", layout({
-  title: "Kebijakan Privasi | Konvertin", desc: "Apa yang diproses di browser, apa yang lewat server, dan kapan file dihapus.", path: "/privasi.html",
+  title: "Kebijakan Privasi | Konvertin", desc: "Apa yang diproses di browser, apa yang dicatat di server, dan apa yang tidak dikirim.", path: "/privasi.html",
   body: `<div class="wrap prose">
 <h1>${icon("shield")}Kebijakan privasi</h1>
 <p class="muted">Terakhir diubah 15 Oktober 2026. Tinjau ulang sebelum rilis publik, terutama bagian iklan dan cookie.</p>
 <h2 class="sec-h">${icon("devices")}Yang diproses di browser</h2>
-<p>Konversi gambar, kompres gambar, ubah ukuran gambar, upscale gambar, konversi audio, gabung PDF, pisah PDF, dan gambar ke PDF berjalan sepenuhnya di browser kamu. File tidak dikirim ke server kami. ${FFMPEG_NOTE}</p>
-<h2 class="sec-h">${icon("upload")}${STATIC_MODE ? "Privasi versi GitHub Pages" : "Yang lewat server"}</h2>
-<p>${STATIC_MODE ? "Versi GitHub Pages ini hanya menyediakan tool yang berjalan di browser. Tool yang memerlukan server belum aktif." : "Konversi Office, spreadsheet CSV/XLSX, dan kompres dokumen tertentu membutuhkan server. File kamu diunggah, diproses di wadah terisolasi tanpa akses internet, dan hasilnya tersedia untuk kamu unduh."}</p>
+<p>Semua tool Konvertin, termasuk konversi dokumen, spreadsheet, presentasi, gambar, audio, dan video, berjalan sepenuhnya di browser kamu. File tidak dikirim ke server kami. ${FFMPEG_NOTE}</p>
+<h2 class="sec-h">${icon("upload")}${STATIC_MODE ? "Privasi versi GitHub Pages" : "Yang dikirim ke server"}</h2>
+<p>${STATIC_MODE ? "Versi GitHub Pages ini hanya menyediakan tool yang berjalan di browser." : "Tidak ada tool yang mengirim file ke server. Data yang sampai ke server hanya akun, riwayat jenis tool, dan pembayaran."}</p>
 ${!STATIC_MODE ? `<ul>
-<li>File input dan hasil dihapus otomatis paling lama 1 jam setelah selesai.</li>
-<li>Nama file di penyimpanan diacak.</li>
+<li>File dan nama file tidak dikirim ke server.</li>
 <li>Kami tidak membaca isi file, dan isi file tidak dicatat di log.</li>
 <li>Kami mencatat jenis konversi, status, dan waktu. Alamat IP dipakai sementara di memori untuk pembatasan laju dan tidak disimpan di database.</li>
 </ul>` : `<p>Tool browser memproses file di perangkatmu. File tidak dikirim ke server Konvertin.</p>`}
@@ -1067,11 +1066,10 @@ write("tentang.html", layout({
 <h1>${icon("book")}Tentang Konvertin</h1>
 <p>Konvertin adalah konverter file berbahasa Indonesia untuk pekerjaan sehari-hari: mengubah format gambar dan audio, memperkecil ukuran gambar, serta mengubah dokumen PDF, Word, PowerPoint, dan Excel.</p>
 <h2 class="sec-h">${icon("star")}Kenapa dibuat</h2>
-<p>${ACCOUNT_UI ? "Konvertin bisa dipakai tanpa akun, dan sebisa mungkin file tidak meninggalkan perangkatmu. Akun opsional menyimpan riwayat metadata konversi, bukan file." : SB_UI ? "Versi ini memakai tool browser. Akun opsional lewat Supabase menyimpan riwayat metadata konversi, bukan file." : STATIC_MODE ? "Versi GitHub Pages ini memakai tool browser dan tidak menyediakan akun. File yang diproses tool browser tidak diunggah ke server." : "Gambar dan audio diproses di browser; dokumen dikirim ke backend untuk diproses. Versi ini belum menyediakan akun."}</p>
+<p>${ACCOUNT_UI ? "Konvertin bisa dipakai tanpa akun, dan sebisa mungkin file tidak meninggalkan perangkatmu. Akun opsional menyimpan riwayat metadata konversi, bukan file." : SB_UI ? "Versi ini memakai tool browser. Akun opsional lewat Supabase menyimpan riwayat metadata konversi, bukan file." : STATIC_MODE ? "Versi GitHub Pages ini memakai tool browser dan tidak menyediakan akun. File yang diproses tool browser tidak diunggah ke server." : "Semua tool diproses di browser; file tidak diunggah ke server. Versi ini belum menyediakan akun."}</p>
 <h2 class="sec-h">${icon("sliders")}Cara kerjanya</h2>
 <ul>
-<li><b>Gambar dan audio</b> diproses di browser. File tidak diunggah ke server kami.</li>
-<li><b>Dokumen</b> membutuhkan server. Jika backend tersedia, file diproses di wadah terisolasi dan dihapus otomatis paling lama 1 jam setelah selesai.</li>
+<li><b>Semua tool</b> diproses di browser. File tidak diunggah ke server kami.</li>
 </ul>
 <p>Rincian lengkap ada di <a href="./privasi.html">kebijakan privasi</a>.</p>
 <h2 class="sec-h">${icon("user")}Pembuat</h2>
@@ -1107,7 +1105,7 @@ write("bantuan.html", layout({
 <h2 class="sec-h">${icon("book")}Topik</h2>
 <ul class="help-grid">
 <li><a class="help-card" href="./cara-kerja.html">${icon("sliders")}<span><strong>Cara kerja konversi</strong><small>Dari memilih tool sampai mengunduh hasil.</small></span></a></li>
-<li><a class="help-card" href="./privasi-file.html">${icon("shield")}<span><strong>Privasi file</strong><small>File yang diproses di browser dan yang lewat server.</small></span></a></li>
+<li><a class="help-card" href="./privasi-file.html">${icon("shield")}<span><strong>Privasi file</strong><small>Cara file diproses dan apa yang tidak dikirim ke server.</small></span></a></li>
 <li><a class="help-card" href="./faq.html">${icon("help")}<span><strong>Pertanyaan umum</strong><small>Format, batas file, dan kualitas hasil.</small></span></a></li>
 <li><a class="help-card" href="./kontak.html">${icon("mail")}<span><strong>Kontak</strong><small>Laporan masalah atau saran tool baru.</small></span></a></li>
 </ul>
@@ -1120,13 +1118,13 @@ write("cara-kerja.html", layout({
   title: "Cara kerja | Konvertin", desc: "Empat langkah memakai Konvertin, dan apa yang perlu diperhatikan sebelum mulai.", path: "/cara-kerja.html",
   body: `<div class="wrap prose">
 <h1>Cara kerja</h1>
-<p>Alurnya sederhana. Tool browser bekerja di perangkatmu, tanpa antrean di server.</p>
+<p>Alurnya sederhana. Semua tool bekerja di perangkatmu, tanpa antrean di server.</p>
 <h2>Empat langkah</h2>
 <ol>
 <li><b>Pilih tool.</b> Cari berdasarkan format di <a href="./#tool">daftar tool</a>. Tool yang bertanda Segera belum aktif di versi ini.</li>
 <li><b>Masukkan file.</b> Pilih file dari perangkat. Maksimal 10 file per proses. Batas ukuran tiap tool tertera di halamannya.</li>
 <li><b>Atur dan konversi.</b> Pilih format tujuan atau pengaturan lain yang tersedia, lalu klik konversi. Biarkan tab terbuka sampai proses selesai.</li>
-<li><b>Periksa dan unduh.</b> Periksa hasilnya, lalu unduh. Hasil tool browser tidak disimpan, jadi unduh sebelum menutup halaman.</li>
+<li><b>Periksa dan unduh.</b> Periksa hasilnya, lalu unduh. Hasil tidak disimpan, jadi unduh sebelum menutup halaman.</li>
 </ol>
 <h2>Sebelum mulai</h2>
 <ul>
@@ -1140,19 +1138,17 @@ write("cara-kerja.html", layout({
 }));
 
 write("privasi-file.html", layout({
-  title: "Privasi file | Konvertin", desc: "File mana yang diproses di browser, mana yang lewat server, dan kapan dihapus.", path: "/privasi-file.html",
+  title: "Privasi file | Konvertin", desc: "Bagaimana file diproses di browser dan apa yang tidak dikirim ke server.", path: "/privasi-file.html",
   body: `<div class="wrap prose">
 <h1>Privasi file</h1>
-<p>Ada dua jalur pemrosesan. Tool browser tidak mengirim file ke server. Tool server mengunggah file, lalu menghapusnya setelah selesai.</p>
-<h2>Tool browser</h2>
-<p>Gambar, audio, dokumen, spreadsheet, data, subtitle, dan peta diproses di perangkatmu. File sumber tidak dikirim ke server Konvertin. Mesin audio dan upscale gambar dimuat dari situs ini saat pertama dipakai.</p>
-<h2>Tool server</h2>
-<p>Tool yang memakai server mengunggah file ke backend Konvertin. File input dan hasil dihapus paling lama 1 jam setelah selesai. Nama file di penyimpanan diacak, dan isi file tidak dicatat di log. Di versi GitHub Pages, tool ini bertanda Segera sampai server tersedia.</p>
+<p>Semua tool Konvertin memproses file di perangkatmu. Tidak ada tool yang mengirim file ke server.</p>
+<h2>Semua tool</h2>
+<p>Gambar, audio, video, dokumen, spreadsheet, data, subtitle, dan peta diproses di perangkatmu. File sumber tidak dikirim ke server Konvertin. Mesin audio dan upscale gambar dimuat dari situs ini saat pertama dipakai.</p>
 <h2>Akun dan riwayat</h2>
 <p>Di versi dengan akun, riwayat hanya mencatat metadata: nama file, tool, format, ukuran, dan waktu. Isi file tidak disimpan di riwayat. Data riwayat dihapus setelah 365 hari.</p>
 <h2>Kendali di tanganmu</h2>
 <ul>
-<li>Tool browser tidak mengirim apa pun ke server, jadi tidak ada yang perlu dihapus dari server.</li>
+<li>Karena file tidak dikirim ke server, tidak ada file yang perlu dihapus dari server.</li>
 <li>Di versi dengan akun, menghapus akun menghapus identitas, riwayat, tiket bantuan, dan file akun. Catatan transaksi tetap ada tanpa identitas pribadi.</li>
 </ul>
 <p>Baca juga <a href="./privasi.html">kebijakan privasi</a> lengkap.</p>
@@ -1167,7 +1163,7 @@ write("faq.html", layout({
 <h2>Apakah harus membuat akun?</h2>
 <p>Tidak. Semua tool bisa dipakai tanpa akun. Di versi dengan akun, akun hanya menambah riwayat metadata.</p>
 <h2>Apakah file saya dikirim ke server?</h2>
-<p>Tool browser tidak. File diproses di perangkatmu. Tool yang memakai server mengunggah file dan menghapusnya paling lama 1 jam setelah selesai. Rincian ada di <a href="./privasi-file.html">privasi file</a>.</p>
+<p>Tidak. Semua tool memproses file di perangkatmu. Rincian ada di <a href="./privasi-file.html">privasi file</a>.</p>
 <h2>Format apa yang didukung?</h2>
 <p>Setiap tool punya daftar format masuk sendiri. Cek daftar itu di halaman tool. Label Segera berarti tool belum aktif di versi ini.</p>
 <h2>Berapa batas file dan jumlah prosesnya?</h2>
@@ -1179,7 +1175,7 @@ write("faq.html", layout({
 <h2>Kenapa hasil kompresi tidak lebih kecil?</h2>
 <p>File yang sudah efisien mungkin tidak menyusut. PNG bersifat lossless. Kompres DOCX dan PPTX hanya memperkecil gambar JPG dan PNG di dalamnya, jadi file tanpa gambar hampir tidak berubah.</p>
 <h2>Bagaimana mengunduh ulang hasil?</h2>
-<p>Hasil tool browser tidak disimpan. Unduh sebelum menutup halaman. Hasil tool server tersedia selama 1 jam setelah selesai.</p>
+<p>Hasil tidak disimpan di server. Unduh sebelum menutup halaman.</p>
 <h2>Ke mana melaporkan konversi yang gagal?</h2>
 <p>Buka <a href="./kontak.html">halaman kontak</a>. Sebutkan nama tool, format, ukuran file, browser, dan pesan kesalahan. Jangan kirim dokumen pribadi atau rahasia.</p>
 </div>`,
