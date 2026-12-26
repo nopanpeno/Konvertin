@@ -108,7 +108,7 @@ Batas ini ditegakkan oleh aplikasi di browser, bukan oleh server. File diproses 
 - Kalau pengecekan batas gagal karena koneksi, konversi tetap diizinkan supaya pengguna tidak terkunci. Artinya batas bisa terlewat saat koneksi bermasalah.
 
 ## Sebelum rilis (TODO)
-- Kontak: set env `EMAIL` saat build ke alamat resmi. Tanpa `EMAIL`, halaman privasi memakai teks umum tanpa alamat. Isi `SITE_URL` untuk sitemap, lalu build ulang.
+- Kontak: email di halaman privasi dan kontak diambil dari env `EMAIL`. Kalau kosong, dipakai `novankaresa@students.amikom.ac.id`. Isi `SITE_URL` untuk sitemap, lalu build ulang.
 - Tes otomatis: `npm run check` dan `npm test` jalan di setiap PR. Keduanya hanya memeriksa daftar tool, angka README, dan logika Midtrans. Tes konversi tool browser belum ada; pengujian sejauh ini manual dengan Playwright (Chromium). Prioritas: audio (D) dan HEIC (B2).
 - SheetJS di `frontend/vendor/` masih 0.18.5, yang punya celah keamanan yang sudah diperbaiki di versi lebih baru. Upgrade, lalu tes ulang tool xlsx dan csv.
 - Uji beban, Sentry, wireframe/warna aksen final.

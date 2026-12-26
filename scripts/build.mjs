@@ -1,7 +1,7 @@
 // Bangun halaman statis dari tools.json.
 // Pakai: node scripts/build.mjs
 // Output: frontend/. API_BASE="/" mengaktifkan tool server dan UI akun satu origin; kosong = build GitHub Pages tanpa UI akun dan tool server berlabel Segera.
-// Env opsional lain: API_BASE (URL backend), ADS=1 + ADSENSE_ID + ADSENSE_SLOT (iklan), SITE_URL (untuk sitemap), EMAIL (email kontak asli; kosong = halaman privasi tanpa alamat)
+// Env opsional lain: API_BASE (URL backend), ADS=1 + ADSENSE_ID + ADSENSE_SLOT (iklan), SITE_URL (untuk sitemap), EMAIL (email kontak; default novankaresa@students.amikom.ac.id)
 // FFMPEG_CORE_BASE: URL unduhan mesin audio. Kosong/tidak diisi = pakai salinan lokal di vendor/ffmpeg-core/ (tanpa CDN pihak ketiga).
 import { readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -93,7 +93,7 @@ if (SB_UI) {
 }
 const ADS = process.env.ADS === "1";
 const SITE_URL = (process.env.SITE_URL || "").replace(/\/$/, "");
-const EMAIL = process.env.EMAIL || "";
+const EMAIL = process.env.EMAIL || "novankaresa@students.amikom.ac.id";
 // AdSense: ADS=1 + ADSENSE_ID (ca-pub-...) memuat skrip dan menulis ads.txt. ADSENSE_SLOT (angka) menampilkan satu unit iklan di bawah daftar file.
 // Catatan: sebelum iklan benar-benar hidup untuk pengunjung EEA/UK, pasang banner persetujuan cookie.
 const ADSENSE_ID = /^ca-pub-\d+$/.test(process.env.ADSENSE_ID || "") ? process.env.ADSENSE_ID : "";
