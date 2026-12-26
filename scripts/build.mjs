@@ -454,7 +454,7 @@ ${catBlocks}
     <details><summary>Bisa untuk PDF hasil scan?</summary><p>Belum. PDF hasil scan berisi gambar, jadi butuh OCR untuk jadi teks. OCR belum ada di versi ini.</p></details>
     <details><summary>Kenapa konversi audio mengunduh file besar dulu?</summary><p>Mesin konversi audio (sekitar 30 MB) dimuat sekali supaya audio bisa diproses di browser. Setelah itu disimpan oleh browser.</p></details>
     <details><summary>Kenapa kompres PNG hematnya kecil?</summary><p>PNG menyimpan gambar tanpa kehilangan data. Untuk hemat lebih besar, ubah ke WEBP atau JPG, atau kecilkan resolusinya.</p></details>
-    <details><summary>Apakah ada batas jumlah konversi?</summary><p>Tool di browser tidak dibatasi. Tool server dibatasi sekitar 20 proses per jam per alamat IP untuk mencegah penyalahgunaan.</p></details>
+    <details><summary>Apakah ada batas jumlah konversi?</summary><p>Paket gratis dibatasi 20 konversi per hari. Untuk paket berbayar, lihat halaman harga.</p></details>
     </div>
   </div>
 </section>`,
@@ -1040,7 +1040,7 @@ write("privasi.html", layout({
   title: "Kebijakan Privasi | Konvertin", desc: "Apa yang diproses di browser, apa yang dicatat di server, dan apa yang tidak dikirim.", path: "/privasi.html",
   body: `<div class="wrap prose">
 <h1>${icon("shield")}Kebijakan privasi</h1>
-<p class="muted">Terakhir diubah 15 Oktober 2026. Tinjau ulang sebelum rilis publik, terutama bagian iklan dan cookie.</p>
+<p class="muted">Terakhir diubah 26 Desember 2026. Tinjau ulang sebelum rilis publik, terutama bagian iklan dan cookie.</p>
 <h2 class="sec-h">${icon("devices")}Yang diproses di browser</h2>
 <p>Semua tool Konvertin, termasuk konversi dokumen, spreadsheet, presentasi, gambar, audio, dan video, berjalan sepenuhnya di browser kamu. File tidak dikirim ke server kami. ${FFMPEG_NOTE}</p>
 <h2 class="sec-h">${icon("upload")}${STATIC_MODE ? "Privasi versi GitHub Pages" : "Yang dikirim ke server"}</h2>
@@ -1051,7 +1051,7 @@ ${!STATIC_MODE ? `<ul>
 <li>Kami mencatat jenis konversi, status, dan waktu. Alamat IP dipakai sementara di memori untuk pembatasan laju dan tidak disimpan di database.</li>
 </ul>` : `<p>Tool browser memproses file di perangkatmu. File tidak dikirim ke server Konvertin.</p>`}
 <h2 class="sec-h">${icon("user")}Akun</h2>
-${ACCOUNT_UI ? `<p>Kamu dapat memakai tool tanpa akun. Sistem mencatat jumlah konversi browser dan server secara agregat, termasuk penggunaan tanpa akun. Jika mendaftar, kami menyimpan email, nama tampilan, dan hash password untuk mengelola akun. Sesi masuk disimpan dalam cookie HttpOnly. Untuk akun login, riwayat mencatat jenis tool, sumber proses (browser/server), status, dan waktu; nama file serta isi file tidak dicatat. Riwayat disimpan sampai 1 tahun. File hasil tetap dihapus otomatis paling lama 1 jam setelah selesai.</p>
+${ACCOUNT_UI ? `<p>Kamu dapat memakai tool tanpa akun. Sistem mencatat jumlah konversi secara agregat, termasuk penggunaan tanpa akun. Jika mendaftar, kami menyimpan email, nama tampilan, dan hash password untuk mengelola akun. Sesi masuk disimpan dalam cookie HttpOnly. Untuk akun login, riwayat mencatat jenis tool, status, dan waktu; nama file serta isi file tidak dicatat. Riwayat disimpan sampai 1 tahun. File hasil tetap dihapus otomatis paling lama 1 jam setelah selesai.</p>
 <p>Admin hanya dapat melihat jumlah penggunaan agregat per hari dan jenis tool, tanpa akses ke file atau riwayat per pengguna.</p>` : SB_UI ? `<p>Kamu dapat memakai tool tanpa akun. Jika mendaftar, email, nama tampilan, dan hash password disimpan oleh Supabase untuk mengelola akun. Untuk akun login, riwayat mencatat jenis tool dan waktu konversi di browser; nama file serta isi file tidak dicatat. Jika berlangganan, Supabase menyimpan paket, nominal, dan status pembayaran. Data kartu diproses langsung oleh Midtrans.</p>` : `<p>Fitur akun, riwayat, dan dashboard admin belum tersedia di situs GitHub Pages ini.</p>`}
 <h2 class="sec-h">${icon("lock")}Iklan dan cookie</h2>
 <p>Situs ini direncanakan menampilkan iklan lewat Google AdSense. Saat iklan aktif, Google dapat memakai cookie untuk menampilkan iklan, dan kami akan menampilkan banner persetujuan cookie. Bagian ini harus diperbarui saat iklan dipasang.</p>
