@@ -151,7 +151,7 @@
     function render() {
       request("/api/history").then(function (data) {
         if (!data.history.length) {
-          list.innerHTML = "<p>Belum ada riwayat. Setelah konversi, aktivitas akan muncul di sini.</p>";
+          list.innerHTML = "<p>Belum ada riwayat. <a href=\"./index.html#tool\">Mulai konversi</a>, aktivitasmu akan muncul di sini.</p>";
           return;
         }
         list.innerHTML = "<div class=\"table-scroll\"><table><thead><tr><th>Tool</th><th>Diproses di</th><th>Status</th><th>Waktu</th><th>Hasil &amp; tindakan</th></tr></thead><tbody>" +
