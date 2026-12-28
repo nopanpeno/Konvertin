@@ -19,7 +19,7 @@
   }
   function errorText(error) {
     var m = (error && error.message) || "";
-    if (/invalid login credentials/i.test(m)) return "Email atau password salah.";
+    if (/invalid login credentials/i.test(m)) return "Email atau password belum cocok. Cek lagi, atau daftar kalau belum punya akun.";
     if (/email not confirmed/i.test(m)) return "Email belum dikonfirmasi. Cek inbox kamu.";
     if (/already registered/i.test(m)) return "Email ini sudah terdaftar. Coba masuk.";
     if (/rate limit/i.test(m)) return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
@@ -147,6 +147,66 @@
     });
   };
 
+  // Validasi form akun saat field ditinggalkan (blur), pesan hilang begitu field diedit.
+  // Submit tetap dicegat kalau masih ada field yang salah, dan fokus pindah ke field pertama yang salah.
+  var FIELD_SELECTOR = "input[name], select[name], textarea[name]";
+  function fieldMessage(field) {
+    var v = field.validity;
+    if (!field.willValidate || v.valid) return "";
+    if (v.valueMissing) return "Kolom ini belum diisi. Isi dulu sebelum lanjut.";
+    if (v.typeMismatch && field.type === "email") return "Format email belum sesuai, contoh: nama@email.com.";
+    if (v.tooShort) return "Minimal " + field.minLength + " karakter. Sekarang " + field.value.length + ".";
+    if (v.tooLong) return "Maksimal " + field.maxLength + " karakter.";
+    return "Periksa lagi isi kolom ini.";
+  }
+  function fieldErrorNode(form, field, create) {
+    var id = (form.id || "form") + "-" + field.name + "-error";
+    var node = document.getElementById(id);
+    if (!node && create) {
+      node = el("span", null, "field-error");
+      node.id = id;
+      (field.closest("label") || field).insertAdjacentElement("afterend", node);
+    }
+    return node;
+  }
+  function clearFieldError(form, field) {
+    var node = fieldErrorNode(form, field, false);
+    if (node) node.remove();
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
+  }
+  function checkField(form, field) {
+    var message = fieldMessage(field);
+    if (!message) { clearFieldError(form, field); return true; }
+    var node = fieldErrorNode(form, field, true);
+    node.textContent = message;
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", node.id);
+    return false;
+  }
+  function initFieldValidation() {
+    document.querySelectorAll("#login-form, #register-form, #verification-resend-form, #password-form").forEach(function (form) {
+      var fields = Array.prototype.filter.call(form.querySelectorAll(FIELD_SELECTOR), function (field) {
+        return field.type !== "hidden";
+      });
+      fields.forEach(function (field) {
+        field.addEventListener("blur", function () { checkField(form, field); });
+        field.addEventListener("input", function () { clearFieldError(form, field); });
+      });
+      form.addEventListener("submit", function (event) {
+        var firstBad = null;
+        fields.forEach(function (field) {
+          if (!checkField(form, field) && !firstBad) firstBad = field;
+        });
+        if (firstBad) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          firstBad.focus();
+        }
+      }, true);
+    });
+  }
+
   function bindForm(id, action) {
     var form = $(id);
     if (!form) return;
@@ -162,6 +222,7 @@
   }
 
   function initForms() {
+    initFieldValidation();
     bindForm("login-form", function (data) {
       return sb.auth.signInWithPassword({ email: data.get("email"), password: data.get("password") })
         .then(function (result) {
