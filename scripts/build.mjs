@@ -1116,16 +1116,16 @@ write("bantuan.html", layout({
 write("cara-kerja.html", layout({
   title: "Cara kerja | Konvertin", desc: "Empat langkah memakai Konvertin, dan apa yang perlu diperhatikan sebelum mulai.", path: "/cara-kerja.html",
   body: `<div class="wrap prose">
-<h1>Cara kerja</h1>
+<h1>${icon("sliders")}Cara kerja</h1>
 <p>Alurnya sederhana. Semua tool bekerja di perangkatmu, tanpa antrean di server.</p>
-<h2>Empat langkah</h2>
+<h2 class="sec-h">${icon("file")}Empat langkah</h2>
 <ol>
 <li><b>Pilih tool.</b> Cari berdasarkan format di <a href="./#tool">daftar tool</a>. Tool yang bertanda Segera belum aktif di versi ini.</li>
 <li><b>Masukkan file.</b> Pilih file dari perangkat. Maksimal 10 file per proses. Batas ukuran tiap tool tertera di halamannya.</li>
 <li><b>Atur dan konversi.</b> Pilih format tujuan atau pengaturan lain yang tersedia, lalu klik konversi. Biarkan tab terbuka sampai proses selesai.</li>
 <li><b>Periksa dan unduh.</b> Periksa hasilnya, lalu unduh. Hasil tidak disimpan, jadi unduh sebelum menutup halaman.</li>
 </ol>
-<h2>Sebelum mulai</h2>
+<h2 class="sec-h">${icon("check")}Sebelum mulai</h2>
 <ul>
 <li>Pastikan format file sesuai daftar yang diterima tool.</li>
 <li>Mesin audio dimuat sekitar 30 MB pada pemakaian pertama. Mesin upscale gambar sekitar 3 MB.</li>
@@ -1139,13 +1139,13 @@ write("cara-kerja.html", layout({
 write("privasi-file.html", layout({
   title: "Privasi file | Konvertin", desc: "Bagaimana file diproses di browser dan apa yang tidak dikirim ke server.", path: "/privasi-file.html",
   body: `<div class="wrap prose">
-<h1>Privasi file</h1>
+<h1>${icon("shield")}Privasi file</h1>
 <p>Semua tool Konvertin memproses file di perangkatmu. Tidak ada tool yang mengirim file ke server.</p>
-<h2>Semua tool</h2>
+<h2 class="sec-h">${icon("grid")}Semua tool</h2>
 <p>Gambar, audio, video, dokumen, spreadsheet, data, subtitle, dan peta diproses di perangkatmu. File sumber tidak dikirim ke server Konvertin. Mesin audio dan upscale gambar dimuat dari situs ini saat pertama dipakai.</p>
-<h2>Akun dan riwayat</h2>
+<h2 class="sec-h">${icon("history")}Akun dan riwayat</h2>
 <p>Di versi dengan akun, riwayat hanya mencatat metadata: nama file, tool, format, ukuran, dan waktu. Isi file tidak disimpan di riwayat. Data riwayat dihapus setelah 365 hari.</p>
-<h2>Kendali di tanganmu</h2>
+<h2 class="sec-h">${icon("key")}Kendali di tanganmu</h2>
 <ul>
 <li>Karena file tidak dikirim ke server, tidak ada file yang perlu dihapus dari server.</li>
 <li>Di versi dengan akun, menghapus akun menghapus identitas, riwayat, tiket bantuan, dan file akun. Catatan transaksi tetap ada tanpa identitas pribadi.</li>
@@ -1157,25 +1157,25 @@ write("privasi-file.html", layout({
 write("faq.html", layout({
   title: "Pertanyaan umum | Konvertin", desc: "Jawaban singkat soal akun, pengiriman file, format, batas, dan hasil konversi.", path: "/faq.html",
   body: `<div class="wrap prose">
-<h1>Pertanyaan umum</h1>
+<h1>${icon("help")}Pertanyaan umum</h1>
 <p>Jawaban singkat. Untuk detail, buka halaman yang disebut di tiap jawaban.</p>
-<h2>Apakah harus membuat akun?</h2>
+<h2 class="sec-h">${icon("user")}Apakah harus membuat akun?</h2>
 <p>Tidak. Semua tool bisa dipakai tanpa akun. Di versi dengan akun, akun hanya menambah riwayat metadata.</p>
-<h2>Apakah file saya dikirim ke server?</h2>
+<h2 class="sec-h">${icon("shield")}Apakah file saya dikirim ke server?</h2>
 <p>Tidak. Semua tool memproses file di perangkatmu. Rincian ada di <a href="./privasi-file.html">privasi file</a>.</p>
-<h2>Format apa yang didukung?</h2>
+<h2 class="sec-h">${icon("file")}Format apa yang didukung?</h2>
 <p>Setiap tool punya daftar format masuk sendiri. Cek daftar itu di halaman tool. Label Segera berarti tool belum aktif di versi ini.</p>
-<h2>Berapa batas file dan jumlah prosesnya?</h2>
+<h2 class="sec-h">${icon("info")}Berapa batas file dan jumlah prosesnya?</h2>
 <p>Maksimal 10 file dalam satu proses. Ukuran dibatasi oleh tiap tool, misalnya 20 MB untuk gambar. Rincian ada di tabel batas penggunaan di <a href="./#batas">beranda</a>.</p>
-<h2>Kenapa mesin audio dimuat lebih dulu?</h2>
+<h2 class="sec-h">${icon("zap")}Kenapa mesin audio dimuat lebih dulu?</h2>
 <p>Browser perlu memuat mesin audio sekitar 30 MB sebelum pemrosesan pertama. Unduhan ini biasanya hanya terjadi sekali. Waktunya bergantung pada jaringan dan perangkat.</p>
-<h2>Apakah PDF hasil scan bisa menjadi teks?</h2>
+<h2 class="sec-h">${icon("doc")}Apakah PDF hasil scan bisa menjadi teks?</h2>
 <p>Belum. Ekstraksi teks PDF membaca teks yang sudah ada di dokumen, bukan gambar scan. Tata letak rumit, tabel, dan gambar juga tidak selalu dipertahankan.</p>
-<h2>Kenapa hasil kompresi tidak lebih kecil?</h2>
+<h2 class="sec-h">${icon("compress")}Kenapa hasil kompresi tidak lebih kecil?</h2>
 <p>File yang sudah efisien mungkin tidak menyusut. PNG bersifat lossless. Kompres DOCX dan PPTX hanya memperkecil gambar JPG dan PNG di dalamnya, jadi file tanpa gambar hampir tidak berubah.</p>
-<h2>Bagaimana mengunduh ulang hasil?</h2>
+<h2 class="sec-h">${icon("refresh")}Bagaimana mengunduh ulang hasil?</h2>
 <p>Hasil tidak disimpan di server. Unduh sebelum menutup halaman.</p>
-<h2>Ke mana melaporkan konversi yang gagal?</h2>
+<h2 class="sec-h">${icon("headset")}Ke mana melaporkan konversi yang gagal?</h2>
 <p>Buka <a href="./kontak.html">halaman kontak</a>. Sebutkan nama tool, format, ukuran file, browser, dan pesan kesalahan. Jangan kirim dokumen pribadi atau rahasia.</p>
 </div>`,
 }));
