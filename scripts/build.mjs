@@ -332,6 +332,10 @@ const index = layout({
         ${HERO_DOC_ICON}
         <span><strong>laporan.docx</strong><small>Siap dikonversi</small></span>
       </div>
+      <div class="hero-file-card hero-pass hero-pass-b">
+        ${HERO_DOC_ICON}
+        <span><strong>foto.heic</strong><small>Siap dikonversi</small></span>
+      </div>
       <div class="hero-file-card hero-file-doc">
         ${HERO_DOC_ICON}
         <span><strong>Dokumen</strong><small>Siap dikonversi</small></span>
@@ -363,106 +367,137 @@ const index = layout({
 </script>
 <script>
 (function () {
-  var card = document.querySelector(".hero-pass");
   var visual = document.querySelector(".hero-visual");
   var logo = document.querySelector(".hero-brand");
-  if (!card || !visual || !logo || !window.requestAnimationFrame) return;
+  var els = Array.prototype.slice.call(document.querySelectorAll(".hero-pass"));
+  if (!visual || !logo || !els.length || !window.requestAnimationFrame) return;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var pairs = ${JSON.stringify(HERO_PASS_PAIRS)};
-  var ext = card.querySelector(".hero-doc-label");
-  var name = card.querySelector("strong");
-  var note = card.querySelector("small");
-  var MOVE_MS = 3400, WAIT_MS = 1100;
-  var i = pairs.length - 1, phase = "wait", until = 0, startAt = 0, t = 0;
-  var side = -1, raf = 0, inView = false, drag = null;
+  var DOWN_MS = 1500, UP_MS = 3800, PAUSE_MS = 450;
+  var states = els.map(function (el, k) {
+    return {
+      k: k, el: el,
+      ext: el.querySelector(".hero-doc-label"),
+      name: el.querySelector("strong"),
+      note: el.querySelector("small"),
+      idx: 0, y: 0, phase: "down", next: "up", wait: 0,
+      lane: 0, key: -1, drag: null
+    };
+  });
+  var started = false, inView = false, raf = 0, last = 0;
 
-  function setLabel(p, after) {
-    ext.textContent = after ? p[3] : p[2];
-    name.textContent = after ? p[1] : p[0];
-    note.textContent = after ? "Hasil siap diunduh" : "Siap dikonversi";
+  function pop(el) {
+    el.classList.remove("is-swap");
+    void el.offsetWidth;
+    el.classList.add("is-swap");
   }
-  function pop() {
-    card.classList.remove("is-swap");
-    void card.offsetWidth;
-    card.classList.add("is-swap");
+  function travelOf(st) {
+    return Math.max(0, visual.clientHeight - st.el.offsetHeight);
   }
-  // Label ditentukan posisi kartu: kiri logo = format asal, kanan logo = hasil.
-  function setSide(s) {
-    if (s === side) return;
-    side = s;
-    setLabel(pairs[i], s === 1);
-    pop();
+  // Kotak yang naik dan turun lewat tengah logo: posisi menentukan label.
+  // Di atas tengah = format asal, di bawah tengah = hasil.
+  function place(st) {
+    var el = st.el, cw = el.offsetWidth, ch = el.offsetHeight;
+    var lcx = logo.offsetLeft + logo.offsetWidth / 2;
+    var lcy = logo.offsetTop + logo.offsetHeight / 2;
+    var x = lcx + st.lane * (cw / 2 + 8) - cw / 2;
+    var y = Math.max(0, Math.min(travelOf(st), st.y));
+    st.y = y;
+    el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+    var side = y + ch / 2 >= lcy ? 1 : 0;
+    var key = st.idx * 2 + side;
+    if (key !== st.key) {
+      var p = pairs[st.idx], after = side === 1;
+      st.ext.textContent = after ? p[3] : p[2];
+      st.name.textContent = after ? p[1] : p[0];
+      st.note.textContent = after ? "Hasil siap diunduh" : "Siap dikonversi";
+      if (st.key !== -1) pop(el);
+      st.key = key;
+    }
   }
-  function place(x) {
-    var cw = card.offsetWidth;
-    var lx = logo.offsetLeft + logo.offsetWidth / 2;
-    var ly = logo.offsetTop + logo.offsetHeight / 2;
-    var y = ly - logo.offsetHeight * 0.22 - card.offsetHeight / 2;
-    card.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
-    setSide(x + cw / 2 >= lx ? 1 : 0);
+  // Dua jalur kalau layar cukup lebar, satu jalur di tengah kalau sempit.
+  function layout() {
+    var wide = visual.clientWidth >= 2 * els[0].offsetWidth + 24;
+    states.forEach(function (st) {
+      st.lane = wide ? (st.k === 0 ? -1 : 1) : 0;
+      if (st.k > 0) st.el.style.display = wide ? "" : "none";
+    });
   }
-  function xAt(p) {
-    var cw = card.offsetWidth, vw = visual.clientWidth;
-    return -cw + (vw + cw) * p;
-  }
-  function begin(now) {
-    side = -1;
-    card.classList.add("is-on");
-    phase = "move"; t = 0; startAt = now;
-    place(xAt(0));
-  }
-  function hide() { card.classList.remove("is-on"); }
-  function resume() {
-    phase = "move";
-    startAt = performance.now() - t * MOVE_MS;
-    if (!raf) raf = requestAnimationFrame(frame);
+  function step(st, dt) {
+    if (st.drag) return;
+    var travel = travelOf(st);
+    if (st.phase === "pause") {
+      st.wait -= dt;
+      if (st.wait <= 0) st.phase = st.next;
+    } else if (st.phase === "down") {
+      st.y += travel / DOWN_MS * dt;
+      if (st.y >= travel) { st.y = travel; st.phase = "pause"; st.wait = PAUSE_MS; st.next = "up"; }
+    } else {
+      st.y -= travel / UP_MS * dt;
+      if (st.y <= 0) {
+        st.y = 0; st.phase = "pause"; st.wait = PAUSE_MS; st.next = "down";
+        st.idx = (st.idx + 1) % pairs.length;
+      }
+    }
   }
   function frame(now) {
-    raf = 0;
-    if (phase === "wait") {
-      if (now >= until) { i = (i + 1) % pairs.length; begin(now); }
-    } else {
-      t = Math.min(1, (now - startAt) / MOVE_MS);
-      if (t >= 1) { hide(); phase = "wait"; until = now + WAIT_MS; }
-      else { place(xAt(t)); }
-    }
+    var dt = last ? Math.min(64, now - last) : 0;
+    last = now;
+    layout();
+    states.forEach(function (st) {
+      if (!st.el.getClientRects().length) return;
+      step(st, dt);
+      place(st);
+    });
     raf = requestAnimationFrame(frame);
   }
-
-  // Kartu bisa digeser: saat ditahan, animasi berhenti. Saat dilepas, lanjut dari posisi itu.
-  card.addEventListener("pointerdown", function (e) {
-    if (!card.classList.contains("is-on") || e.button > 0) return;
-    drag = { id: e.pointerId, dx: e.clientX - card.getBoundingClientRect().left };
-    card.setPointerCapture(e.pointerId);
-    card.classList.add("is-drag");
-    if (raf) { cancelAnimationFrame(raf); raf = 0; }
-  });
-  card.addEventListener("pointermove", function (e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    var cw = card.offsetWidth, vw = visual.clientWidth;
-    var x = e.clientX - visual.getBoundingClientRect().left - drag.dx;
-    x = Math.max(-cw * 0.5, Math.min(vw - cw * 0.5, x));
-    t = (x + cw) / (vw + cw);
-    place(x);
-  });
-  function release(e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    drag = null;
-    card.classList.remove("is-drag");
-    if (inView && !document.hidden) resume();
+  function init() {
+    started = true;
+    states.forEach(function (st) {
+      st.el.classList.add("is-on");
+      st.idx = st.k % pairs.length;
+      st.y = st.k === 0 ? 0 : 0;
+      st.phase = st.k === 0 ? "down" : "up";
+      st.key = -1;
+    });
+    layout();
+    states.forEach(function (st) {
+      if (st.k > 0) st.y = travelOf(st);
+      place(st);
+    });
   }
-  card.addEventListener("pointerup", release);
-  card.addEventListener("pointercancel", release);
-
+  function run() {
+    if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
+  }
   function sync() {
-    var run = inView && !document.hidden;
-    if (run && !raf && !drag) {
-      if (phase === "move" && card.classList.contains("is-on")) { resume(); }
-      else { phase = "wait"; until = performance.now() + 800; raf = requestAnimationFrame(frame); }
-    } else if (!run && raf) {
-      cancelAnimationFrame(raf); raf = 0;
-    }
+    var on = inView && !document.hidden;
+    if (on) { if (!started) init(); run(); }
+    else if (raf) { cancelAnimationFrame(raf); raf = 0; }
   }
+
+  // Bisa digeser vertikal. Saat ditahan, animasi kotak itu berhenti.
+  states.forEach(function (st) {
+    var el = st.el;
+    el.addEventListener("pointerdown", function (e) {
+      if (!started || e.button > 0) return;
+      st.drag = { id: e.pointerId, off: e.clientY - el.getBoundingClientRect().top };
+      el.setPointerCapture(e.pointerId);
+      el.classList.add("is-drag");
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!st.drag || e.pointerId !== st.drag.id) return;
+      st.y = e.clientY - visual.getBoundingClientRect().top - st.drag.off;
+      place(st);
+    });
+    function release(e) {
+      if (!st.drag || e.pointerId !== st.drag.id) return;
+      st.drag = null;
+      el.classList.remove("is-drag");
+    }
+    el.addEventListener("pointerup", release);
+    el.addEventListener("pointercancel", release);
+  });
+
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
       inView = entries[0].isIntersecting; sync();
