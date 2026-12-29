@@ -378,9 +378,9 @@ const index = layout({
   if (!visual || !logo || !els.length || !window.requestAnimationFrame) return;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var pairs = ${JSON.stringify(HERO_PASS_PAIRS)};
-  // Tiap kartu punya ritme sendiri: turun cepat, naik pelan.
-  var TIMING = [{ down: 1500, up: 3800 }, { down: 1700, up: 4200 }, { down: 1300, up: 3300 }];
-  var PAUSE_MS = 450;
+  // Tiap kartu punya ritme sendiri, gerak otomatis pelan. Turun sedikit lebih cepat dari naik.
+  var TIMING = [{ down: 9000, up: 14000 }, { down: 11000, up: 16000 }, { down: 7500, up: 12000 }];
+  var PAUSE_MS = 1200;
   var states = els.map(function (el, k) {
     var t = TIMING[k % TIMING.length];
     return {
