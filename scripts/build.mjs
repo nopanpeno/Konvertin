@@ -281,13 +281,12 @@ ${byCat(c.id).map(toolCard).join("\n")}
 // pasangan format untuk kalimat di hero
 const NAMA = { word: "Word", excel: "Excel", pptx: "PowerPoint", gambar: "Gambar" };
 const nama = (x) => NAMA[x] || x.toUpperCase();
-// Pasangan nama file untuk kartu yang melintas di hero: nama dan format berganti di tengah logo.
+// Pasangan format untuk kartu yang bergerak di hero: format asal -> hasil konversi.
 // Ikon dokumen (gambar vektor) dengan label format dan logo di dalam halaman.
 const HERO_DOC_ICON = `<span class="hero-file-icon hero-doc-art"><svg class="hero-doc-svg" viewBox="0 0 740 740" focusable="false"><rect class="doc-back" x="115" y="125" width="395" height="545" rx="32"/><path class="doc-page" d="M262 68H535L625 158V580Q625 610 595 610H262Q232 610 232 580V98Q232 68 262 68Z"/><path class="doc-fold" d="M535 68V138Q535 155 552 155H625"/></svg><span class="hero-doc-label">DOCX</span><img class="hero-doc-logo" src="./logo-mark.svg" alt="" width="60" height="60"></span>`;
 const HERO_PASS_PAIRS = [
-  ["laporan.docx", "laporan.pdf", "DOCX", "PDF"],
-  ["foto.heic", "foto.jpg", "HEIC", "JPG"],
-  ["catatan.docx", "catatan.pdf", "DOCX", "PDF"],
+  ["DOCX", "PDF"],
+  ["HEIC", "JPG"],
 ];
 const pairs = tools
   .filter((t) => !isSoon(t) && /^[a-z0-9]+-ke-[a-z0-9]+$/.test(t.slug))
@@ -331,15 +330,15 @@ const index = layout({
       </div>
       <div class="hero-file-card hero-pass">
         ${HERO_DOC_ICON}
-        <span><strong>laporan.docx</strong></span>
+        <span><strong>DOCX</strong></span>
       </div>
       <div class="hero-file-card hero-pass hero-pass-b">
         ${HERO_DOC_ICON}
-        <span><strong>foto.heic</strong></span>
+        <span><strong>HEIC</strong></span>
       </div>
       <div class="hero-file-card hero-pass hero-pass-c">
         ${HERO_DOC_ICON}
-        <span><strong>catatan.docx</strong></span>
+        <span><strong>DOCX</strong></span>
       </div>
       <div class="hero-file-card hero-file-doc">
         ${HERO_DOC_ICON}
@@ -392,7 +391,7 @@ const index = layout({
       key: -1, drag: null
     };
   });
-  var started = false, inView = false, raf = 0, last = 0, wideNow = null;
+  var started = false, inView = false, raf = 0, last = 0, modeNow = 0, GAP = 8;
 
   function pop(el) {
     el.classList.remove("is-swap");
@@ -416,23 +415,29 @@ const index = layout({
     var side = y + ch / 2 >= c.y ? 1 : 0;
     var key = st.idx * 2 + side;
     if (key !== st.key) {
-      var p = pairs[st.idx], after = side === 1;
-      st.ext.textContent = after ? p[3] : p[2];
-      st.name.textContent = after ? p[1] : p[0];
+      var p = pairs[st.idx], f = side === 1 ? p[1] : p[0];
+      st.ext.textContent = f;
+      st.name.textContent = f;
       if (st.key !== -1) pop(el);
       st.key = key;
     }
   }
-  // Lebar cukup: kiri, kanan, dan tengah. Layar sempit: hanya satu kartu di tengah.
+  // Tiga jalur (kiri, tengah, kanan) kalau muat. Kalau tidak, dua jalur, lalu satu di tengah.
   function layout() {
-    var wide = visual.clientWidth >= 2 * els[0].offsetWidth + 24;
-    if (wide === wideNow) return;
-    wideNow = wide;
+    var vw = visual.clientWidth, cwA = els[0].offsetWidth;
+    var mode = vw >= 3 * cwA + 2 * GAP ? 3 : vw >= 2 * cwA + GAP ? 2 : 1;
+    if (mode === modeNow) return;
+    modeNow = mode;
+    states.forEach(function (st) { st.el.style.display = st.k < mode ? "" : "none"; });
+    var w = states.map(function (st) { return st.el.offsetWidth; });
     states.forEach(function (st) {
-      var cw = st.el.offsetWidth;
-      var lane = st.k === 0 ? -(cw / 2 + 8) : st.k === 1 ? cw / 2 + 8 : 0;
-      st.dx = wide ? lane : 0;
-      if (st.k > 0) st.el.style.display = wide ? "" : "none";
+      var lane = 0;
+      if (mode === 3) {
+        lane = st.k === 0 ? -(w[2] / 2 + GAP + w[0] / 2) : st.k === 1 ? (w[2] / 2 + GAP + w[1] / 2) : 0;
+      } else if (mode === 2) {
+        lane = st.k === 0 ? -(GAP / 2 + w[0] / 2) : st.k === 1 ? (GAP / 2 + w[1] / 2) : 0;
+      }
+      st.dx = lane;
     });
   }
   function step(st, dt) {
