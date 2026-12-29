@@ -18,12 +18,15 @@ jobs:
         with: { node-version: 24 }
       # Login dan riwayat lewat Supabase (opsional). Isi variable KONVERTIN_SUPABASE_URL dan
       # KONVERTIN_SUPABASE_KEY (publishable/anon key, bukan secret). Kosong = Pages tanpa UI akun.
+      # Analitik (opsional): isi variable KONVERTIN_GTM_ID dengan ID container Google Tag Manager (GTM-...).
+      # Tag GA4 (G-...) diatur di dalam container. Kosong = tanpa analitik.
       - name: Build situs untuk GitHub Pages
         run: npm run build:static
         env:
           SUPABASE_URL: ${{ vars.KONVERTIN_SUPABASE_URL }}
           SUPABASE_KEY: ${{ vars.KONVERTIN_SUPABASE_KEY }}
           SUPABASE_GOOGLE: ${{ vars.KONVERTIN_SUPABASE_GOOGLE }}
+          GTM_ID: ${{ vars.KONVERTIN_GTM_ID }}
       - name: Verifikasi hasil build
         run: |
           test -f frontend/index.html
@@ -47,6 +50,12 @@ jobs:
             test ! -e frontend/riwayat.html
             test ! -e frontend/profil.html && test ! -e frontend/harga.html
           fi
+          if [ -n "$GTM_ID" ]; then
+            grep -rq --include='*.html' "googletagmanager.com/gtm.js?id=$GTM_ID" frontend/
+            grep -q 'Google Analytics' frontend/privasi.html
+          else
+            ! grep -rq --include='*.html' 'googletagmanager.com' frontend/
+          fi
           test -f frontend/.nojekyll
           ! grep -rq 'fonts.googleapis.com' frontend/ || { echo "Masih ada font pihak ketiga"; exit 1; }
           test -s frontend/vendor/ffmpeg-core/ffmpeg-core.wasm
@@ -54,6 +63,7 @@ jobs:
           for f in $(find frontend -name '*.html'); do grep -q '</html>' "$f" || { echo "HTML rusak: $f"; exit 1; }; done
         env:
           SUPABASE_URL: ${{ vars.KONVERTIN_SUPABASE_URL }}
+          GTM_ID: ${{ vars.KONVERTIN_GTM_ID }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with: { path: frontend }
