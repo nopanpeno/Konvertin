@@ -264,7 +264,7 @@ p { margin: 0 0 1em; }
   color: var(--navy); font: 800 0.75rem/1 var(--mono);
 }
 .hero-file-image .hero-file-icon { background: #e0f2fe; }
-.hero-doc-art { position: relative; display: block; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--navy); font: 800 0.5rem/1 var(--mono); }
+.hero-doc-art { position: relative; display: block; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--navy); font: 800 0.44rem/1 var(--mono); }
 .hero-doc-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-doc-svg .doc-back { fill: var(--navy); }
 .hero-doc-svg .doc-page { fill: #fff; stroke: var(--navy); stroke-width: 24; stroke-linejoin: round; }
@@ -280,7 +280,7 @@ p { margin: 0 0 1em; }
 }
 /* Kartu yang melintas di hero: tidak ikut melayang, hanya tampil saat animasinya berjalan */
 .hero-pass { display: none; z-index: 4; top: 0; left: 0; animation: none; pointer-events: none; will-change: transform; }
-.hero-pass.is-on { display: flex; pointer-events: auto; cursor: grab; touch-action: pan-y; user-select: none; }
+.hero-pass.is-on { display: flex; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; }
 .hero-pass.is-drag { cursor: grabbing; }
 .hero-pass * { pointer-events: none; }
 .hero-pass.is-swap .hero-file-icon, .hero-pass.is-swap strong { animation: hero-pass-pop 200ms ease-out; }
@@ -940,8 +940,8 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .hero-file-doc { top: 8%; left: 0; }
   .hero-file-image { right: 0; bottom: 8%; }
   .hero-file-icon { width: 33px; height: 37px; }
-  .hero-doc-art { width: 44px; height: 44px; }
-  .hero-doc-label { font-size: 0.42rem; }
+  .hero-doc-art { width: 38px; height: 38px; }
+  .hero-doc-label { font-size: 0.38rem; }
   .hero-file-card strong { font-size: 0.75rem; }
   .hero-file-card small { font-size: 0.75rem; }
   .hero-brand { width: 132px; border-radius: 30%; box-shadow: 6px 6px 0 var(--ink); }
