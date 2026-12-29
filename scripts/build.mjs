@@ -287,6 +287,7 @@ const HERO_DOC_ICON = `<span class="hero-file-icon hero-doc-art"><svg class="her
 const HERO_PASS_PAIRS = [
   ["laporan.docx", "laporan.pdf", "DOCX", "PDF"],
   ["foto.heic", "foto.jpg", "HEIC", "JPG"],
+  ["catatan.docx", "catatan.pdf", "DOCX", "PDF"],
 ];
 const pairs = tools
   .filter((t) => !isSoon(t) && /^[a-z0-9]+-ke-[a-z0-9]+$/.test(t.slug))
@@ -330,11 +331,15 @@ const index = layout({
       </div>
       <div class="hero-file-card hero-pass">
         ${HERO_DOC_ICON}
-        <span><strong>laporan.docx</strong><small>Siap dikonversi</small></span>
+        <span><strong>laporan.docx</strong></span>
       </div>
       <div class="hero-file-card hero-pass hero-pass-b">
         ${HERO_DOC_ICON}
-        <span><strong>foto.heic</strong><small>Siap dikonversi</small></span>
+        <span><strong>foto.heic</strong></span>
+      </div>
+      <div class="hero-file-card hero-pass hero-pass-c">
+        ${HERO_DOC_ICON}
+        <span><strong>catatan.docx</strong></span>
       </div>
       <div class="hero-file-card hero-file-doc">
         ${HERO_DOC_ICON}
@@ -373,67 +378,74 @@ const index = layout({
   if (!visual || !logo || !els.length || !window.requestAnimationFrame) return;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var pairs = ${JSON.stringify(HERO_PASS_PAIRS)};
-  var DOWN_MS = 1500, UP_MS = 3800, PAUSE_MS = 450;
+  // Tiap kartu punya ritme sendiri: turun cepat, naik pelan.
+  var TIMING = [{ down: 1500, up: 3800 }, { down: 1700, up: 4200 }, { down: 1300, up: 3300 }];
+  var PAUSE_MS = 450;
   var states = els.map(function (el, k) {
+    var t = TIMING[k % TIMING.length];
     return {
-      k: k, el: el,
+      k: k, el: el, down: t.down, up: t.up,
       ext: el.querySelector(".hero-doc-label"),
       name: el.querySelector("strong"),
-      note: el.querySelector("small"),
-      idx: 0, y: 0, phase: "down", next: "up", wait: 0,
-      lane: 0, key: -1, drag: null
+      idx: k % pairs.length, y: 0, dx: 0,
+      phase: "down", next: "up", wait: 0,
+      key: -1, drag: null
     };
   });
-  var started = false, inView = false, raf = 0, last = 0;
+  var started = false, inView = false, raf = 0, last = 0, wideNow = null;
 
   function pop(el) {
     el.classList.remove("is-swap");
     void el.offsetWidth;
     el.classList.add("is-swap");
   }
-  function travelOf(st) {
-    return Math.max(0, visual.clientHeight - st.el.offsetHeight);
+  function travelY(st) { return Math.max(0, visual.clientHeight - st.el.offsetHeight); }
+  function travelX(st) { return Math.max(0, visual.clientWidth - st.el.offsetWidth); }
+  function logoCenter() {
+    return { x: logo.offsetLeft + logo.offsetWidth / 2, y: logo.offsetTop + logo.offsetHeight / 2 };
   }
-  // Kotak yang naik dan turun lewat tengah logo: posisi menentukan label.
-  // Di atas tengah = format asal, di bawah tengah = hasil.
+  // Posisi kartu menentukan label: di atas tengah logo = format asal, di bawah = hasil.
   function place(st) {
     var el = st.el, cw = el.offsetWidth, ch = el.offsetHeight;
-    var lcx = logo.offsetLeft + logo.offsetWidth / 2;
-    var lcy = logo.offsetTop + logo.offsetHeight / 2;
-    var x = lcx + st.lane * (cw / 2 + 8) - cw / 2;
-    var y = Math.max(0, Math.min(travelOf(st), st.y));
+    var c = logoCenter();
+    var x = Math.max(0, Math.min(travelX(st), c.x + st.dx - cw / 2));
+    var y = Math.max(0, Math.min(travelY(st), st.y));
+    st.dx = x + cw / 2 - c.x;
     st.y = y;
     el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
-    var side = y + ch / 2 >= lcy ? 1 : 0;
+    var side = y + ch / 2 >= c.y ? 1 : 0;
     var key = st.idx * 2 + side;
     if (key !== st.key) {
       var p = pairs[st.idx], after = side === 1;
       st.ext.textContent = after ? p[3] : p[2];
       st.name.textContent = after ? p[1] : p[0];
-      st.note.textContent = after ? "Hasil siap diunduh" : "Siap dikonversi";
       if (st.key !== -1) pop(el);
       st.key = key;
     }
   }
-  // Dua jalur kalau layar cukup lebar, satu jalur di tengah kalau sempit.
+  // Lebar cukup: kiri, kanan, dan tengah. Layar sempit: hanya satu kartu di tengah.
   function layout() {
     var wide = visual.clientWidth >= 2 * els[0].offsetWidth + 24;
+    if (wide === wideNow) return;
+    wideNow = wide;
     states.forEach(function (st) {
-      st.lane = wide ? (st.k === 0 ? -1 : 1) : 0;
+      var cw = st.el.offsetWidth;
+      var lane = st.k === 0 ? -(cw / 2 + 8) : st.k === 1 ? cw / 2 + 8 : 0;
+      st.dx = wide ? lane : 0;
       if (st.k > 0) st.el.style.display = wide ? "" : "none";
     });
   }
   function step(st, dt) {
     if (st.drag) return;
-    var travel = travelOf(st);
+    var travel = travelY(st);
     if (st.phase === "pause") {
       st.wait -= dt;
       if (st.wait <= 0) st.phase = st.next;
     } else if (st.phase === "down") {
-      st.y += travel / DOWN_MS * dt;
+      st.y += travel / st.down * dt;
       if (st.y >= travel) { st.y = travel; st.phase = "pause"; st.wait = PAUSE_MS; st.next = "up"; }
     } else {
-      st.y -= travel / UP_MS * dt;
+      st.y -= travel / st.up * dt;
       if (st.y <= 0) {
         st.y = 0; st.phase = "pause"; st.wait = PAUSE_MS; st.next = "down";
         st.idx = (st.idx + 1) % pairs.length;
@@ -453,16 +465,13 @@ const index = layout({
   }
   function init() {
     started = true;
-    states.forEach(function (st) {
-      st.el.classList.add("is-on");
-      st.idx = st.k % pairs.length;
-      st.y = st.k === 0 ? 0 : 0;
-      st.phase = st.k === 0 ? "down" : "up";
-      st.key = -1;
-    });
+    states.forEach(function (st) { st.el.classList.add("is-on"); });
     layout();
     states.forEach(function (st) {
-      if (st.k > 0) st.y = travelOf(st);
+      st.idx = st.k % pairs.length;
+      st.key = -1;
+      st.y = st.k === 1 ? travelY(st) : st.k === 2 ? travelY(st) / 2 : 0;
+      st.phase = st.k === 1 ? "up" : "down";
       place(st);
     });
   }
@@ -475,18 +484,23 @@ const index = layout({
     else if (raf) { cancelAnimationFrame(raf); raf = 0; }
   }
 
-  // Bisa digeser vertikal. Saat ditahan, animasi kotak itu berhenti.
+  // Kartu bisa ditarik ke mana saja di area hero. Saat ditahan animasinya berhenti,
+  // dan setelah dilepas kartu lanjut dari posisi barunya.
   states.forEach(function (st) {
     var el = st.el;
     el.addEventListener("pointerdown", function (e) {
       if (!started || e.button > 0) return;
-      st.drag = { id: e.pointerId, off: e.clientY - el.getBoundingClientRect().top };
+      var r = el.getBoundingClientRect();
+      st.drag = { id: e.pointerId, ox: e.clientX - r.left, oy: e.clientY - r.top };
       el.setPointerCapture(e.pointerId);
       el.classList.add("is-drag");
     });
     el.addEventListener("pointermove", function (e) {
       if (!st.drag || e.pointerId !== st.drag.id) return;
-      st.y = e.clientY - visual.getBoundingClientRect().top - st.drag.off;
+      var v = visual.getBoundingClientRect(), c = logoCenter();
+      var x = Math.max(0, Math.min(travelX(st), e.clientX - v.left - st.drag.ox));
+      st.dx = x + el.offsetWidth / 2 - c.x;
+      st.y = e.clientY - v.top - st.drag.oy;
       place(st);
     });
     function release(e) {
