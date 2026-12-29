@@ -341,8 +341,6 @@ const index = layout({
         <span class="hero-file-icon">IMG</span>
         <span><strong>Gambar</strong><small>JPG · PNG · WEBP</small></span>
       </div>
-      <div class="hero-format-chip hero-chip-top">XLSX <span>→</span> CSV</div>
-      <div class="hero-format-chip hero-chip-bottom">WAV <span>→</span> MP3</div>
     </div>
   </div>
 </section>
