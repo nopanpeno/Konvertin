@@ -264,6 +264,13 @@ p { margin: 0 0 1em; }
   color: var(--navy); font: 800 0.75rem/1 var(--mono);
 }
 .hero-file-image .hero-file-icon { background: #e0f2fe; }
+.hero-doc-art { position: relative; display: block; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--navy); font: 800 0.5rem/1 var(--mono); }
+.hero-doc-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-doc-svg .doc-back { fill: var(--navy); }
+.hero-doc-svg .doc-page { fill: #fff; stroke: var(--navy); stroke-width: 24; stroke-linejoin: round; }
+.hero-doc-svg .doc-fold { fill: none; stroke: var(--navy); stroke-width: 24; stroke-linecap: round; stroke-linejoin: round; }
+.hero-doc-label { position: absolute; left: 58%; top: 36%; transform: translate(-50%, -50%); white-space: nowrap; }
+.hero-doc-logo { position: absolute; left: 58%; top: 62%; width: 34%; height: auto; transform: translate(-50%, -50%); }
 .hero-file-card > span:nth-child(2) { display: grid; gap: 2px; min-width: 0; }
 .hero-file-card strong { font-size: 0.83rem; line-height: 1.2; }
 .hero-file-card small { color: var(--muted); font-size: 0.75rem; line-height: 1.3; white-space: nowrap; }
@@ -278,6 +285,11 @@ p { margin: 0 0 1em; }
 .hero-format-chip span { padding: 0 4px; color: var(--accent); }
 .hero-chip-top { top: 8%; right: 12%; transform: rotate(5deg); }
 .hero-chip-bottom { bottom: 7%; left: 12%; transform: rotate(-5deg); }
+/* Kartu yang melintas di hero: tidak ikut melayang, hanya tampil saat animasinya berjalan */
+.hero-pass { display: none; z-index: 4; top: 0; left: 0; animation: none; pointer-events: none; will-change: transform; }
+.hero-pass.is-on { display: flex; }
+.hero-pass.is-swap .hero-file-icon, .hero-pass.is-swap strong { animation: hero-pass-pop 200ms ease-out; }
+@keyframes hero-pass-pop { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes hero-logo-spin { to { transform: rotate(360deg); } }
 @keyframes hero-card-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
 .plain { font-weight: 600; }
@@ -933,6 +945,8 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .hero-file-doc { top: 8%; left: 0; }
   .hero-file-image { right: 0; bottom: 8%; }
   .hero-file-icon { width: 33px; height: 37px; }
+  .hero-doc-art { width: 44px; height: 44px; }
+  .hero-doc-label { font-size: 0.42rem; }
   .hero-file-card strong { font-size: 0.75rem; }
   .hero-file-card small { font-size: 0.75rem; }
   .hero-chip-top { top: 1%; right: 4%; }
