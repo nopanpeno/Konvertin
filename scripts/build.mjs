@@ -286,8 +286,6 @@ const nama = (x) => NAMA[x] || x.toUpperCase();
 const HERO_DOC_ICON = `<span class="hero-file-icon hero-doc-art"><svg class="hero-doc-svg" viewBox="0 0 740 740" focusable="false"><rect class="doc-back" x="115" y="125" width="395" height="545" rx="32"/><path class="doc-page" d="M262 68H535L625 158V580Q625 610 595 610H262Q232 610 232 580V98Q232 68 262 68Z"/><path class="doc-fold" d="M535 68V138Q535 155 552 155H625"/></svg><span class="hero-doc-label">DOCX</span><img class="hero-doc-logo" src="./logo-mark.svg" alt="" width="60" height="60"></span>`;
 const HERO_PASS_PAIRS = [
   ["laporan.docx", "laporan.pdf", "DOCX", "PDF"],
-  ["data.xlsx", "data.csv", "XLSX", "CSV"],
-  ["musik.wav", "musik.mp3", "WAV", "MP3"],
   ["foto.heic", "foto.jpg", "HEIC", "JPG"],
 ];
 const pairs = tools
@@ -377,9 +375,10 @@ const index = layout({
   var name = card.querySelector("strong");
   var note = card.querySelector("small");
   var MOVE_MS = 3400, WAIT_MS = 1100;
-  var i = pairs.length - 1, phase = "wait", until = 0, startAt = 0, swapped = false, raf = 0, inView = false;
+  var i = pairs.length - 1, phase = "wait", until = 0, startAt = 0, t = 0;
+  var side = -1, raf = 0, inView = false, drag = null;
 
-  function label(p, after) {
+  function setLabel(p, after) {
     ext.textContent = after ? p[3] : p[2];
     name.textContent = after ? p[1] : p[0];
     note.textContent = after ? "Hasil siap diunduh" : "Siap dikonversi";
@@ -389,45 +388,81 @@ const index = layout({
     void card.offsetWidth;
     card.classList.add("is-swap");
   }
-  function hide() { card.classList.remove("is-on"); }
-  function move(t) {
-    var cw = card.offsetWidth, vw = visual.clientWidth;
-    var cx = logo.offsetLeft + logo.offsetWidth / 2;
-    var cy = logo.offsetTop + logo.offsetHeight / 2;
-    var x = -cw + (vw + cw) * t;
-    var y = cy - logo.offsetHeight * 0.22 - card.offsetHeight / 2;
+  // Label ditentukan posisi kartu: kiri logo = format asal, kanan logo = hasil.
+  function setSide(s) {
+    if (s === side) return;
+    side = s;
+    setLabel(pairs[i], s === 1);
+    pop();
+  }
+  function place(x) {
+    var cw = card.offsetWidth;
+    var lx = logo.offsetLeft + logo.offsetWidth / 2;
+    var ly = logo.offsetTop + logo.offsetHeight / 2;
+    var y = ly - logo.offsetHeight * 0.22 - card.offsetHeight / 2;
     card.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
-    if (!swapped && x + cw / 2 >= cx) {
-      swapped = true;
-      label(pairs[i], true);
-      pop();
-    }
+    setSide(x + cw / 2 >= lx ? 1 : 0);
+  }
+  function xAt(p) {
+    var cw = card.offsetWidth, vw = visual.clientWidth;
+    return -cw + (vw + cw) * p;
   }
   function begin(now) {
-    label(pairs[i], false);
-    card.classList.remove("is-swap");
+    side = -1;
     card.classList.add("is-on");
-    phase = "move"; startAt = now; swapped = false;
-    move(0);
+    phase = "move"; t = 0; startAt = now;
+    place(xAt(0));
+  }
+  function hide() { card.classList.remove("is-on"); }
+  function resume() {
+    phase = "move";
+    startAt = performance.now() - t * MOVE_MS;
+    if (!raf) raf = requestAnimationFrame(frame);
   }
   function frame(now) {
     raf = 0;
     if (phase === "wait") {
       if (now >= until) { i = (i + 1) % pairs.length; begin(now); }
     } else {
-      var t = (now - startAt) / MOVE_MS;
+      t = Math.min(1, (now - startAt) / MOVE_MS);
       if (t >= 1) { hide(); phase = "wait"; until = now + WAIT_MS; }
-      else { move(t); }
+      else { place(xAt(t)); }
     }
     raf = requestAnimationFrame(frame);
   }
+
+  // Kartu bisa digeser: saat ditahan, animasi berhenti. Saat dilepas, lanjut dari posisi itu.
+  card.addEventListener("pointerdown", function (e) {
+    if (!card.classList.contains("is-on") || e.button > 0) return;
+    drag = { id: e.pointerId, dx: e.clientX - card.getBoundingClientRect().left };
+    card.setPointerCapture(e.pointerId);
+    card.classList.add("is-drag");
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  });
+  card.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var cw = card.offsetWidth, vw = visual.clientWidth;
+    var x = e.clientX - visual.getBoundingClientRect().left - drag.dx;
+    x = Math.max(-cw * 0.5, Math.min(vw - cw * 0.5, x));
+    t = (x + cw) / (vw + cw);
+    place(x);
+  });
+  function release(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    card.classList.remove("is-drag");
+    if (inView && !document.hidden) resume();
+  }
+  card.addEventListener("pointerup", release);
+  card.addEventListener("pointercancel", release);
+
   function sync() {
     var run = inView && !document.hidden;
-    if (run && !raf) {
-      phase = "wait"; until = performance.now() + 800;
-      raf = requestAnimationFrame(frame);
+    if (run && !raf && !drag) {
+      if (phase === "move" && card.classList.contains("is-on")) { resume(); }
+      else { phase = "wait"; until = performance.now() + 800; raf = requestAnimationFrame(frame); }
     } else if (!run && raf) {
-      cancelAnimationFrame(raf); raf = 0; hide();
+      cancelAnimationFrame(raf); raf = 0;
     }
   }
   if ("IntersectionObserver" in window) {

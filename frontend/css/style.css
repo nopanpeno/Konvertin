@@ -287,7 +287,9 @@ p { margin: 0 0 1em; }
 .hero-chip-bottom { bottom: 7%; left: 12%; transform: rotate(-5deg); }
 /* Kartu yang melintas di hero: tidak ikut melayang, hanya tampil saat animasinya berjalan */
 .hero-pass { display: none; z-index: 4; top: 0; left: 0; animation: none; pointer-events: none; will-change: transform; }
-.hero-pass.is-on { display: flex; }
+.hero-pass.is-on { display: flex; pointer-events: auto; cursor: grab; touch-action: pan-y; user-select: none; }
+.hero-pass.is-drag { cursor: grabbing; }
+.hero-pass * { pointer-events: none; }
 .hero-pass.is-swap .hero-file-icon, .hero-pass.is-swap strong { animation: hero-pass-pop 200ms ease-out; }
 @keyframes hero-pass-pop { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes hero-logo-spin { to { transform: rotate(360deg); } }
