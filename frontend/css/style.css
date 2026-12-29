@@ -1284,16 +1284,24 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .profile-page .section-heading { align-items: flex-start; }
   .profile-page .section-heading .btn { align-self: flex-start; }
 }
-/* Mobile: footer satu kolom. Kedua grup link memakai kisi dua kolom yang sama dengan baris 44px,
-   jadi kolom dan jarak antarbaris sejajar, dan area sentuh juga 44px. */
+/* Mobile: footer ringkas. Kedua grup link memakai kisi empat kolom yang sama dengan baris 44px,
+   jadi kolom sejajar dan area sentuh tetap 44px. Tagline disembunyikan agar footer tidak memakan
+   setengah layar. */
 @media (max-width: 680px) {
+  footer { padding-top: 24px; padding-bottom: 24px; }
   /* .wrap di baris footer menimpa display grid, jadi di mobile harus ditegaskan lagi */
-  footer .footer-layout { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: start; }
-  footer .footer-links ul, footer .footer-meta ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+  footer .footer-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  footer .footer-brand p { display: none; }
+  footer .footer-links .footer-label { margin-bottom: 6px; }
+  footer .footer-links ul, footer .footer-meta ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 8px; }
   footer .footer-links li, footer .footer-meta li { display: flex; min-height: 44px; }
-  footer .footer-links a, footer .footer-meta a { display: flex; align-items: center; width: 100%; min-height: 44px; margin: 0; padding: 0; }
-  footer .footer-meta { grid-column: auto; grid-template-columns: 1fr; justify-items: stretch; align-items: start; gap: 0; margin-top: 4px; padding-top: 10px; border-top: 1px solid rgba(147, 197, 253, 0.28); }
-  footer .footer-meta > span { margin-top: 10px; }
+  footer .footer-links a, footer .footer-meta a { display: flex; align-items: center; width: 100%; min-height: 44px; margin: 0; padding: 0; font-size: 0.8rem; line-height: 1.25; }
+  footer .footer-meta { grid-column: auto; grid-template-columns: 1fr; justify-items: stretch; align-items: start; gap: 0; margin-top: 0; padding-top: 8px; border-top: 1px solid rgba(147, 197, 253, 0.28); }
+  footer .footer-meta > span { margin-top: 8px; }
+}
+/* Layar sangat kecil: empat kolom terlalu sempit untuk "Syarat penggunaan", jadi pakai tiga kolom */
+@media (max-width: 359px) {
+  footer .footer-links ul, footer .footer-meta ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* Link Harga di menu Akun: hanya tampil di mobile. Di desktop sudah ada di navbar. */
