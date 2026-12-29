@@ -278,13 +278,6 @@ p { margin: 0 0 1em; }
   display: grid; width: 23px; height: 23px; margin-left: auto; place-items: center;
   border-radius: 50%; background: #dcfce7; color: #15803d; font-size: 0.8rem; font-weight: 900;
 }
-.hero-format-chip {
-  position: absolute; z-index: 3; padding: 7px 10px; border: 2px solid var(--ink);
-  background: #fff; box-shadow: 3px 3px 0 var(--ink); font: 800 0.75rem/1 var(--mono);
-}
-.hero-format-chip span { padding: 0 4px; color: var(--accent); }
-.hero-chip-top { top: 8%; right: 12%; transform: rotate(5deg); }
-.hero-chip-bottom { bottom: 7%; left: 12%; transform: rotate(-5deg); }
 /* Kartu yang melintas di hero: tidak ikut melayang, hanya tampil saat animasinya berjalan */
 .hero-pass { display: none; z-index: 4; top: 0; left: 0; animation: none; pointer-events: none; will-change: transform; }
 .hero-pass.is-on { display: flex; pointer-events: auto; cursor: grab; touch-action: pan-y; user-select: none; }
@@ -951,8 +944,6 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .hero-doc-label { font-size: 0.42rem; }
   .hero-file-card strong { font-size: 0.75rem; }
   .hero-file-card small { font-size: 0.75rem; }
-  .hero-chip-top { top: 1%; right: 4%; }
-  .hero-chip-bottom { bottom: 1%; left: 4%; }
   .hero-brand { width: 132px; border-radius: 30%; box-shadow: 6px 6px 0 var(--ink); }
   .home-page section.block { padding-block: 46px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 17px; margin-bottom: 22px; }
