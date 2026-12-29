@@ -38,7 +38,7 @@ Status: **355 tool** terdaftar. Semua 355 jalan di browser, tidak ada yang memak
 Edit `scripts/tools.json`, lalu build ulang dan commit hasilnya di `frontend/`:
 ```bash
 npm run build:static  # situs statis; akun Supabase aktif jika SUPABASE_URL dan SUPABASE_KEY diisi
-# env lain: ADS=1  SITE_URL=https://domain-asli  EMAIL=kontak@domain
+# env lain: ADS=1  SITE_URL=https://domain-asli  EMAIL=kontak@domain  GTM_ID=GTM-XXXX
 ```
 
 Tool browser baru: tambah entri di `scripts/tools.json` dengan `"side": "browser"`, lalu tulis operasinya di `frontend/js/app.js` dengan nama `op` yang sama.

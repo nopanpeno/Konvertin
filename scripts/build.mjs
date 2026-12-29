@@ -1,7 +1,7 @@
 // Bangun halaman statis dari tools.json.
 // Pakai: node scripts/build.mjs
 // Output: frontend/. API_BASE="/" mengaktifkan tool server dan UI akun satu origin; kosong = build GitHub Pages tanpa UI akun dan tool server berlabel Segera.
-// Env opsional lain: API_BASE (URL backend), ADS=1 + ADSENSE_ID + ADSENSE_SLOT (iklan), SITE_URL (untuk sitemap), EMAIL (email kontak; default novankaresa@students.amikom.ac.id)
+// Env opsional lain: API_BASE (URL backend), ADS=1 + ADSENSE_ID + ADSENSE_SLOT (iklan), GTM_ID (Google Tag Manager, mis. GTM-XXXX), SITE_URL (untuk sitemap), EMAIL (email kontak; default novankaresa@students.amikom.ac.id)
 // FFMPEG_CORE_BASE: URL unduhan mesin audio. Kosong/tidak diisi = pakai salinan lokal di vendor/ffmpeg-core/ (tanpa CDN pihak ketiga).
 import { readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -99,6 +99,18 @@ const EMAIL = process.env.EMAIL || "novankaresa@students.amikom.ac.id";
 const ADSENSE_ID = /^ca-pub-\d+$/.test(process.env.ADSENSE_ID || "") ? process.env.ADSENSE_ID : "";
 const ADSENSE_SLOT = /^\d+$/.test(process.env.ADSENSE_SLOT || "") ? process.env.ADSENSE_SLOT : "";
 const ADS_LIVE = ADS && !!ADSENSE_ID;
+// Google Tag Manager: GTM_ID (GTM-XXXX) memasang snippet GTM di setiap halaman. Tag Google Analytics 4 (G-XXXX) diatur di dalam container GTM, bukan di build ini.
+const GTM_ID = /^GTM-[A-Z0-9]+$/.test(process.env.GTM_ID || "") ? process.env.GTM_ID : "";
+// Kosong = tidak ada baris tambahan, jadi build tanpa GTM_ID identik dengan sebelumnya.
+const GTM_HEAD = GTM_ID ? `
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=${GTM_ID}"></script>` : "";
+const GTM_BODY = GTM_ID ? `
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>` : "";
 // Iklan sementara: pop-up 10 detik sebelum unduhan untuk pengguna tanpa langganan aktif, berisi slot iklan dan QRIS (frontend/img/qris-iklan.webp). Ubah ke false untuk mematikan.
 const DOWNLOAD_AD = true;
 const guides = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "guides.json"), "utf8"));
@@ -151,7 +163,7 @@ function layout({ title, desc, body, path, bodyClass = "", scripts = "", noindex
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">${GTM_HEAD}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${SITE_URL ? `<link rel="canonical" href="${SITE_URL}${path}">` : ""}
@@ -165,7 +177,7 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
 <link rel="icon" href="${rootHref}logo-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${stylesheet}">
 </head>
-<body class="${bodyClass}${path === "/" ? " home-page" : ""}${ADS ? " ads-on" : ""}">
+<body class="${bodyClass}${path === "/" ? " home-page" : ""}${ADS ? " ads-on" : ""}">${GTM_BODY}
 <a class="skip" href="#main">Lewati ke isi</a>
 <header class="nav">
   <div class="wrap">
@@ -1214,7 +1226,7 @@ write("privasi.html", layout({
   title: "Kebijakan Privasi | Konvertin", desc: "Apa yang diproses di browser, apa yang dicatat di server, dan apa yang tidak dikirim.", path: "/privasi.html",
   body: `<div class="wrap prose">
 <h1>${icon("shield")}Kebijakan privasi</h1>
-<p class="muted">Terakhir diubah 26 Desember 2026. Tinjau ulang sebelum rilis publik, terutama bagian iklan dan cookie.</p>
+<p class="muted">Terakhir diubah 29 Desember 2026. Tinjau ulang sebelum rilis publik, terutama bagian iklan dan cookie.</p>
 <h2 class="sec-h">${icon("devices")}Yang diproses di browser</h2>
 <p>Semua tool Konvertin, termasuk konversi dokumen, spreadsheet, presentasi, gambar, audio, dan video, berjalan sepenuhnya di browser kamu. File tidak dikirim ke server kami. ${FFMPEG_NOTE}</p>
 <h2 class="sec-h">${icon("upload")}${STATIC_MODE ? "Privasi versi GitHub Pages" : "Yang dikirim ke server"}</h2>
@@ -1227,6 +1239,8 @@ ${!STATIC_MODE ? `<ul>
 <h2 class="sec-h">${icon("user")}Akun</h2>
 ${ACCOUNT_UI ? `<p>Kamu dapat memakai tool tanpa akun. Sistem mencatat jumlah konversi secara agregat, termasuk penggunaan tanpa akun. Jika mendaftar, kami menyimpan email, nama tampilan, dan hash password untuk mengelola akun. Sesi masuk disimpan dalam cookie HttpOnly. Untuk akun login, riwayat mencatat jenis tool, status, dan waktu; nama file serta isi file tidak dicatat. Riwayat disimpan sampai 1 tahun. File hasil tetap dihapus otomatis paling lama 1 jam setelah selesai.</p>
 <p>Admin hanya dapat melihat jumlah penggunaan agregat per hari dan jenis tool, tanpa akses ke file atau riwayat per pengguna.</p>` : SB_UI ? `<p>Kamu dapat memakai tool tanpa akun. Jika mendaftar, email, nama tampilan, dan hash password disimpan oleh Supabase untuk mengelola akun. Untuk akun login, riwayat mencatat jenis tool dan waktu konversi di browser; nama file serta isi file tidak dicatat. Jika berlangganan, Supabase menyimpan paket, nominal, dan status pembayaran. Data kartu diproses langsung oleh Midtrans.</p>` : `<p>Fitur akun, riwayat, dan dashboard admin belum tersedia di situs GitHub Pages ini.</p>`}
+${GTM_ID ? `<h2 class="sec-h">${icon("shield")}Analitik</h2>
+<p>Situs ini memakai Google Tag Manager dan Google Analytics untuk mengukur kunjungan halaman secara agregat. Layanan ini dapat memakai cookie dan mencatat data seperti halaman yang dibuka, jenis browser dan perangkat, serta perkiraan lokasi. Konvertin tidak mengirim isi file atau nama file ke layanan ini.</p>` : ""}
 <h2 class="sec-h">${icon("lock")}Iklan dan cookie</h2>
 <p>Situs ini direncanakan menampilkan iklan lewat Google AdSense. Saat iklan aktif, Google dapat memakai cookie untuk menampilkan iklan, dan kami akan menampilkan banner persetujuan cookie. Bagian ini harus diperbarui saat iklan dipasang.</p>
 <h2 class="sec-h">${icon("mail")}Kontak</h2>
