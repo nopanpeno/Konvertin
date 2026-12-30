@@ -293,12 +293,13 @@ ${byCat(c.id).map(toolCard).join("\n")}
 // pasangan format untuk kalimat di hero
 const NAMA = { word: "Word", excel: "Excel", pptx: "PowerPoint", gambar: "Gambar" };
 const nama = (x) => NAMA[x] || x.toUpperCase();
-// Pasangan format untuk kartu yang bergerak di hero: format asal -> hasil konversi.
+// Tiap kartu yang bergerak di hero mewakili satu kategori file: format asal -> hasil.
 // Ikon dokumen (gambar vektor) dengan label format dan logo di dalam halaman.
 const HERO_DOC_ICON = `<span class="hero-file-icon hero-doc-art"><svg class="hero-doc-svg" viewBox="0 0 740 740" focusable="false"><rect class="doc-back" x="115" y="125" width="395" height="545" rx="32"/><path class="doc-page" d="M262 68H535L625 158V580Q625 610 595 610H262Q232 610 232 580V98Q232 68 262 68Z"/><path class="doc-fold" d="M535 68V138Q535 155 552 155H625"/></svg><span class="hero-doc-label">DOCX</span><img class="hero-doc-logo" src="./logo-mark.svg" alt="" width="60" height="60"></span>`;
 const HERO_PASS_PAIRS = [
-  ["DOCX", "PDF"],
-  ["HEIC", "JPG"],
+  ["MP4", "WEBM"],
+  ["PPTX", "PDF"],
+  ["M4A", "MP3"],
 ];
 const pairs = tools
   .filter((t) => !isSoon(t) && /^[a-z0-9]+-ke-[a-z0-9]+$/.test(t.slug))
@@ -342,15 +343,15 @@ const index = layout({
       </div>
       <div class="hero-file-card hero-pass">
         ${HERO_DOC_ICON}
-        <span><strong>DOCX</strong></span>
+        <span><strong>MP4</strong></span>
       </div>
       <div class="hero-file-card hero-pass hero-pass-b">
         ${HERO_DOC_ICON}
-        <span><strong>HEIC</strong></span>
+        <span><strong>PPTX</strong></span>
       </div>
       <div class="hero-file-card hero-pass hero-pass-c">
         ${HERO_DOC_ICON}
-        <span><strong>DOCX</strong></span>
+        <span><strong>M4A</strong></span>
       </div>
       <div class="hero-file-card hero-file-doc">
         ${HERO_DOC_ICON}
@@ -465,7 +466,6 @@ const index = layout({
       st.y -= travel / st.up * dt;
       if (st.y <= 0) {
         st.y = 0; st.phase = "pause"; st.wait = PAUSE_MS; st.next = "down";
-        st.idx = (st.idx + 1) % pairs.length;
       }
     }
   }
