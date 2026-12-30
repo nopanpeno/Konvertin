@@ -248,7 +248,7 @@ p { margin: 0 0 1em; }
 .hero-brand {
   position: relative; z-index: 1; display: grid; width: clamp(138px, 16vw, 184px);
   aspect-ratio: 1; place-items: center; border: 3px solid var(--ink); border-radius: 34%;
-  background: #fff; box-shadow: 9px 9px 0 var(--ink); animation: hero-logo-spin 24s linear infinite;
+  background: #fff; animation: hero-logo-spin 24s linear infinite;
 }
 .hero-brand img { width: 82%; height: auto; }
 .hero-midline { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 0; border-top: 2px dashed var(--ink); opacity: 0.5; pointer-events: none; }
@@ -272,8 +272,10 @@ p { margin: 0 0 1em; }
 .hero-file-card > span:nth-child(2) { display: grid; gap: 2px; min-width: 0; }
 .hero-file-card strong { font-size: 0.83rem; line-height: 1.2; }
 .hero-file-card small { color: var(--muted); font-size: 0.75rem; line-height: 1.3; white-space: nowrap; }
-.hero-pass.hero-file-card { min-width: 0; padding: 10px 12px; gap: 8px; }
-.hero-pass strong { font-size: 0.9rem; }
+/* Kartu dibuat ringkas supaya muat di kiri dan kanan logo, termasuk saat label berganti lebar */
+.hero-pass.hero-file-card { min-width: 0; padding: 6px 7px; gap: 5px; }
+.hero-pass .hero-doc-art { width: 36px; height: 36px; }
+.hero-pass strong { font-size: 0.7rem; }
 .hero-file-check {
   display: grid; width: 23px; height: 23px; margin-left: auto; place-items: center;
   border-radius: 50%; background: #dcfce7; color: #15803d; font-size: 0.8rem; font-weight: 900;
@@ -942,10 +944,17 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .hero-doc-label { font-size: 0.38rem; }
   .hero-file-card strong { font-size: 0.75rem; }
   .hero-file-card small { font-size: 0.75rem; }
-  .hero-pass.hero-file-card { padding: 6px 7px; gap: 5px; }
-  .hero-pass .hero-doc-art { width: 36px; height: 36px; }
-  .hero-pass strong { font-size: 0.7rem; }
-  .hero-brand { width: 132px; border-radius: 30%; box-shadow: 6px 6px 0 var(--ink); }
+  .hero-pass.hero-file-card { padding: 6px 6px; gap: 4px; }
+  .hero-pass .hero-doc-art { width: 30px; height: 30px; }
+  .hero-brand { width: 132px; border-radius: 30%; }
+  @media (max-width: 400px) { .hero-brand { width: 120px; } }
+  @media (max-width: 380px) { .hero-brand { width: 112px; } }
+  @media (max-width: 340px) {
+    .hero-brand { width: 100px; }
+    .hero-pass.hero-file-card { padding: 5px; gap: 3px; }
+    .hero-pass .hero-doc-art { width: 24px; height: 24px; }
+    .hero-pass strong { font-size: 0.6rem; }
+  }
   .home-page section.block { padding-block: 46px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 17px; margin-bottom: 22px; }
   .section-heading h2 { font-size: 1.9rem; }
