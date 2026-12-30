@@ -246,7 +246,7 @@ p { margin: 0 0 1em; }
   position: relative; display: grid; min-height: 390px; place-items: center; isolation: isolate;
 }
 .hero-brand {
-  position: relative; z-index: 1; display: grid; width: clamp(138px, 16vw, 184px);
+  position: relative; z-index: 1; display: grid; width: clamp(118px, 12.5vw, 152px);
   aspect-ratio: 1; place-items: center; border: 3px solid var(--ink); border-radius: 34%;
   background: #fff; animation: hero-logo-spin 24s linear infinite;
 }
@@ -284,7 +284,6 @@ p { margin: 0 0 1em; }
 .hero-pass { display: none; z-index: 0; top: 0; left: 0; animation: none; pointer-events: none; will-change: transform; }
 .hero-pass.is-on { display: flex; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; }
 .hero-pass.is-drag { cursor: grabbing; }
-.hero-pass.is-back { transition: transform 450ms ease-out; }
 .hero-pass * { pointer-events: none; }
 .hero-pass.is-swap .hero-file-icon, .hero-pass.is-swap strong { animation: hero-pass-pop 200ms ease-out; }
 @keyframes hero-pass-pop { from { opacity: 0.35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -947,11 +946,11 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .hero-file-card small { font-size: 0.75rem; }
   .hero-pass.hero-file-card { padding: 6px 6px; gap: 4px; }
   .hero-pass .hero-doc-art { width: 30px; height: 30px; }
-  .hero-brand { width: 132px; border-radius: 30%; }
-  @media (max-width: 400px) { .hero-brand { width: 120px; } }
-  @media (max-width: 380px) { .hero-brand { width: 112px; } }
+  .hero-brand { width: 112px; border-radius: 30%; }
+  @media (max-width: 400px) { .hero-brand { width: 104px; } }
+  @media (max-width: 380px) { .hero-brand { width: 98px; } }
   @media (max-width: 340px) {
-    .hero-brand { width: 100px; }
+    .hero-brand { width: 90px; }
     .hero-pass.hero-file-card { padding: 5px; gap: 3px; }
     .hero-pass .hero-doc-art { width: 24px; height: 24px; }
     .hero-pass strong { font-size: 0.6rem; }
