@@ -382,107 +382,119 @@ const index = layout({
   if (!visual || !logo || !els.length || !window.requestAnimationFrame) return;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var pairs = ${JSON.stringify(HERO_PASS_PAIRS)};
-  // Tiap kartu punya ritme sendiri, gerak otomatis pelan. Turun sedikit lebih cepat dari naik.
-  var TIMING = [{ down: 9000, up: 14000 }, { down: 11000, up: 16000 }, { down: 7500, up: 12000 }];
-  var PAUSE_MS = 1200;
+  // Ketiga kartu jalan berbarengan: turun pelan, jeda, naik pelan. Jaraknya tetap, dan kartu
+  // bergantian di kiri lalu kanan logo, jadi tidak ada kartu yang lewat di bawah logo.
+  var DOWN_MS = 9000, UP_MS = 14000, PAUSE_MS = 1200, GAP = 4;
+  var SIDE = [-1, 1, -1];
   var states = els.map(function (el, k) {
-    var t = TIMING[k % TIMING.length];
     return {
-      k: k, el: el, down: t.down, up: t.up,
-      ext: el.querySelector(".hero-doc-label"),
-      name: el.querySelector("strong"),
-      idx: k % pairs.length, y: 0, dx: 0,
-      phase: "down", next: "up", wait: 0,
-      key: -1, drag: null
+      k: k, el: el, side: SIDE[k % SIDE.length], free: false, drag: null,
+      dxc: 0, off: 0, x: 0, y: 0, idx: k % pairs.length, key: -1,
+      ext: el.querySelector(".hero-doc-label"), name: el.querySelector("strong")
     };
   });
-  var started = false, inView = false, raf = 0, last = 0, modeNow = 0, GAP = 8;
+  var started = false, inView = false, raf = 0, last = 0;
+  var p = 0, phase = "down", next = "up", wait = 0;
 
   function pop(el) {
     el.classList.remove("is-swap");
     void el.offsetWidth;
     el.classList.add("is-swap");
   }
-  function travelY(st) { return Math.max(0, visual.clientHeight - st.el.offsetHeight); }
-  function travelX(st) { return Math.max(0, visual.clientWidth - st.el.offsetWidth); }
-  function logoCenter() {
-    return { x: logo.offsetLeft + logo.offsetWidth / 2, y: logo.offsetTop + logo.offsetHeight / 2 };
+  // Ukuran dihitung ulang tiap frame supaya ikut lebar layar.
+  function geom() {
+    var hH = 0;
+    states.forEach(function (st) { hH = Math.max(hH, st.el.offsetHeight); });
+    var n = states.length, s = (hH + GAP) / 2;
+    // Jari-jari lingkaran penghalang = jarak terjauh dari pusat ke tepi logo yang berputar (sudut membulat).
+    var lw = logo.offsetWidth, rad = getComputedStyle(logo).borderTopLeftRadius, f = 0.34;
+    if (rad.indexOf("%") > -1) f = parseFloat(rad) / 100;
+    else if (rad.indexOf("px") > -1) f = parseFloat(rad) / lw;
+    var k = (0.5 - f) * Math.SQRT2 + f;
+    return {
+      c: { x: logo.offsetLeft + lw / 2, y: logo.offsetTop + logo.offsetHeight / 2, r: lw * k },
+      vw: visual.clientWidth, vh: visual.clientHeight, s: s,
+      T: Math.max(0, visual.clientHeight - hH - (n - 1) * s)
+    };
   }
-  // Posisi kartu menentukan label: di atas tengah logo = format asal, di bawah = hasil.
-  function place(st) {
-    var el = st.el, cw = el.offsetWidth, ch = el.offsetHeight;
-    var c = logoCenter();
-    var x = Math.max(0, Math.min(travelX(st), c.x + st.dx - cw / 2));
-    var y = Math.max(0, Math.min(travelY(st), st.y));
-    st.dx = x + cw / 2 - c.x;
-    st.y = y;
-    el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
-    var side = y + ch / 2 >= c.y ? 1 : 0;
-    var key = st.idx * 2 + side;
-    if (key !== st.key) {
-      var p = pairs[st.idx], f = side === 1 ? p[1] : p[0];
-      st.ext.textContent = f;
-      st.name.textContent = f;
-      if (st.key !== -1) pop(el);
-      st.key = key;
+  // Logo dianggap penghalang padat. Kartu yang masuk lingkaran logo dipindah ke posisi terdekat yang bebas
+  // dan masih di dalam hero: dorong searah pusat, lalu geser ke samping, lalu ke atas atau bawah.
+  function clearLogo(x, y, w, h, g) {
+    var c = g.c, R = c.r + 1; // sisa 1px supaya pembulatan piksel tidak menyentuh logo
+    function fit(px, py) {
+      return { x: Math.max(0, Math.min(g.vw - w, px)), y: Math.max(0, Math.min(g.vh - h, py)) };
     }
+    function clear(q) {
+      var qx = Math.max(q.x, Math.min(c.x, q.x + w)), qy = Math.max(q.y, Math.min(c.y, q.y + h));
+      return Math.hypot(qx - c.x, qy - c.y) >= R;
+    }
+    var start = fit(x, y);
+    if (clear(start)) return start;
+    var qx = Math.max(x, Math.min(c.x, x + w)), qy = Math.max(y, Math.min(c.y, y + h));
+    var dx = qx - c.x, dy = qy - c.y, d = Math.hypot(dx, dy);
+    var left = x + w / 2 < c.x, up = y + h / 2 < c.y;
+    var cands = [];
+    if (d > 0.001) { var k = (R - d) / d; cands.push([x + dx * k, y + dy * k]); }
+    cands.push([left ? c.x - R - w : c.x + R, y], [left ? c.x + R : c.x - R - w, y]);
+    cands.push([x, up ? c.y - R - h : c.y + R], [x, up ? c.y + R : c.y - R - h]);
+    for (var i = 0; i < cands.length; i++) {
+      var f = fit(cands[i][0], cands[i][1]);
+      if (clear(f)) return f;
+    }
+    return start;
   }
-  // Tiga jalur (kiri, tengah, kanan) kalau muat. Kalau tidak, dua jalur, lalu satu di tengah.
-  function layout() {
-    var vw = visual.clientWidth, cwA = els[0].offsetWidth;
-    var mode = vw >= 3 * cwA + 2 * GAP ? 3 : vw >= 2 * cwA + GAP ? 2 : 1;
-    if (mode === modeNow) return;
-    modeNow = mode;
-    states.forEach(function (st) { st.el.style.display = st.k < mode ? "" : "none"; });
-    var w = states.map(function (st) { return st.el.offsetWidth; });
-    states.forEach(function (st) {
-      var lane = 0;
-      if (mode === 3) {
-        lane = st.k === 0 ? -(w[2] / 2 + GAP + w[0] / 2) : st.k === 1 ? (w[2] / 2 + GAP + w[1] / 2) : 0;
-      } else if (mode === 2) {
-        lane = st.k === 0 ? -(GAP / 2 + w[0] / 2) : st.k === 1 ? (GAP / 2 + w[1] / 2) : 0;
-      }
-      st.dx = lane;
-    });
+  // Label: di atas tengah logo = format asal, di bawah = hasil.
+  function setLabel(st, side) {
+    var key = st.idx * 2 + side;
+    if (key === st.key) return;
+    var pr = pairs[st.idx], f = side === 1 ? pr[1] : pr[0];
+    st.ext.textContent = f;
+    st.name.textContent = f;
+    if (st.key !== -1) pop(st.el);
+    st.key = key;
   }
-  function step(st, dt) {
-    if (st.drag) return;
-    var travel = travelY(st);
-    if (st.phase === "pause") {
-      st.wait -= dt;
-      if (st.wait <= 0) st.phase = st.next;
-    } else if (st.phase === "down") {
-      st.y += travel / st.down * dt;
-      if (st.y >= travel) { st.y = travel; st.phase = "pause"; st.wait = PAUSE_MS; st.next = "up"; }
+  function place(st, g) {
+    var el = st.el, c = g.c, h = el.offsetHeight;
+    var y = st.free ? st.off + p * g.T : (states.length - 1 - st.k) * g.s + p * g.T;
+    y = Math.max(0, Math.min(g.vh - h, y));
+    // Label diganti dulu supaya lebar kartu sudah sesuai teksnya, baru posisinya dihitung.
+    setLabel(st, y + h / 2 >= c.y ? 1 : 0);
+    var w = el.offsetWidth;
+    var x = st.free ? c.x + st.dxc - w / 2 : c.x + st.side * (c.r + GAP + w / 2) - w / 2;
+    var q = clearLogo(x, y, w, h, g);
+    if (st.free) { st.dxc = q.x + w / 2 - c.x; st.off = q.y - p * g.T; }
+    st.x = q.x; st.y = q.y;
+    el.style.transform = "translate(" + q.x.toFixed(1) + "px," + q.y.toFixed(1) + "px)";
+  }
+  function step(dt) {
+    if (phase === "pause") {
+      wait -= dt;
+      if (wait <= 0) phase = next;
+    } else if (phase === "down") {
+      p += dt / DOWN_MS;
+      if (p >= 1) { p = 1; phase = "pause"; wait = PAUSE_MS; next = "up"; }
     } else {
-      st.y -= travel / st.up * dt;
-      if (st.y <= 0) {
-        st.y = 0; st.phase = "pause"; st.wait = PAUSE_MS; st.next = "down";
-      }
+      p -= dt / UP_MS;
+      if (p <= 0) { p = 0; phase = "pause"; wait = PAUSE_MS; next = "down"; }
     }
   }
   function frame(now) {
     var dt = last ? Math.min(64, now - last) : 0;
     last = now;
-    layout();
+    step(dt);
+    var g = geom();
     states.forEach(function (st) {
       if (!st.el.getClientRects().length) return;
-      step(st, dt);
-      place(st);
+      if (st.drag) st.off = st.y - p * g.T; // kartu yang ditahan tetap di tempatnya
+      place(st, g);
     });
     raf = requestAnimationFrame(frame);
   }
   function init() {
     started = true;
     states.forEach(function (st) { st.el.classList.add("is-on"); });
-    layout();
-    states.forEach(function (st) {
-      st.idx = st.k % pairs.length;
-      st.key = -1;
-      st.y = st.k === 1 ? travelY(st) : st.k === 2 ? travelY(st) / 2 : 0;
-      st.phase = st.k === 1 ? "up" : "down";
-      place(st);
-    });
+    var g = geom();
+    states.forEach(function (st) { place(st, g); });
   }
   function run() {
     if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
@@ -493,24 +505,27 @@ const index = layout({
     else if (raf) { cancelAnimationFrame(raf); raf = 0; }
   }
 
-  // Kartu bisa ditarik ke mana saja di area hero. Saat ditahan animasinya berhenti,
-  // dan setelah dilepas kartu lanjut dari posisi barunya.
+  // Kartu bisa ditarik ke mana saja di area hero, tapi tidak bisa masuk ke logo.
+  // Setelah dilepas kartu lanjut dari posisi barunya.
   states.forEach(function (st) {
     var el = st.el;
     el.addEventListener("pointerdown", function (e) {
       if (!started || e.button > 0) return;
-      var r = el.getBoundingClientRect();
+      var r = el.getBoundingClientRect(), g = geom();
       st.drag = { id: e.pointerId, ox: e.clientX - r.left, oy: e.clientY - r.top };
+      st.free = true;
+      st.dxc = st.x + el.offsetWidth / 2 - g.c.x;
+      st.off = st.y - p * g.T;
       el.setPointerCapture(e.pointerId);
       el.classList.add("is-drag");
     });
     el.addEventListener("pointermove", function (e) {
       if (!st.drag || e.pointerId !== st.drag.id) return;
-      var v = visual.getBoundingClientRect(), c = logoCenter();
-      var x = Math.max(0, Math.min(travelX(st), e.clientX - v.left - st.drag.ox));
-      st.dx = x + el.offsetWidth / 2 - c.x;
-      st.y = e.clientY - v.top - st.drag.oy;
-      place(st);
+      var v = visual.getBoundingClientRect(), g = geom();
+      var x = e.clientX - v.left - st.drag.ox, y = e.clientY - v.top - st.drag.oy;
+      st.dxc = x + el.offsetWidth / 2 - g.c.x;
+      st.off = y - p * g.T;
+      place(st, g);
     });
     function release(e) {
       if (!st.drag || e.pointerId !== st.drag.id) return;
