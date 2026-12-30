@@ -338,6 +338,7 @@ const index = layout({
       </ul>
     </div>
     <div class="hero-visual" aria-hidden="true">
+      <div class="hero-midline"></div>
       <div class="hero-brand">
         <img src="./logo-mark.svg" alt="" width="184" height="184">
       </div>
@@ -352,15 +353,6 @@ const index = layout({
       <div class="hero-file-card hero-pass hero-pass-c">
         ${HERO_DOC_ICON}
         <span><strong>M4A</strong></span>
-      </div>
-      <div class="hero-file-card hero-file-doc">
-        ${HERO_DOC_ICON}
-        <span><strong>Dokumen</strong><small>Siap dikonversi</small></span>
-        <span class="hero-file-check">✓</span>
-      </div>
-      <div class="hero-file-card hero-file-image">
-        <span class="hero-file-icon">IMG</span>
-        <span><strong>Gambar</strong><small>JPG · PNG · WEBP</small></span>
       </div>
     </div>
   </div>
