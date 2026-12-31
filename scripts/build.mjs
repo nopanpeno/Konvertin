@@ -505,14 +505,74 @@ const index = layout({
     if (ny !== st.y && !free(st, st.x, ny, g)) { st.dir = -st.dir; st.wait = 0; st.spd = jitter(); return; }
     draw(st, st.x, ny, g);
   }
-  // Kartu ikut kursor. Kalau tujuan menabrak logo atau kartu lain, kartu bergeser ke arah yang masih bebas.
-  // Kalau tidak ada arah yang bebas, kartu diam di tempat terakhirnya. Kartu tidak pernah kembali ke jalur.
+  // Kartu yang ditarik mendorong kartu yang tertabrak. Kartu yang terdorong terpental menjauh dari tabrakan
+  // dan bisa mendorong kartu berikutnya. Kalau dorongan terhalang logo, dinding, atau kartu yang sedang
+  // dipegang user, gerakan dibatalkan dan kartu yang ditarik berhenti. Kartu tidak pernah kembali ke jalur.
+  var PUSH_GAP = MARGIN + 0.5;
+  function inside(r, g) {
+    return r.x >= 0 && r.y >= 0 && r.x + r.w <= g.vw + 0.01 && r.y + r.h <= g.vh + 0.01;
+  }
+  function near(a, r) {
+    return a.x < r.x + r.w + MARGIN && r.x < a.x + a.w + MARGIN && a.y < r.y + r.h + MARGIN && r.y < a.y + a.h + MARGIN;
+  }
+  // Posisi baru untuk kartu r yang tertabrak kartu a. Sumbu yang dipakai adalah sumbu tabrakan yang paling dangkal.
+  function pushTarget(a, r, g) {
+    var ox = Math.min(a.x + a.w, r.x + r.w) - Math.max(a.x, r.x) + MARGIN;
+    var oy = Math.min(a.y + a.h, r.y + r.h) - Math.max(a.y, r.y) + MARGIN;
+    var sx = r.x + r.w / 2 >= a.x + a.w / 2 ? 1 : -1;
+    var sy = r.y + r.h / 2 >= a.y + a.h / 2 ? 1 : -1;
+    var hx = { x: sx > 0 ? a.x + a.w + PUSH_GAP : a.x - PUSH_GAP - r.w, y: r.y, w: r.w, h: r.h, vs: 0 };
+    var vy = { x: r.x, y: sy > 0 ? a.y + a.h + PUSH_GAP : a.y - PUSH_GAP - r.h, w: r.w, h: r.h, vs: sy };
+    var opts = ox < oy ? [hx, vy] : [vy, hx];
+    for (var i = 0; i < opts.length; i++) {
+      if (inside(opts[i], g) && !hitsLogo(opts[i].x, opts[i].y, r.w, r.h, g.c)) return opts[i];
+    }
+    return null;
+  }
+  // Menyusun semua gerakan untuk satu langkah tarikan. Kartu yang ditarik ada di urutan pertama,
+  // kartu yang terdorong menyusul. Hasilnya null kalau ada dorongan yang buntu.
+  function plan(st, x, y, g) {
+    var list = [{ st: st, x: x, y: y, w: st.w, h: st.h, vs: 0 }];
+    if (!inside(list[0], g) || hitsLogo(x, y, st.w, st.h, g.c)) return null;
+    var queue = [list[0]], guard = 0;
+    while (queue.length) {
+      if (++guard > 60) return null;
+      var a = queue.shift();
+      for (var i = 0; i < states.length; i++) {
+        var o = states[i];
+        if (o === a.st || !o.w) continue;
+        var e = null;
+        for (var j = 0; j < list.length; j++) { if (list[j].st === o) { e = list[j]; break; } }
+        var r = e || { x: o.x, y: o.y, w: o.w, h: o.h };
+        if (!near(a, r)) continue;
+        if (o.drag) return null;
+        var p = pushTarget(a, r, g);
+        if (!p) return null;
+        if (!e) { e = { st: o, x: p.x, y: p.y, w: o.w, h: o.h, vs: p.vs }; list.push(e); }
+        else { e.x = p.x; e.y = p.y; e.vs = p.vs; }
+        queue.push(e);
+      }
+    }
+    return list;
+  }
+  function apply(list, g) {
+    list.forEach(function (e, idx) {
+      if (idx > 0) {
+        e.st.wait = 0;
+        if (e.vs) e.st.dir = e.vs;
+      }
+      draw(e.st, e.x, e.y, g);
+    });
+  }
+  // Kartu ikut kursor. Kalau tujuan menabrak kartu lain, kartu itu terdorong. Kalau dorongan buntu,
+  // kartu bergeser ke arah yang masih bisa, atau diam di tempat terakhirnya.
   function dragTo(st, px, py, g) {
     var x = Math.max(0, Math.min(g.vw - st.w, px));
     var y = Math.max(0, Math.min(g.vh - st.h, py));
     var cands = [[x, y], [x, st.y], [st.x, y]];
     for (var i = 0; i < cands.length; i++) {
-      if (free(st, cands[i][0], cands[i][1], g)) { draw(st, cands[i][0], cands[i][1], g); return true; }
+      var list = plan(st, cands[i][0], cands[i][1], g);
+      if (list) { apply(list, g); return true; }
     }
     return false;
   }
