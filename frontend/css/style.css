@@ -1048,26 +1048,30 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .usage-mix { grid-template-columns: 1fr; }
 }
 
-/* halaman akun Supabase: latar dekoratif statis */
-.auth-stage { position: relative; overflow: hidden; isolation: isolate; }
-.auth-blobs { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
-.auth-blobs i { position: absolute; display: block; border-radius: 50%; filter: blur(60px); opacity: 0.45; }
-.auth-blobs .b1 { width: 380px; height: 380px; top: -120px; left: -90px; background: var(--sky); }
-.auth-blobs .b2 { width: 320px; height: 320px; bottom: -100px; right: -70px; background: var(--light); }
-.auth-wrap { position: relative; z-index: 1; }
-.auth-head { text-align: center; margin-bottom: 28px; }
-.auth-head h1 { margin: 0 0 10px; }
-.auth-head .muted { max-width: 520px; margin: 0 auto; }
-.auth-foot { text-align: center; margin-top: 24px; }
+/* halaman akun Supabase */
+.auth-head { text-align: center; margin-bottom: 24px; }
+.auth-head h1 { margin: 0 0 10px; font-size: clamp(1.9rem, 5vw, 2.5rem); line-height: 1.1; }
+.auth-head .muted { max-width: 420px; margin: 0 auto; }
+.auth-mark { margin: 0 auto 18px; }
+.auth-foot { max-width: 440px; margin: 20px auto 0; text-align: center; font-size: 0.87rem; }
 .account-card .google-login { width: 100%; margin: 0 0 4px; }
-@media (max-width: 680px) { .auth-blobs i { filter: blur(40px); } }
-#account-forms { max-width: 440px; margin: 0 auto; }
-.auth-card { margin: 0; padding: 28px; }
+#account-forms, .auth-card { max-width: 440px; margin-inline: auto; }
+.auth-card { padding: 32px; border: 1px solid var(--rule); border-radius: 18px; box-shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 18px 48px -20px rgb(30 58 138 / 28%); }
 .auth-card h2 { margin: 0 0 12px; }
-.auth-card .btn { width: 100%; margin-top: 8px; }
-.auth-card .google-login { height: 48px; margin-top: 0; }
-.auth-card .login-divider { margin: 18px 0 4px; }
-.auth-switch { margin: 18px 0 0; text-align: center; }
+.auth-card label { font-size: 0.93rem; gap: 6px; }
+.auth-card input { height: 48px; border: 1px solid #94a3b8; border-radius: 10px; font-weight: 400; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.auth-card input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(37 99 235 / 25%); }
+.auth-card input[aria-invalid="true"] { border-color: var(--err); }
+.auth-card .hint { font-weight: 400; }
+.auth-card .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 8px; border: 1px solid var(--accent); border-radius: 10px; box-shadow: none; transition: background-color 150ms ease, border-color 150ms ease; }
+.auth-card .btn:hover { background: var(--navy); border-color: var(--navy); transform: none; box-shadow: none; }
+.auth-card .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.auth-card .btn.ghost { border-color: #94a3b8; }
+.auth-card .btn.ghost:hover { background: #f5f8ff; border-color: var(--ink); }
+.auth-card .google-login { margin: 0; }
+.google-logo { width: 20px; height: 20px; flex: none; }
+.auth-card .login-divider { margin: 20px 0 4px; font-size: 0.85rem; }
+.auth-switch { margin: 18px 0 0; text-align: center; font-size: 0.93rem; }
 .auth-switch a { font-weight: 800; color: var(--accent); }
 
 /* Profil saya: kartu identitas, langganan, dan statistik ringkas */
@@ -1244,25 +1248,18 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .nav .logo { padding: 6px 0; margin: -6px 0; }
 }
 
-/* Login dan daftar: badge, ikon di field, ikon di tombol */
-.auth-badge {
-  display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px;
-  background: var(--accent); color: var(--on-accent); border: var(--bw) solid var(--ink); box-shadow: var(--sh-sm);
-}
-.auth-badge .ui-icon { width: 26px; height: 26px; }
+/* Login dan daftar: ikon di field dan tombol */
 .auth-card .input-wrap { position: relative; display: block; }
 .auth-card .input-wrap > .ui-icon {
-  position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px;
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px;
   color: var(--muted); pointer-events: none; transition: color 150ms ease;
 }
-.auth-card .input-wrap:focus-within > .ui-icon { color: var(--ink); }
-.auth-card .input-wrap input { padding-left: 40px; }
-.auth-card .btn .ui-icon { width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; }
+.auth-card .input-wrap:focus-within > .ui-icon { color: var(--accent); }
+.auth-card .input-wrap input { padding-left: 42px; }
+.auth-card .btn .ui-icon { width: 18px; height: 18px; }
 @media (max-width: 680px) {
-  .auth-card { padding: 22px 18px; }
-  .auth-head { margin-bottom: 22px; }
-  .auth-badge { width: 48px; height: 48px; margin-bottom: 12px; }
-  .auth-badge .ui-icon { width: 22px; height: 22px; }
+  .auth-card { padding: 22px 18px; border-radius: 14px; }
+  .auth-head { margin-bottom: 20px; }
 }
 
 /* Profil saya di mobile: lebih rapat, tombol hero sejajar, statistik tiga kolom */

@@ -245,12 +245,13 @@
         message("Akun dibuat. Cek email untuk konfirmasi, lalu masuk.", false);
       });
     });
-    var google = $("google-login");
-    if (google) google.addEventListener("click", function () {
-      sb.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: new URL("./akun.html", location.href).href },
-      }).then(function (result) { if (result.error) message(errorText(result.error), true); });
+    document.querySelectorAll(".google-login").forEach(function (google) {
+      google.addEventListener("click", function () {
+        sb.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: new URL("./akun.html", location.href).href },
+        }).then(function (result) { if (result.error) message(errorText(result.error), true); });
+      });
     });
     document.addEventListener("click", function (event) {
       var logout = event.target.closest("[data-account-logout]");
@@ -265,6 +266,10 @@
       if (!login || !register) return;
       login.hidden = name !== "login";
       register.hidden = name !== "register";
+      $("auth-title").textContent = name === "register" ? "Buat akun gratis" : "Selamat datang kembali";
+      $("auth-subtitle").textContent = name === "register"
+        ? "Daftar untuk menyimpan riwayat konversimu."
+        : "Masuk ke akun Konvertin untuk menyimpan riwayat konversi.";
       message("", false);
     }
     document.addEventListener("click", function (event) {
