@@ -382,40 +382,37 @@ const index = layout({
   if (!visual || !logo || !els.length || !window.requestAnimationFrame) return;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var pairs = ${JSON.stringify(HERO_PASS_PAIRS)};
-  // Ketiga kartu jalan berbarengan: turun pelan, jeda, naik pelan. Jaraknya tetap, dan kartu
-  // bergantian di kiri lalu kanan logo, jadi tidak ada kartu yang lewat di bawah logo.
-  var DOWN_MS = 9000, UP_MS = 14000, PAUSE_MS = 1200, GAP = 4, VGAP = 8, RETURN_MS = 450;
-  var SIDE = [-1, 1, -1];
+  // Tiap kartu jalan sendiri naik turun di jalurnya, kiri atau kanan logo. Kalau menabrak kartu lain
+  // atau logo, kartu berbalik arah. Kartu yang dilepas tetap di tempat, lalu lanjut jalan dari situ.
+  var DOWN_MS = 9000, UP_MS = 14000, PAUSE_MS = 1200, GAP = 4, MARGIN = 4;
+  var SIDE = [-1, 1, -1], DIR = [1, -1, 1];
+  // kecepatan tiap kartu sedikit beda, supaya dua kartu di jalur yang sama tidak terus bertemu di tempat yang sama
+  var SPD = [1, 1.3, 0.85];
   var states = els.map(function (el, k) {
     return {
-      k: k, el: el, side: SIDE[k % SIDE.length], drag: null, back: null,
-      idx: k % pairs.length, key: -1, x: 0, y: 0, w: undefined, h: undefined,
-      nx: 0, ny: 0, nw: 0, nh: 0,
+      k: k, el: el, side: SIDE[k % SIDE.length], dir: DIR[k % DIR.length], spd: SPD[k % SPD.length], wait: 0,
+      drag: null, idx: k % pairs.length, key: -1,
+      x: 0, y: 0, w: 0, h: 0,
       ext: el.querySelector(".hero-doc-label"), name: el.querySelector("strong")
     };
   });
-  var started = false, inView = false, raf = 0, last = 0;
-  var p = 0, phase = "down", next = "up", wait = 0;
+  var started = false, inView = false, raf = 0, last = 0, rz = 0;
 
   function pop(el) {
     el.classList.remove("is-swap");
     void el.offsetWidth;
     el.classList.add("is-swap");
   }
-  // Ukuran dihitung ulang tiap frame supaya ikut lebar layar.
+  // Ukuran dan posisi logo dihitung ulang tiap frame supaya ikut lebar layar.
   function geom() {
-    var hH = 0;
-    states.forEach(function (st) { hH = Math.max(hH, st.el.offsetHeight); });
-    var n = states.length, s = (hH + VGAP) / 2;
-    // Jari-jari lingkaran penghalang = jarak terjauh dari pusat ke tepi logo yang berputar (sudut membulat).
     var lw = logo.offsetWidth, rad = getComputedStyle(logo).borderTopLeftRadius, f = 0.34;
     if (rad.indexOf("%") > -1) f = parseFloat(rad) / 100;
     else if (rad.indexOf("px") > -1) f = parseFloat(rad) / lw;
+    // jari-jari lingkaran penghalang: jarak terjauh dari pusat ke tepi logo yang sudutnya membulat
     var k = (0.5 - f) * Math.SQRT2 + f;
     return {
       c: { x: logo.offsetLeft + lw / 2, y: logo.offsetTop + logo.offsetHeight / 2, r: lw * k },
-      vw: visual.clientWidth, vh: visual.clientHeight, s: s,
-      T: Math.max(0, visual.clientHeight - hH - (n - 1) * s)
+      vw: visual.clientWidth, vh: visual.clientHeight
     };
   }
   // Kartu tidak boleh menyentuh lingkaran logo (sisa 1px supaya pembulatan piksel aman).
@@ -423,18 +420,19 @@ const index = layout({
     var qx = Math.max(x, Math.min(c.x, x + w)), qy = Math.max(y, Math.min(c.y, y + h));
     return Math.hypot(qx - c.x, qy - c.y) < c.r + 1;
   }
-  // Kartu lain tidak boleh tertumpuk. m = jarak aman. next = pakai posisi yang akan digambar, bukan yang sekarang.
-  function overlapsCard(st, x, y, w, h, next, m) {
+  // Kartu lain tidak boleh tertumpuk, dengan jarak aman MARGIN.
+  function overlapsCard(st, x, y, w, h) {
     for (var i = 0; i < states.length; i++) {
       var o = states[i];
-      if (o === st) continue;
-      var ox = next ? o.nx : o.x, oy = next ? o.ny : o.y, ow = next ? o.nw : o.w, oh = next ? o.nh : o.h;
-      if (ow === undefined) continue;
-      if (x < ox + ow + m && ox < x + w + m && y < oy + oh + m && oy < y + h + m) return true;
+      if (o === st || !o.w) continue;
+      if (x < o.x + o.w + MARGIN && o.x < x + w + MARGIN && y < o.y + o.h + MARGIN && o.y < y + h + MARGIN) return true;
     }
     return false;
   }
-  // Label: di atas tengah logo = format asal, di bawah = hasil.
+  function free(st, x, y, g) {
+    return !hitsLogo(x, y, st.w, st.h, g.c) && !overlapsCard(st, x, y, st.w, st.h);
+  }
+  // Label: di atas garis tengah logo = format asal, di bawahnya = format hasil.
   function setLabel(st, side) {
     var key = st.idx * 2 + side;
     if (key === st.key) return;
@@ -444,73 +442,88 @@ const index = layout({
     if (st.key !== -1) pop(st.el);
     st.key = key;
   }
-  function draw(st, x, y) {
+  function draw(st, x, y, g) {
+    st.x = x; st.y = y;
     st.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
-    st.x = x; st.y = y; st.w = st.el.offsetWidth; st.h = st.el.offsetHeight;
+    setLabel(st, y + st.h / 2 >= g.c.y ? 1 : 0);
   }
-  // Posisi kartu di jalurnya: selang-seling kiri dan kanan logo, mengikuti irama yang sama.
-  function slot(st, g) {
-    var el = st.el, c = g.c, h = el.offsetHeight;
-    var y = (states.length - 1 - st.k) * g.s + p * g.T;
-    y = Math.max(0, Math.min(g.vh - h, y));
-    setLabel(st, y + h / 2 >= c.y ? 1 : 0); // label dulu, supaya lebar kartu sesuai teksnya
-    var w = el.offsetWidth;
-    return { x: c.x + st.side * (c.r + GAP + w / 2) - w / 2, y: y, w: w, h: h };
+  // Lebar kartu dikunci ke label yang paling lebar, supaya kartu tidak melebar saat label berganti.
+  function fixWidths() {
+    states.forEach(function (st) {
+      var el = st.el, keep = st.name.textContent, max = 0;
+      el.style.width = "";
+      pairs[st.idx].forEach(function (f) {
+        st.name.textContent = f; st.ext.textContent = f;
+        max = Math.max(max, el.offsetWidth);
+      });
+      el.style.width = max + "px";
+      st.name.textContent = keep; st.ext.textContent = keep;
+      st.w = el.offsetWidth; st.h = el.offsetHeight;
+    });
   }
-  // Menghitung posisi kartu yang tidak sedang ditahan untuk frame ini (termasuk saat kembali ke jalur).
-  function layout(st, g, now) {
-    var s = slot(st, g), x = s.x, y = s.y;
-    if (st.back) {
-      var e = Math.min(1, (now - st.back.t) / RETURN_MS), k = 1 - Math.pow(1 - e, 3);
-      x = st.back.x + (s.x - st.back.x) * k;
-      y = st.back.y + (s.y - st.back.y) * k;
-      if (e >= 1) st.back = null;
+  // Posisi awal: kiri atas, kanan tengah, kiri bawah.
+  function place(g) {
+    var n = states.length;
+    states.forEach(function (st) {
+      var c = g.c, w = st.w, maxY = Math.max(0, g.vh - st.h);
+      var x = c.x + st.side * (c.r + GAP + w / 2) - w / 2;
+      x = Math.max(0, Math.min(g.vw - w, x));
+      st.wait = 0;
+      draw(st, x, n > 1 ? maxY * st.k / (n - 1) : 0, g);
+    });
+  }
+  // Setelah layar berubah: posisi yang masih aman dipakai, kalau tidak kartu kembali ke posisi awal.
+  function settle() {
+    var g = geom();
+    fixWidths();
+    states.forEach(function (st) {
+      st.x = Math.max(0, Math.min(g.vw - st.w, st.x));
+      st.y = Math.max(0, Math.min(g.vh - st.h, st.y));
+    });
+    var ok = true;
+    for (var i = 0; i < states.length && ok; i++) {
+      var a = states[i];
+      if (hitsLogo(a.x, a.y, a.w, a.h, g.c)) ok = false;
+      for (var j = i + 1; j < states.length && ok; j++) {
+        var b = states[j];
+        if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) ok = false;
+      }
     }
-    st.nx = x; st.ny = y; st.nw = s.w; st.nh = s.h;
+    if (ok) states.forEach(function (st) { draw(st, st.x, st.y, g); });
+    else place(g);
   }
-  function step(dt) {
-    if (phase === "pause") {
-      wait -= dt;
-      if (wait <= 0) phase = next;
-    } else if (phase === "down") {
-      p += dt / DOWN_MS;
-      if (p >= 1) { p = 1; phase = "pause"; wait = PAUSE_MS; next = "up"; }
-    } else {
-      p -= dt / UP_MS;
-      if (p <= 0) { p = 0; phase = "pause"; wait = PAUSE_MS; next = "down"; }
+  function jitter() { return 0.75 + Math.random() * 0.6; }
+  // Kartu yang tidak sedang ditarik naik turun. Kalau langkah berikutnya menabrak, kartu berbalik arah.
+  function move(st, dt, g) {
+    if (st.wait > 0) { st.wait -= dt; return; }
+    var maxY = Math.max(0, g.vh - st.h);
+    var speed = maxY / ((st.dir > 0 ? DOWN_MS : UP_MS) * st.spd);
+    var ny = st.y + st.dir * speed * dt;
+    if (ny >= maxY) { ny = maxY; st.dir = -1; st.wait = PAUSE_MS; st.spd = jitter(); }
+    else if (ny <= 0) { ny = 0; st.dir = 1; st.wait = PAUSE_MS; st.spd = jitter(); }
+    // kecepatan diacak tiap berbalik arah, supaya titik tabrakan dua kartu di satu jalur tidak selalu sama
+    if (ny !== st.y && !free(st, st.x, ny, g)) { st.dir = -st.dir; st.wait = 0; st.spd = jitter(); return; }
+    draw(st, st.x, ny, g);
+  }
+  // Kartu ikut kursor. Kalau tujuan menabrak logo atau kartu lain, kartu bergeser ke arah yang masih bebas.
+  // Kalau tidak ada arah yang bebas, kartu diam di tempat terakhirnya. Kartu tidak pernah kembali ke jalur.
+  function dragTo(st, px, py, g) {
+    var x = Math.max(0, Math.min(g.vw - st.w, px));
+    var y = Math.max(0, Math.min(g.vh - st.h, py));
+    var cands = [[x, y], [x, st.y], [st.x, y]];
+    for (var i = 0; i < cands.length; i++) {
+      if (free(st, cands[i][0], cands[i][1], g)) { draw(st, cands[i][0], cands[i][1], g); return true; }
     }
-  }
-  // Kartu yang ditarik mengikuti kursor. Kalau menyentuh logo atau kartu lain, kartu dilepas (return false).
-  function dragTo(st, x, y, g) {
-    var el = st.el, c = g.c, h = el.offsetHeight;
-    y = Math.max(0, Math.min(g.vh - h, y));
-    setLabel(st, y + h / 2 >= c.y ? 1 : 0);
-    var w = el.offsetWidth;
-    x = Math.max(0, Math.min(g.vw - w, x));
-    if (hitsLogo(x, y, w, h, c) || overlapsCard(st, x, y, w, h, false, 4)) return false;
-    draw(st, x, y);
-    return true;
-  }
-  // Setelah dilepas, kartu kembali ke jalurnya dengan animasi halus.
-  function release(st, now) {
-    st.drag = null;
-    st.el.classList.remove("is-drag");
-    st.back = { x: st.x, y: st.y, t: now };
+    return false;
   }
   function frame(now) {
     var dt = last ? Math.min(64, now - last) : 0;
     last = now;
-    step(dt);
     var g = geom();
-    var live = states.filter(function (st) { return st.el.getClientRects().length; });
-    // 1. posisi kartu yang tidak sedang ditahan
-    live.forEach(function (st) { if (!st.drag) layout(st, g, now); });
-    // 2. kartu yang sedang ditahan dilepas kalau kartu lain akan terlalu dekat
-    live.forEach(function (st) {
-      if (st.drag && overlapsCard(st, st.x, st.y, st.w, st.h, true, 4)) { release(st, now); layout(st, g, now); }
+    states.forEach(function (st) {
+      if (st.drag || !st.el.getClientRects().length) return;
+      move(st, dt, g);
     });
-    // 3. gambar
-    live.forEach(function (st) { if (!st.drag) draw(st, st.nx, st.ny); });
     raf = requestAnimationFrame(frame);
   }
   function init() {
@@ -520,8 +533,8 @@ const index = layout({
       st.idx = st.k % pairs.length;
       st.key = -1;
     });
-    var g = geom(), now = performance.now();
-    states.forEach(function (st) { layout(st, g, now); draw(st, st.nx, st.ny); });
+    fixWidths();
+    place(geom());
   }
   function run() {
     if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
@@ -532,18 +545,13 @@ const index = layout({
     else if (raf) { cancelAnimationFrame(raf); raf = 0; }
   }
 
-  // Kartu bisa ditarik ke mana saja di area hero. Begitu menyentuh logo atau kartu lain, kartu otomatis dilepas.
+  // Kartu bisa ditarik ke mana saja di area hero, dan tetap di tempat saat dilepas.
   states.forEach(function (st) {
     var el = st.el;
-    function end(e) {
-      if (st.drag && e.pointerId === st.drag.id) release(st, performance.now());
-    }
     el.addEventListener("pointerdown", function (e) {
-      if (!started || e.button > 0) return;
-      var r = el.getBoundingClientRect(), v = visual.getBoundingClientRect();
-      st.back = null;
-      st.drag = { id: e.pointerId, ox: e.clientX - r.left, oy: e.clientY - r.top };
-      draw(st, r.left - v.left, r.top - v.top); // mulai dari posisi yang sedang terlihat
+      if (!started || e.button > 0 || st.drag) return;
+      var r = el.getBoundingClientRect();
+      st.drag = { id: e.pointerId, ox: e.clientX - r.left, oy: e.clientY - r.top, dir: 0 };
       el.setPointerCapture(e.pointerId);
       el.classList.add("is-drag");
     });
@@ -551,12 +559,29 @@ const index = layout({
       if (!st.drag || e.pointerId !== st.drag.id) return;
       var v = visual.getBoundingClientRect(), g = geom();
       var x = e.clientX - v.left - st.drag.ox, y = e.clientY - v.top - st.drag.oy;
-      if (!dragTo(st, x, y, g)) release(st, performance.now());
+      var prev = st.y;
+      if (dragTo(st, x, y, g)) {
+        if (st.y > prev) st.drag.dir = 1;
+        else if (st.y < prev) st.drag.dir = -1;
+      }
     });
+    function end(e) {
+      if (!st.drag || e.pointerId !== st.drag.id) return;
+      // setelah dilepas, kartu lanjut jalan ke arah terakhir ia digeser
+      if (st.drag.dir) st.dir = st.drag.dir;
+      st.wait = 0;
+      st.drag = null;
+      el.classList.remove("is-drag");
+    }
     el.addEventListener("pointerup", end);
     el.addEventListener("pointercancel", end);
   });
 
+  window.addEventListener("resize", function () {
+    if (!started) return;
+    cancelAnimationFrame(rz);
+    rz = requestAnimationFrame(settle);
+  });
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
       inView = entries[0].isIntersecting; sync();
