@@ -537,6 +537,8 @@ section.block:nth-of-type(odd) { background: var(--paper); }
 .tool-list .soon .tag { border-style: dashed; border-color: var(--muted); color: var(--muted); background: transparent; }
 
 .empty { display: none; padding: 20px; margin-top: 8px; background: var(--paper); border: var(--bw) dashed var(--ink); }
+.search-suggest { display: block; margin-top: 8px; font-weight: 700; }
+.search-suggest button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* ---------- langkah, privasi ---------- */
 .steps { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; counter-reset: s; }
