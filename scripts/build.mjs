@@ -934,60 +934,43 @@ const sbPages = [
   </div>
 </div>`],
   ["profil.html", "Profil saya | Konvertin", `
-<div class="wrap account-wrap dashboard-page profile-page">
-  <div class="profile-page-heading">
-    <div><p class="eyebrow">Akun Konvertin</p><h1>Profil saya</h1><p class="muted">Kelola identitas akun dan lihat ringkasan aktivitas konversimu.</p></div>
-    <a class="btn ghost" href="./index.html#tool">Mulai konversi <span aria-hidden="true">→</span></a>
-  </div>
+<div class="wrap account-wrap me-page">
+  <h1>Profil saya</h1>
   <p id="account-message" class="notice" role="status" hidden></p>
-  <section id="ringkasan" class="account-hero account-card profile-hero">
-    <div class="profile-id">
-      <span id="profile-avatar" class="profile-avatar" aria-hidden="true">N</span>
-      <div>
-        <h2 id="dashboard-welcome">Memuat akun...</h2>
-        <p id="dashboard-email" class="muted"></p>
-        <span id="plan-badge" class="profile-badge is-free">Memuat paket...</span>
-        <p id="plan-detail" class="muted"></p>
-      </div>
+  <section class="account-card me-hero">
+    <span id="profile-avatar" class="me-avatar" aria-hidden="true">N</span>
+    <div class="me-who">
+      <h2 id="dashboard-welcome">Memuat akun...</h2>
+      <p id="dashboard-email"></p>
+      <p class="me-plan"><span id="plan-badge" class="profile-badge is-free">Memuat paket...</span> <span id="plan-detail"></span></p>
     </div>
-    <div class="hero-actions"><a class="btn" href="./riwayat.html">${icon("history")}Lihat riwayat <span aria-hidden="true">→</span></a><button class="btn ghost" data-account-logout type="button">${icon("logout")}Keluar</button></div>
+    <div class="me-actions"><a class="btn ghost" href="./riwayat.html">${icon("history")}Riwayat</a><button class="btn ghost" data-account-logout type="button">${icon("logout")}Keluar</button></div>
   </section>
-  <div class="profile-columns">
-    <form id="profile-form" class="account-card profile-identity">
-      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">${icon("user")}</span><div><h2>Data profil</h2><p class="muted">Nama dan kontak yang kamu berikan.</p></div></div>
-      <label>Nama lengkap (resmi)<input type="text" name="full_name" autocomplete="name" maxlength="80"></label>
-      <label>Email<input type="email" name="email" disabled></label>
-      <label>Nama tampilan<input type="text" name="display_name" required maxlength="80"></label>
-      <label>Nomor telepon<input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="Opsional"></label>
-      <p id="profile-registered" class="hint"></p>
-      <div class="profile-actions"><button class="btn" type="submit">${icon("check")}Simpan perubahan</button></div>
+  <form id="profile-form" class="account-card">
+    <div class="me-head"><span class="me-icon" aria-hidden="true">${icon("user")}</span><div><h2>Data profil</h2><p>Nama dan kontak yang kamu berikan.</p></div></div>
+    <div class="me-fields">
+      <div><label>Nama lengkap (resmi)<input type="text" name="full_name" autocomplete="name" maxlength="80"></label></div>
+      <div><label>Nama tampilan<input type="text" name="display_name" required maxlength="80"></label></div>
+      <div><label>Email<input type="email" name="email" disabled></label></div>
+      <div><label>Nomor telepon<input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="Opsional"></label></div>
+    </div>
+    <div class="me-foot"><p id="profile-registered" class="hint"></p><button class="btn" type="submit">${icon("check")}Simpan perubahan</button></div>
+  </form>
+  <section class="account-card">
+    <div class="me-head"><span class="me-icon" aria-hidden="true">${icon("lock")}</span><div><h2>Keamanan</h2><p>Password dan sesi login.</p></div></div>
+    <form id="password-form">
+      <div class="me-fields">
+        <div><label>Password baru<input type="password" name="new_password" autocomplete="new-password" minlength="8" maxlength="72" required></label></div>
+        <div><label>Ulangi password baru<input type="password" name="confirm_password" autocomplete="new-password" minlength="8" maxlength="72" required></label></div>
+      </div>
+      <div class="me-foot"><p class="hint">Minimal 8 karakter.</p><button class="btn" type="submit">${icon("key")}Ganti password</button></div>
     </form>
-    <section class="account-card profile-privacy">
-      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">${icon("shield")}</span><div><h2>Privasi file</h2><p class="muted">File konversimu tetap milikmu.</p></div></div>
-      <div class="privacy-highlight"><span aria-hidden="true">✓</span><strong>Riwayat hanya mencatat metadata</strong></div>
-      <p>Riwayat akun menyimpan jenis tool dan waktu, bukan file. Semua tool memproses file di perangkat.</p>
-      <a class="text-link" href="./privasi.html">Baca kebijakan privasi <span aria-hidden="true">→</span></a>
-    </section>
-  </div>
-  <div class="profile-columns profile-security">
-    <form id="password-form" class="account-card profile-identity">
-      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">${icon("lock")}</span><div><h2>Ganti password</h2><p class="muted">Minimal 8 karakter.</p></div></div>
-      <label>Password baru<input type="password" name="new_password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
-      <label>Ulangi password baru<input type="password" name="confirm_password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
-      <div class="profile-actions"><button class="btn" type="submit">${icon("key")}Ganti password</button></div>
-    </form>
-    <section class="account-card profile-privacy">
-      <div class="profile-card-heading"><span class="profile-section-icon" aria-hidden="true">${icon("devices")}</span><div><h2>Sesi login</h2><p class="muted">Keluar dari semua perangkat sekaligus.</p></div></div>
-      <p>Kalau kamu masuk di perangkat yang bukan milikmu, tombol ini mengakhiri sesi di semua perangkat. Kamu perlu masuk lagi di tiap perangkat.</p>
-      <div class="profile-actions"><button class="btn ghost" id="logout-all" type="button">${icon("logout")}Keluar dari semua perangkat</button></div>
-    </section>
-  </div>
-  <section id="billing" class="dashboard-section">
-    <div class="section-heading"><div><p class="eyebrow">Paket dan pembayaran</p><h2>Kelola langganan</h2></div><p class="muted" id="billing-status"></p></div>
-    <div id="plans-list" class="plan-grid"><p class="muted">Memuat paket...</p></div>
-    <h3>Riwayat pembayaran</h3><div id="payment-list" class="table-scroll"><p class="muted">Memuat pembayaran...</p></div>
-    <p class="hint">Pembayaran diproses oleh Midtrans, dan data kartu tidak masuk ke Konvertin. Paket aktif setelah Midtrans mengirim notifikasi pembayaran lunas.</p>
+    <div class="me-row">
+      <div><h3>Keluar dari semua perangkat</h3><p class="hint">Berguna kalau pernah masuk di perangkat orang lain.</p></div>
+      <button class="btn ghost" id="logout-all" type="button">${icon("logout")}Keluar semua</button>
+    </div>
   </section>
+  <p class="me-privacy">${icon("shield")}<span>Riwayat akun menyimpan jenis tool dan waktu, bukan file. <a href="./privasi.html">Kebijakan privasi</a></span></p>
 </div>`],
   ["riwayat.html", "Riwayat konversi | Konvertin", `
 <div class="wrap account-wrap">
@@ -1098,6 +1081,10 @@ if (SB_UI) write("harga.html", layout({
       <details><summary>Kalau saya perpanjang sebelum habis, masa aktifnya hangus?</summary><p>Tidak. Perpanjangan dihitung dari tanggal berakhir yang masih berjalan, jadi sisa masa aktif tetap terpakai.</p></details>
       <details><summary>Bagaimana cara bayar?</summary><p>Pilih paket, lalu bayar lewat Midtrans. Data kartu diisi di halaman Midtrans, bukan di Konvertin.</p></details>
     </div>
+  </section>
+  <section id="pembayaran" class="pricing-section" aria-labelledby="riwayat-bayar" hidden>
+    <h2 id="riwayat-bayar">Riwayat pembayaran</h2>
+    <div id="payment-list" class="table-scroll"><p class="muted">Memuat pembayaran...</p></div>
   </section>
   <p class="muted pricing-note">Data kartu diisi langsung di halaman Midtrans, tidak lewat Konvertin. Setiap pembayaran berlaku untuk satu periode paket.</p>
 </div>`,

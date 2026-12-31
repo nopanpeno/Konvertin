@@ -354,6 +354,8 @@
   function initProfilePage(user) {
     var form = $("profile-form");
     if (!form) return;
+    // Alamat lama setelah bayar (profil.html#billing): riwayat pembayaran sekarang di halaman langganan.
+    if (location.hash === "#billing") { location.replace("./harga.html#pembayaran"); return; }
     if (!user) { location.href = "./akun.html"; return; }
     var meta = user.user_metadata || {};
     var name = displayName(user);
@@ -712,11 +714,6 @@
       if (results[0].error) throw results[0].error;
       var plans = results[0].data || [];
       var sub = (results[1].data || [])[0];
-      var status = $("billing-status");
-      if (status) {
-        var current = sub ? plans.filter(function (plan) { return plan.plan_id === sub.plan_id; })[0] : null;
-        status.textContent = sub ? (current ? current.name : "Paket aktif") + " sampai " + dateLabel(sub.ends_at) : "Paket gratis";
-      }
       renderPlans(list, plans, user, sub);
     }).catch(function () {
       list.textContent = "Paket belum bisa dimuat. Coba muat ulang halaman.";
@@ -726,7 +723,13 @@
       if (!button || button.disabled) return;
       startCheckout(button);
     });
-    if (user) loadPayments();
+    if (user) {
+      var history = $("pembayaran");
+      if (history) history.hidden = false;
+      loadPayments().then(function () {
+        if (location.hash === "#pembayaran" && history) history.scrollIntoView();
+      });
+    }
   }
   var PLAN_FEATURES = ["Tanpa iklan", "Tanpa batas konversi harian"];
   var ICON_SHAPES = { check: "M20 6L9 17l-5-5", crown: "M2 18h20l-2-10-5 4-3-6-3 6-5-4z" };
@@ -803,8 +806,8 @@
   }
   function loadPayments() {
     var box = $("payment-list");
-    if (!box) return;
-    sb.from("payments").select("order_id,amount,status,created_at,redirect_url").order("created_at", { ascending: false }).limit(20)
+    if (!box) return Promise.resolve();
+    return sb.from("payments").select("order_id,amount,status,created_at,redirect_url").order("created_at", { ascending: false }).limit(20)
       .then(function (result) {
         if (result.error) throw result.error;
         renderPayments(box, result.data || []);

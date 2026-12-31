@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
     planName: plan.name,
     customerName: String(user.user_metadata?.display_name ?? user.user_metadata?.full_name ?? ""),
     email: user.email ?? "",
-    finishUrl: siteUrl ? `${siteUrl.replace(/\/+$/, "")}/profil.html#billing` : undefined,
+    finishUrl: siteUrl ? `${siteUrl.replace(/\/+$/, "")}/harga.html#pembayaran` : undefined,
   });
 
   let snap: { token?: string; redirect_url?: string } | null = null;
