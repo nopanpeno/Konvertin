@@ -43,6 +43,7 @@
       sumSaved: "Total {before} jadi {after}, hemat {p}%.",
       zipName: "konvertin-hasil.zip",
       generic: "Terjadi kesalahan saat memproses file ini. Coba lagi, atau coba file lain.",
+      didYouMean: "Mungkin maksudmu:",
       noMatch: "Tidak ada tool yang cocok. Coba kata lain, misalnya nama format.",
       needMin: "Pilih minimal {n} file.",
       pdfLocked: "{name} terkunci password. Buka kuncinya dulu, lalu coba lagi.",
@@ -88,6 +89,40 @@
   function paidPlan() { return document.body.classList.contains("premium-active"); }
 
   // ---------- beranda: cari tool ----------
+  // Jarak ketik: sisip, hapus, ganti, atau tukar dua huruf bersebelahan.
+  function typoDistance(a, b) {
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) d[i] = [i];
+    for (j = 0; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) {
+      for (j = 1; j <= b.length; j++) {
+        var cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[a.length][b.length];
+  }
+  // Ganti tiap kata yang salah ketik dengan kata terdekat dari teks tool. "" kalau tidak ada saran.
+  function suggestQuery(query, vocab) {
+    var changed = false;
+    var words = query.split(/\s+/).map(function (word) {
+      if (word.length < 3 || vocab[word]) return word;
+      var best = word, bestDist = word.length >= 6 ? 3 : 2, bestCount = 0;
+      Object.keys(vocab).forEach(function (cand) {
+        if (Math.abs(cand.length - word.length) >= bestDist + 1) return;
+        var dist = typoDistance(word, cand);
+        // jarak sama: dahulukan huruf awal yang cocok, lalu kata yang paling sering dipakai
+        var score = vocab[cand] + (cand[0] === word[0] ? 100000 : 0);
+        if (dist < bestDist || (best !== word && dist === bestDist && score > bestCount)) {
+          best = cand; bestDist = dist; bestCount = score;
+        }
+      });
+      if (best !== word) changed = true;
+      return best;
+    });
+    return changed ? words.join(" ") : "";
+  }
   function initHome() {
     var q = $("#q");
     if (!q) return;
@@ -117,11 +152,40 @@
         });
       });
     }
+    var vocab = Object.create(null);
+    items.forEach(function (li) {
+      li.getAttribute("data-search").split(/[^a-z0-9]+/).forEach(function (w) {
+        if (w.length > 1) vocab[w] = (vocab[w] || 0) + 1;
+      });
+    });
+    // Cocok kalau frasa utuh ada. Kalau tidak ada satu pun, cukup semua katanya ada (urutan bebas).
+    function matcher(v) {
+      var phrase = function (text) { return text.indexOf(v) !== -1; };
+      if (!v || items.some(function (li) { return phrase(li.getAttribute("data-search")); })) return phrase;
+      var words = v.split(/\s+/);
+      return function (text) { return words.every(function (w) { return text.indexOf(w) !== -1; }); };
+    }
+    var empty = $("#empty"), suggestion = null;
+    function showSuggestion(text) {
+      if (suggestion) { suggestion.remove(); suggestion = null; }
+      if (!text) return;
+      suggestion = document.createElement("span");
+      suggestion.className = "search-suggest";
+      suggestion.appendChild(document.createTextNode(t("didYouMean") + " "));
+      var button = document.createElement("button");
+      button.type = "button";
+      button.textContent = text;
+      button.addEventListener("click", function () { q.value = text; run(); q.focus(); });
+      suggestion.appendChild(button);
+      suggestion.appendChild(document.createTextNode("?"));
+      empty.appendChild(suggestion);
+    }
     function run() {
       var v = q.value.trim().toLowerCase(), shown = 0;
+      var match = matcher(v);
       if (root) root.classList.toggle("searching", !!v);
       items.forEach(function (li) {
-        var m = !v || li.getAttribute("data-search").indexOf(v) !== -1;
+        var m = !v || match(li.getAttribute("data-search"));
         li.style.display = m ? "" : "none";
         if (m) shown++;
       });
@@ -129,7 +193,11 @@
         var any = $$("[data-search]", c).some(function (li) { return li.style.display !== "none"; });
         c.style.display = any ? "" : "none";
       });
-      $("#empty").style.display = shown ? "none" : "block";
+      empty.style.display = shown ? "none" : "block";
+      var fixed = shown ? "" : suggestQuery(v, vocab);
+      // saran hanya ditampilkan kalau memang ada hasilnya
+      if (fixed && !items.some(function (li) { return matcher(fixed)(li.getAttribute("data-search")); })) fixed = "";
+      showSuggestion(fixed);
     }
     q.addEventListener("input", run);
     document.addEventListener("keydown", function (e) {
