@@ -3,3 +3,10 @@ __pycache__/
 .env
 .env.*
 
+
+# halaman mode Supabase, dibuat ulang saat build
+frontend/akun.html
+frontend/profil.html
+frontend/riwayat.html
+frontend/panel-admin.html
+frontend/harga.html

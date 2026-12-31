@@ -1,6 +1,6 @@
 // Bangun halaman statis dari tools.json.
 // Pakai: node scripts/build.mjs
-// Output: frontend/. API_BASE="/" mengaktifkan tool server dan UI akun satu origin; kosong = build GitHub Pages tanpa UI akun dan tool server berlabel Segera.
+// Output: frontend/. API_BASE="/" mengaktifkan tool server; kosong = build statis (GitHub Pages) dan tool server berlabel Segera. Akun lewat SUPABASE_URL dan SUPABASE_KEY.
 // Env opsional lain: API_BASE (URL backend), ADS=1 + ADSENSE_ID + ADSENSE_SLOT (iklan), GTM_ID (Google Tag Manager, mis. GTM-XXXX), SITE_URL (untuk sitemap), EMAIL (email kontak; default novankaresa@students.amikom.ac.id)
 // FFMPEG_CORE_BASE: URL unduhan mesin audio. Kosong/tidak diisi = pakai salinan lokal di vendor/ffmpeg-core/ (tanpa CDN pihak ketiga).
 import { readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from "node:fs";
@@ -73,9 +73,6 @@ if (API_BASE && API_BASE !== "/") {
     throw new Error("API_BASE publik harus memakai HTTPS; HTTP hanya diizinkan untuk localhost.");
   }
 }
-// UI akun tampil pada build satu origin (API_BASE="/"). Build lintas origin (mis. Pages + backend Render) butuh ACCOUNT_UI=1 dan backend dengan KONVERTIN_APP_BASE_URL.
-const ACCOUNT_UI = API_BASE === "/" || process.env.ACCOUNT_UI === "1";
-if (process.env.ACCOUNT_UI === "1" && !API_BASE) throw new Error("ACCOUNT_UI=1 butuh API_BASE (URL backend).");
 const STATIC_MODE = !API_BASE;
 // Mode Supabase: login dan riwayat lewat Supabase, tanpa backend sendiri. Cukup SUPABASE_URL dan SUPABASE_KEY (publishable/anon key, bukan secret).
 const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
@@ -89,7 +86,6 @@ if (SB_UI) {
   if (/^sb_secret_|service_role/.test(SUPABASE_KEY) || SUPABASE_KEY.split(".").length === 3 && /service_role/.test(Buffer.from(SUPABASE_KEY.split(".")[1], "base64").toString())) {
     throw new Error("SUPABASE_KEY tidak boleh secret/service_role. Pakai publishable atau anon key.");
   }
-  if (ACCOUNT_UI) throw new Error("Mode Supabase tidak bisa dipakai bersama akun backend (API_BASE='/' atau ACCOUNT_UI=1).");
 }
 const ADS = process.env.ADS === "1";
 const SITE_URL = (process.env.SITE_URL || "").replace(/\/$/, "");
@@ -194,18 +190,6 @@ ${ADS_LIVE ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
         <li class="nl"><a href="${homeHref}#privasi">Privasi</a></li>
         <li class="nl"><a href="${homeHref}#faq">FAQ</a></li>
         ${SB_UI ? `<li class="nl"><a href="${rootHref}harga.html">Langganan</a></li>` : ""}
-        ${ACCOUNT_UI ? `<li id="account-login-item"><a id="account-link" href="${rootHref}akun.html">Masuk</a></li>
-        <li id="account-menu-item" hidden>
-          <details class="account-menu">
-            <summary id="account-menu-name">Akun</summary>
-            <div class="account-menu-panel">
-              <a id="account-dashboard-link" data-user-href="${rootHref}profil.html" data-admin-href="${rootHref}admin.html" href="${rootHref}profil.html">${icon("grid")}Dashboard</a>
-              <a id="account-settings-link" data-user-href="${rootHref}profil.html#settings" data-admin-href="${rootHref}admin.html#admin-tools" href="${rootHref}profil.html#settings">${icon("sliders")}Pengaturan</a>
-              <a id="account-history-link" href="${rootHref}riwayat.html">${icon("history")}Riwayat konversi</a>
-              <button id="account-menu-logout" data-account-logout type="button">${icon("logout")}Keluar</button>
-            </div>
-          </details>
-        </li>` : ""}
         ${SB_UI ? `<li id="account-login-item"><a id="account-link" href="${rootHref}akun.html">Masuk</a></li>
         <li id="account-menu-item" hidden>
           <details class="account-menu">
@@ -253,7 +237,6 @@ ${body}
   </div>
 </footer>
 <script src="${rootHref}js/config.js"></script>
-${ACCOUNT_UI ? `<script src="${rootHref}js/accounts.js?v=${ver("js/accounts.js")}" defer></script>` : ""}
 ${SB_UI ? `<script src="${rootHref}vendor/supabase.js?v=${ver("vendor/supabase.js")}" defer></script>
 <script src="${rootHref}js/supabase-accounts.js?v=${ver("js/supabase-accounts.js")}" defer></script>` : ""}
 <script src="${rootHref}js/app.js?v=${ver("js/app.js")}" defer></script>
@@ -332,7 +315,7 @@ const index = layout({
           <b class="slot" id="swap-to">${toLabels.map((l, i) => `<span${i === 0 ? ' class="on"' : ""}>${l}</span>`).join("")}</b>
         </div>
       </div>
-      <p class="lead">${STATIC_MODE ? "Semua tool diproses langsung di browser, jadi file tidak keluar dari perangkatmu." + (SB_UI ? " Masuk untuk menyimpan riwayat." : "") : ACCOUNT_UI ? "Semua tool diproses langsung di browser, jadi file tidak diunggah. Pakai tanpa akun, atau masuk untuk menyimpan riwayat." : "Semua tool diproses langsung di browser; file tidak diunggah. Versi ini belum menyediakan akun atau riwayat."}</p>
+      <p class="lead">${STATIC_MODE ? "Semua tool diproses langsung di browser, jadi file tidak keluar dari perangkatmu." + (SB_UI ? " Masuk untuk menyimpan riwayat." : "") : "Semua tool diproses langsung di browser; file tidak diunggah. Versi ini belum menyediakan akun atau riwayat."}</p>
       <div class="hero-go">
         <a class="btn" href="#tool">Jelajahi semua tool <span aria-hidden="true">→</span></a>
         <a class="btn ghost" href="#cara-kerja">Lihat cara kerja</a>
@@ -910,218 +893,6 @@ write("404.html", layout({
   body: `<div class="wrap nf"><h1>Halaman tidak ada</h1><p class="muted">Alamat yang kamu buka tidak ditemukan. Mungkin salah ketik, atau tool itu belum dibuat.</p><a class="btn" href="./index.html#tool">Lihat semua tool</a></div>`,
 }));
 
-const accountPages = [
-  ["akun.html", "Akun | Konvertin", `
-<div class="wrap account-wrap">
-  <p class="eyebrow">Ruang kerja Konvertin</p><h1>Akun Konvertin</h1>
-  <p id="account-message" class="notice" role="status" hidden></p>
-  <section id="account-signed-in" class="account-card" hidden>
-    <h2 id="welcome-name"></h2><p>Kelola konversi, paket, dan preferensi akun dari dashboard.</p>
-    <p><a id="signed-in-dashboard" class="btn" href="./profil.html">Buka dashboard</a>
-    <a class="btn ghost" href="./riwayat.html">Riwayat konversi</a>
-    <button class="btn ghost" id="logout-button" data-account-logout type="button">Keluar</button></p>
-  </section>
-  <div id="account-forms" class="account-columns">
-    <form id="login-form" class="account-card">
-      <p class="eyebrow">Selamat datang kembali</p><h2>Masuk</h2>
-      <label>Email<input type="email" name="email" autocomplete="username" required maxlength="254"></label>
-      <label>Password<input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
-      <button class="btn" type="submit">Masuk ke akun</button>
-      <div class="login-divider"><span>atau</span></div>
-      <a class="btn google-login" href="/api/auth/google">Masuk atau daftar dengan Google</a>
-      <p class="hint">Akun Google terverifikasi otomatis mendapat dashboard pengguna. Email admin yang dikonfigurasi mendapat akses admin; hanya akun Google pemilik yang diizinkan mendapat akses superadmin.</p>
-    </form>
-    <form id="register-form" class="account-card">
-      <p class="eyebrow">Mulai gratis</p><h2>Buat akun</h2>
-      <label>Nama lengkap<span class="input-wrap">${icon("user")}<input type="text" name="display_name" autocomplete="name" required maxlength="80"></span></label>
-      <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
-      <label>Nomor telepon/WhatsApp (opsional)<input type="tel" name="phone" autocomplete="tel" maxlength="30"></label>
-      <label>Password<input type="password" name="password" autocomplete="new-password" required minlength="10" maxlength="256"><span class="hint">Minimal 10 karakter.</span></label>
-      <button class="btn" type="submit">Buat akun gratis</button>
-    </form>
-  </div>
-  <form id="verification-resend-form" class="account-card">
-    <h2>Belum menerima email verifikasi?</h2>
-    <label>Email akun<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
-    <button class="btn ghost" type="submit">Kirim ulang tautan verifikasi</button>
-  </form>
-  <p class="muted">Daftar dengan email pribadi. Riwayat menyimpan metadata aktivitas, bukan isi file; file server tetap sementara.</p>
-</div>`],
-  ["profil.html", "Profil saya | Konvertin", `
-<div class="wrap account-wrap dashboard-page user-dashboard profile-page">
-  <p class="eyebrow">Halaman profil</p>
-  <h1>Profil saya</h1>
-  <p id="account-message" class="notice" role="status" hidden></p>
-  <div id="user-announcements"></div>
-  <div id="user-notifications" aria-live="polite"></div>
-  <section id="ringkasan" class="account-hero account-card profile-hero">
-    <div class="profile-id">
-      <span id="profile-avatar" class="profile-avatar" aria-hidden="true">N</span>
-      <div>
-        <h2 id="dashboard-welcome">Memuat akun...</h2>
-        <p id="dashboard-email" class="muted"></p>
-        <span class="profile-badge">Pengguna</span>
-        <span id="dashboard-email-status" class="status-pill pending">Status verifikasi email</span>
-      </div>
-    </div>
-    <div class="hero-actions"><a class="btn" href="#settings">Menu pengaturan</a><button class="btn ghost" data-account-logout type="button">Keluar</button></div>
-  </section>
-  <div class="profile-columns">
-    <form id="profile-form" class="account-card profile-identity">
-      <h2>Data identitas</h2>
-      <p class="muted">Edit langsung di sini, tanpa perlu ke pengaturan.</p>
-      <label>Nama lengkap (resmi)<input type="text" name="full_name" autocomplete="name" maxlength="80"></label>
-      <label>Email<input type="email" name="email" disabled></label>
-      <label>Nama tampilan<input type="text" name="display_name" required maxlength="80"></label>
-      <label>Nomor telepon<input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="Opsional"></label>
-      <p id="profile-registered" class="hint"></p>
-      <div class="profile-actions"><button class="btn" type="submit">Simpan</button><a class="btn ghost" href="#settings">Edit lengkap di pengaturan</a></div>
-    </form>
-    <section id="langganan" class="account-card profile-plan">
-      <h2>Langganan</h2>
-      <p class="plan-name"><strong id="account-plan-name">—</strong></p>
-      <p id="account-plan-status" class="muted"></p>
-      <p class="muted">Kuota hari ini: <strong id="account-quota-remaining">—</strong> <span id="account-quota-detail"></span></p>
-      <div class="quota-bar" role="progressbar" aria-label="Pemakaian kuota hari ini" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="quota-fill"></i></div>
-      <p class="muted">Maksimum file: <strong id="account-file-limit">—</strong></p>
-      <div class="profile-actions"><a class="btn" href="#billing">Kelola paket</a><a class="btn ghost" href="#billing">Info paket</a></div>
-    </section>
-  </div>
-  <div class="stats-grid user-stats profile-stats">
-    <article class="stat-card"><span>Total konversi</span><strong id="profile-total">—</strong><small>Semua tool, sejak bergabung</small></article>
-    <article class="stat-card stat-ok"><span>Berhasil</span><strong id="profile-success">—</strong><small>File selesai dikonversi</small></article>
-    <article class="stat-card stat-bad"><span>Gagal</span><strong id="profile-failed">—</strong><small>Umumnya file terproteksi/rusak</small></article>
-  </div>
-  <nav class="dashboard-links" aria-label="Pintasan profil">
-    <a href="#ringkasan">Dashboard <span>›</span></a><a href="#recent-activity">Riwayat konversi <span>›</span></a><a href="#settings">Pengaturan <span>›</span></a>
-  </nav>
-  <section id="recent-activity" class="dashboard-section">
-    <div class="section-heading"><div><p class="eyebrow">Aktivitas terbaru</p><h2>Riwayat konversi</h2></div><a class="btn ghost" href="./riwayat.html">Lihat semua</a></div>
-    <div id="recent-history" class="account-card"><p class="muted">Memuat aktivitas...</p></div>
-  </section>
-  <section id="billing" class="dashboard-section">
-    <div class="section-heading"><div><p class="eyebrow">Paket dan pembayaran</p><h2>Kelola langganan</h2></div><p class="muted" id="billing-status"></p></div>
-    <div id="plans-list" class="plan-grid"><p class="muted">Memuat paket...</p></div>
-    <h3>Riwayat pembayaran</h3><div id="payment-list" class="table-scroll"><p class="muted">Memuat pembayaran...</p></div>
-    <p class="hint">Pembayaran baru diproses melalui Midtrans. Langganan hanya aktif atau diperpanjang setelah notifikasi pembayaran tervalidasi. Jika masa aktif berakhir, akun otomatis kembali ke paket Free; pilihan notifikasi tetap mengikuti pengaturan akun.</p>
-  </section>
-  <section id="settings" class="dashboard-section">
-    <div class="section-heading"><div><p class="eyebrow">Pengaturan</p><h2>Keamanan dan notifikasi</h2></div></div>
-    <div class="account-columns">
-      <form id="password-form" class="account-card"><h3>Keamanan akun</h3>
-        <label>Password saat ini<input type="password" name="current_password" autocomplete="current-password" required maxlength="256"></label>
-        <label>Password baru<input type="password" name="new_password" autocomplete="new-password" required minlength="10" maxlength="256"><span class="hint">Gunakan minimal 10 karakter.</span></label>
-        <button class="btn" type="submit">Perbarui password</button>
-      </form>
-      <form id="preferences-form" class="account-card"><h3>Notifikasi</h3>
-        <label class="check-label"><input type="checkbox" name="email_notifications"> Notifikasi penting melalui email</label>
-        <label class="check-label"><input type="checkbox" name="product_updates"> Informasi produk dan pemeliharaan</label>
-        <p class="hint">Preferensi disimpan pada akun. Pengiriman email memerlukan layanan email yang dikonfigurasi.</p>
-        <button class="btn" type="submit">Simpan preferensi</button>
-      </form>
-    </div>
-  </section>
-  <section id="help" class="dashboard-section">
-    <div class="section-heading"><div><p class="eyebrow">Kami siap membantu</p><h2>Bantuan dan feedback</h2></div></div>
-    <div class="account-columns">
-      <form id="support-form" class="account-card"><h3>Kirim laporan</h3>
-        <label>Jenis laporan<select name="category"><option value="help">Minta bantuan</option><option value="bug">Laporkan masalah</option><option value="feedback">Berikan feedback</option><option value="billing">Masalah pembayaran</option></select></label>
-        <label>Judul<input type="text" name="subject" required maxlength="120"></label>
-        <label>Detail<textarea name="message" rows="5" required maxlength="5000"></textarea></label>
-        <button class="btn" type="submit">Kirim ke tim Konvertin</button>
-      </form>
-      <div class="account-card"><h3>Laporan saya</h3><div id="support-list"><p class="muted">Memuat laporan...</p></div></div>
-    </div>
-  </section>
-</div>`],
-  ["riwayat.html", "Riwayat konversi | Konvertin", `
-<div class="wrap account-wrap dashboard-page">
-  <p class="eyebrow">Aktivitas akun</p><h1>Riwayat konversi</h1>
-  <p id="account-message" class="notice" role="status" hidden></p>
-  <div class="section-heading"><p class="muted">Status terbaru, hasil yang masih tersedia, dan riwayat aktivitasmu.</p><button class="btn ghost" id="clear-history" type="button">Hapus semua riwayat</button></div>
-  <div id="history-list" class="account-card"><p>Memuat riwayat...</p></div>
-  <p class="muted">File hasil server tersedia paling lama satu jam. Riwayat browser tidak menyimpan file; file hasil browser diunduh langsung ke perangkat.</p>
-</div>`],
-  ["admin.html", "Pusat Admin | Konvertin", `
-<div class="wrap account-wrap dashboard-page admin-page">
-  <div class="section-heading"><div><p class="eyebrow">Konvertin · Control center</p><h1>Pusat Admin</h1><p id="dashboard-email" class="muted"></p><p id="admin-role-summary" class="role-summary"></p></div><button class="btn ghost" id="admin-logout" data-account-logout type="button">Keluar</button></div>
-  <p id="account-message" class="notice" role="status" hidden></p>
-  <nav class="dashboard-links admin-nav" aria-label="Navigasi admin">
-    <a href="#admin-overview">Ringkasan <span>›</span></a><a href="#admin-users">Akun user <span>›</span></a><a href="#admin-tools">Konverter &amp; batas <span>›</span></a>
-    <a href="#admin-plans">Paket <span>›</span></a><a href="#admin-payments">Pembayaran <span>›</span></a><a href="#admin-jobs">Antrean <span>›</span></a>
-    <a href="#admin-support">Bantuan <span>›</span></a><a href="#admin-announcements">Pengumuman <span>›</span></a><a href="#admin-audit">Log admin <span>›</span></a>
-  </nav>
-  <section id="admin-overview" class="dashboard-section">
-    <div class="section-heading"><div><p class="eyebrow">Ikhtisar layanan</p><h2>Ringkasan operasional</h2></div>
-      <label>Periode<select id="usage-days"><option value="7">7 hari</option><option value="30" selected>30 hari</option><option value="90">90 hari</option></select></label>
-    </div>
-    <div class="stats-grid admin-stats">
-      <article class="stat-card"><span>Total user</span><strong id="admin-users-total">—</strong><small id="admin-users-new"></small></article>
-      <article class="stat-card"><span>Konversi</span><strong id="admin-conversions-total">—</strong><small id="admin-conversions-failed"></small></article>
-      <article id="admin-premium-stat" class="stat-card"><span>Pelanggan Premium</span><strong id="admin-premium-total">—</strong><small>Langganan aktif</small></article>
-      <article id="admin-revenue-stat" class="stat-card"><span>Pendapatan 30 hari</span><strong id="admin-revenue-total">—</strong><small>Dari pembayaran berstatus paid</small></article>
-      <article class="stat-card"><span>Keberhasilan proses</span><strong id="admin-success-rate">—</strong><small>Sesuai rentang waktu pilihan</small></article>
-      <article class="stat-card"><span>Tiket terbuka</span><strong id="admin-open-tickets">—</strong><small>Perlu ditindaklanjuti</small></article>
-    </div>
-    <div class="account-columns">
-      <div class="account-card"><h3>Tren penggunaan harian</h3><p id="usage-total" class="usage-total"></p><canvas id="usage-chart" width="900" height="300" aria-label="Grafik konversi per hari"></canvas><h3>Komposisi penggunaan</h3><div class="usage-mix"><canvas id="usage-mix-chart" width="320" height="260" aria-label="Diagram komposisi tool"></canvas><ul id="usage-mix-legend" class="usage-mix-legend"></ul></div><h3>Tool paling sering dipakai</h3><div id="usage-types"></div><p class="hint">Analitik dihitung dari aktivitas yang tercatat di Konvertin pada periode pilihan; bukan data pihak ketiga.</p></div>
-      <div class="account-card"><h3>Kondisi sistem</h3><div id="system-status" class="system-metrics">Memuat metrik...</div></div>
-    </div>
-  </section>
-  <section id="admin-users" class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">Akses dan pelanggan</p><h2>Kelola akun user</h2></div><input id="users-search" type="search" placeholder="Cari nama atau email" aria-label="Cari akun user"></div>
-    <p class="hint">Admin dapat melihat data profil yang diberikan pengguna, riwayat metadata konversi, pembayaran, preferensi, dan tiket bantuan. Data sensitif yang tidak diperlukan tidak dikumpulkan.</p><div id="users-list" class="table-scroll"><p>Memuat user...</p></div>
-    <dialog id="user-detail-dialog" class="account-dialog">
-      <div class="section-heading"><div><p class="eyebrow">Data akun terpadu</p><h2 id="user-detail-title">Detail pengguna</h2></div><button id="user-detail-close" class="btn ghost" type="button">Tutup</button></div>
-      <div id="user-detail-content"><p class="muted">Pilih akun untuk memuat data.</p></div>
-      <form id="user-notification-form" class="account-card">
-        <h3>Kirim notifikasi atau peringatan</h3><input type="hidden" name="user_id">
-        <label>Jenis<select name="kind"><option value="info">Informasi</option><option value="warning">Peringatan</option><option value="critical">Peringatan keras</option></select></label>
-        <label>Judul<input name="title" required maxlength="120"></label>
-        <label>Pesan<textarea name="message" rows="4" required maxlength="3000"></textarea></label>
-        <p id="user-notification-delivery" class="hint">Notifikasi tersimpan di dashboard user. Email terkirim jika sudah diverifikasi dan notifikasi email aktif.</p>
-        <button class="btn" type="submit">Kirim notifikasi</button>
-      </form>
-    </dialog>
-  </section>
-  <section id="admin-tools" class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">Konfigurasi layanan</p><h2>Konverter, format, dan batas</h2></div></div>
-    <form id="limits-form" class="account-card limits-grid">
-      <label>Kuota Free per hari<input name="free_daily_quota" type="number" min="1" max="100000" required></label>
-      <label>Maksimum file Free (MB)<input name="free_max_file_mb" type="number" min="1" required></label>
-      <label>Maksimum file Premium (MB)<input name="premium_max_file_mb" type="number" min="1" required></label>
-      <p class="hint">Batas ukuran maksimum ini tidak dapat melewati limit server yang ditetapkan saat deployment. Batas halaman PDF adalah konfigurasi server.</p><button class="btn" type="submit">Simpan batas</button>
-    </form>
-    <h3>Format dan ketersediaan tool</h3><p class="hint">Daftar menunjukkan format yang benar-benar didukung aplikasi. Admin dapat mengaktifkan/nonaktifkan tool; format baru perlu ditambahkan melalui implementasi konverter.</p>
-    <div id="features-list" class="table-scroll"><p>Memuat konverter...</p></div>
-  </section>
-  <section id="admin-plans" class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">Monetisasi</p><h2>Paket Free &amp; Premium</h2></div></div>
-    <div id="admin-plans-list" class="table-scroll"><p>Memuat paket...</p></div>
-  </section>
-  <section id="admin-payments" class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">Midtrans · transaksi baru</p><h2>Pembayaran dan langganan</h2></div></div>
-    <p id="gateway-status" class="notice"></p><div id="admin-payments-list" class="table-scroll"><p>Memuat transaksi...</p></div>
-  </section>
-  <section id="admin-jobs" class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">Kesehatan pemrosesan</p><h2>Antrean dan kegagalan</h2></div></div>
-    <div id="jobs-list" class="table-scroll"><p>Memuat antrean...</p></div>
-  </section>
-  <section id="admin-support" class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">Layanan pelanggan</p><h2>Laporan dan permintaan bantuan</h2></div></div>
-    <div id="admin-support-list" class="support-admin-list"><p>Memuat laporan...</p></div>
-  </section>
-  <section id="admin-announcements" class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">Komunikasi layanan</p><h2>Pengumuman &amp; pemeliharaan</h2></div></div>
-    <form id="announcement-form" class="account-card">
-      <input type="hidden" name="announcement_id">
-      <label>Judul<input name="title" required maxlength="120"></label><label>Pesan<textarea name="message" rows="3" required maxlength="3000"></textarea></label>
-      <div class="limits-grid"><label>Jenis<select name="kind"><option value="info">Informasi</option><option value="maintenance">Pemeliharaan</option><option value="warning">Peringatan</option></select></label>
-        <label>Mulai ditampilkan (opsional)<input type="datetime-local" name="starts_at"></label>
-        <label>Berakhir (opsional)<input type="datetime-local" name="ends_at"></label>
-        <label class="check-label"><input type="checkbox" name="published" checked> Tampilkan saat jadwal aktif</label></div>
-      <button class="btn" id="announcement-submit" type="submit">Terbitkan pengumuman</button>
-      <button class="btn ghost" id="announcement-reset" type="button" hidden>Batal mengedit</button>
-    </form><div id="announcements-list" class="support-admin-list"><p>Memuat pengumuman...</p></div>
-  </section>
-  <section id="admin-audit" class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">Keamanan</p><h2>Log aktivitas admin</h2></div></div>
-    <div id="audit-list" class="table-scroll"><p>Memuat log...</p></div>
-  </section>
-</div>`],
-];
 const sbPages = [
   ["akun.html", "Akun | Konvertin", `
 <div class="auth-stage">
@@ -1286,16 +1057,11 @@ const sbPages = [
   </section>
 </div>`],
 ];
-for (const [path, title, body] of accountPages) {
-  if (ACCOUNT_UI) write(path, layout({
-    title, desc: title, path: `/${path}`, body, noindex: true,
-    scripts: path === "admin.html" ? `<script src="./js/admin.js?v=${ver("js/admin.js")}" defer></script>` : "",
-  }));
-  else if (existsSync(join(root, path))) unlinkSync(join(root, path));
-}
 if (SB_UI) for (const [path, title, body] of sbPages) {
   write(path, layout({ title, desc: title, path: `/${path}`, body, noindex: true, scripts: path === "panel-admin.html" ? `<script src="./js/supabase-admin.js?v=${ver("js/supabase-admin.js")}" defer></script>` : "" }));
 }
+
+else for (const [path] of sbPages) if (existsSync(join(root, path))) unlinkSync(join(root, path));
 
 // Halaman harga: hanya mode Supabase. Daftar paket dibaca dari tabel plans lewat initBilling di supabase-accounts.js.
 // live: true hanya untuk benefit yang sudah dijalankan kode. Selebihnya "Segera" sampai logikanya dibuat.
@@ -1353,8 +1119,7 @@ ${!STATIC_MODE ? `<ul>
 <li>Kami mencatat jenis konversi, status, dan waktu. Alamat IP dipakai sementara di memori untuk pembatasan laju dan tidak disimpan di database.</li>
 </ul>` : `<p>Tool browser memproses file di perangkatmu. File tidak dikirim ke server Konvertin.</p>`}
 <h2 class="sec-h">${icon("user")}Akun</h2>
-${ACCOUNT_UI ? `<p>Kamu dapat memakai tool tanpa akun. Sistem mencatat jumlah konversi secara agregat, termasuk penggunaan tanpa akun. Jika mendaftar, kami menyimpan email, nama tampilan, dan hash password untuk mengelola akun. Sesi masuk disimpan dalam cookie HttpOnly. Untuk akun login, riwayat mencatat jenis tool, status, dan waktu; nama file serta isi file tidak dicatat. Riwayat disimpan sampai 1 tahun. File hasil tetap dihapus otomatis paling lama 1 jam setelah selesai.</p>
-<p>Admin hanya dapat melihat jumlah penggunaan agregat per hari dan jenis tool, tanpa akses ke file atau riwayat per pengguna.</p>` : SB_UI ? `<p>Kamu dapat memakai tool tanpa akun. Jika mendaftar, email, nama tampilan, dan hash password disimpan oleh Supabase untuk mengelola akun. Untuk akun login, riwayat mencatat jenis tool dan waktu konversi di browser; nama file serta isi file tidak dicatat. Jika berlangganan, Supabase menyimpan paket, nominal, dan status pembayaran. Data kartu diproses langsung oleh Midtrans.</p>` : `<p>Fitur akun, riwayat, dan dashboard admin belum tersedia di situs GitHub Pages ini.</p>`}
+${SB_UI ? `<p>Kamu dapat memakai tool tanpa akun. Jika mendaftar, email, nama tampilan, dan hash password disimpan oleh Supabase untuk mengelola akun. Untuk akun login, riwayat mencatat jenis tool dan waktu konversi di browser; nama file serta isi file tidak dicatat. Jika berlangganan, Supabase menyimpan paket, nominal, dan status pembayaran. Data kartu diproses langsung oleh Midtrans.</p>` : `<p>Fitur akun, riwayat, dan dashboard admin belum tersedia di situs GitHub Pages ini.</p>`}
 ${GTM_ID ? `<h2 class="sec-h">${icon("shield")}Analitik</h2>
 <p>Situs ini memakai Google Tag Manager dan Google Analytics untuk mengukur kunjungan halaman secara agregat. Layanan ini dapat memakai cookie dan mencatat data seperti halaman yang dibuka, jenis browser dan perangkat, serta perkiraan lokasi. Konvertin tidak mengirim isi file atau nama file ke layanan ini.</p>` : ""}
 <h2 class="sec-h">${icon("lock")}Iklan dan cookie</h2>
@@ -1370,7 +1135,7 @@ write("tentang.html", layout({
 <h1>${icon("book")}Tentang Konvertin</h1>
 <p>Konvertin adalah konverter file berbahasa Indonesia untuk pekerjaan sehari-hari: mengubah format gambar dan audio, memperkecil ukuran gambar, serta mengubah dokumen PDF, Word, PowerPoint, dan Excel.</p>
 <h2 class="sec-h">${icon("star")}Kenapa dibuat</h2>
-<p>${ACCOUNT_UI ? "Konvertin bisa dipakai tanpa akun, dan sebisa mungkin file tidak meninggalkan perangkatmu. Akun opsional menyimpan riwayat metadata konversi, bukan file." : SB_UI ? "Versi ini memakai tool browser. Akun opsional lewat Supabase menyimpan riwayat metadata konversi, bukan file." : STATIC_MODE ? "Versi GitHub Pages ini memakai tool browser dan tidak menyediakan akun. File yang diproses tool browser tidak diunggah ke server." : "Semua tool diproses di browser; file tidak diunggah ke server. Versi ini belum menyediakan akun."}</p>
+<p>${SB_UI ? "Versi ini memakai tool browser. Akun opsional lewat Supabase menyimpan riwayat metadata konversi, bukan file." : STATIC_MODE ? "Versi GitHub Pages ini memakai tool browser dan tidak menyediakan akun. File yang diproses tool browser tidak diunggah ke server." : "Semua tool diproses di browser; file tidak diunggah ke server. Versi ini belum menyediakan akun."}</p>
 <h2 class="sec-h">${icon("sliders")}Cara kerjanya</h2>
 <ul>
 <li><b>Semua tool</b> diproses di browser. File tidak diunggah ke server kami.</li>
