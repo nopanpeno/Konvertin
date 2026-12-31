@@ -153,6 +153,11 @@ const CAT_META = {
   keamanan: { icon: "shield", tone: "mint" },
 };
 
+// Logo "G" Google (warna resmi), inline supaya tidak memuat aset pihak ketiga.
+const GOOGLE_LOGO = '<svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const googleBlock = SUPABASE_GOOGLE ? `<button class="btn ghost google-login" type="button">${GOOGLE_LOGO}<span>Lanjutkan dengan Google</span></button>
+        <div class="login-divider"><span>atau pakai email</span></div>` : "";
+
 // ---------- layout ----------
 function layout({ title, desc, body, path, bodyClass = "", scripts = "", noindex = false }) {
   const pathDepth = path.endsWith("/") ? path.split("/").filter(Boolean).length : 0;
@@ -1120,12 +1125,11 @@ const accountPages = [
 const sbPages = [
   ["akun.html", "Akun | Konvertin", `
 <div class="auth-stage">
-  <div class="auth-blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div>
   <div class="wrap account-wrap auth-wrap">
     <div class="auth-head">
-      <div class="auth-badge" aria-hidden="true">${icon("login")}</div>
-      <h1>Selamat datang kembali</h1>
-      <p class="muted">Masuk ke akun Konvertin untuk menyimpan riwayat konversi.</p>
+      <img class="auth-mark" src="./logo-mark.svg" alt="" width="52" height="52">
+      <h1 id="auth-title">Selamat datang kembali</h1>
+      <p id="auth-subtitle" class="muted">Masuk ke akun Konvertin untuk menyimpan riwayat konversi.</p>
     </div>
     <p id="account-message" class="notice" role="status" hidden></p>
     <section id="account-signed-in" class="account-card auth-card" hidden>
@@ -1136,8 +1140,7 @@ const sbPages = [
     </section>
     <div id="account-forms">
       <section id="login-view" class="account-card auth-card">
-        ${SUPABASE_GOOGLE ? `<button class="btn ghost google-login" id="google-login" type="button">Lanjutkan dengan Google</button>
-        <div class="login-divider"><span>atau</span></div>` : ""}
+        ${googleBlock}
         <form id="login-form">
           <label>Email<span class="input-wrap">${icon("mail")}<input type="email" name="email" autocomplete="username" placeholder="you@example.com" required maxlength="254"></span></label>
           <label>Kata sandi<span class="input-wrap">${icon("lock")}<input type="password" name="password" autocomplete="current-password" required maxlength="256"></span></label>
@@ -1146,7 +1149,7 @@ const sbPages = [
         <p class="auth-switch">Belum punya akun? <a href="#daftar" data-switch="register">Daftar</a></p>
       </section>
       <section id="register-view" class="account-card auth-card" hidden>
-        <h2>Buat akun</h2>
+        ${googleBlock}
         <form id="register-form">
           <label>Nama lengkap<span class="input-wrap">${icon("user")}<input type="text" name="display_name" autocomplete="name" required maxlength="80"></span></label>
           <label>Email<span class="input-wrap">${icon("mail")}<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"></span></label>
