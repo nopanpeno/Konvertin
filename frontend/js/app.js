@@ -152,33 +152,36 @@
         });
       });
     }
-    // Daftar ringkas: audio/video dipilah per format hasil, kategori lain tampil 8 dulu.
-    // Hanya menambah kelas; CSS mengabaikannya saat mencari.
-    var LIMIT = 8;
+    // Daftar ringkas: tiap kategori tampil 10 tool dulu, sisanya lewat tombol "Lihat semua".
+    // Audio dan video juga dipilah per format hasil (chip). Hanya kelas is-extra yang berubah;
+    // saat mencari, CSS tidak menyembunyikannya.
+    var LIMIT = 10;
     $$("#tool .cat").forEach(function (c) {
       var lis = $$("li[data-search]", c), chips = $$("[data-to-chip]", c);
-      if (chips.length) {
-        var pick = function (to) {
-          chips.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-to-chip") === to ? "true" : "false"); });
-          lis.forEach(function (li) {
-            var v = li.getAttribute("data-to");
-            li.classList.toggle("is-extra", !!v && v !== to);
-          });
-        };
-        chips.forEach(function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-to-chip")); }); });
-        pick(chips[0].getAttribute("data-to-chip"));
-      } else if (lis.length > LIMIT + 2) {
-        var open = false, more = document.createElement("button");
-        more.type = "button"; more.className = "more-tools";
-        var draw = function () {
-          lis.forEach(function (li, i) { li.classList.toggle("is-extra", !open && i >= LIMIT); });
-          more.textContent = open ? "Tampilkan lebih sedikit" : "Lihat semua (" + lis.length + ")";
-          more.setAttribute("aria-expanded", open ? "true" : "false");
-        };
-        more.addEventListener("click", function () { open = !open; draw(); });
-        c.appendChild(more);
-        draw();
-      }
+      var to = chips.length ? chips[0].getAttribute("data-to-chip") : null, open = false;
+      var more = document.createElement("button");
+      more.type = "button"; more.className = "more-tools"; more.hidden = true;
+      var draw = function () {
+        var pool = lis.filter(function (li) {
+          var v = li.getAttribute("data-to");
+          return !to || !v || v === to;
+        });
+        lis.forEach(function (li) { li.classList.add("is-extra"); });
+        pool.forEach(function (li, i) { li.classList.toggle("is-extra", !open && i >= LIMIT); });
+        more.hidden = pool.length <= LIMIT;
+        more.textContent = open ? "Tampilkan lebih sedikit" : "Lihat semua (" + pool.length + ")";
+        more.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+      chips.forEach(function (b) {
+        b.addEventListener("click", function () {
+          to = b.getAttribute("data-to-chip"); open = false;
+          chips.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          draw();
+        });
+      });
+      more.addEventListener("click", function () { open = !open; draw(); });
+      c.appendChild(more);
+      draw();
     });
     var vocab = Object.create(null);
     items.forEach(function (li) {
