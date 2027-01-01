@@ -1396,3 +1396,16 @@ footer a { color: var(--foot-link); font-weight: 600; }
   .home-page .cat-tile-count { font-size: 0.68rem; }
   .home-page .cat-tile-icon { width: 32px; height: 32px; flex: none; }
 }
+
+/* ---------- beranda: dua kartu privasi, batas penggunaan ringkas di HP ---------- */
+.home-page .cols.privacy-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.home-page .privacy-cards > div { min-height: 0; }
+@media (max-width: 860px) { .home-page .cols.privacy-cards { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 680px) {
+  .home-page .table-scroll { border: 0; box-shadow: none; }
+  .home-page .table-scroll tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 5px 5px 0; }
+  .home-page .table-scroll tr, .home-page .table-scroll tr:last-child { min-width: 0; padding: 12px; border: var(--bw) solid var(--ink); box-shadow: var(--sh-sm); background: var(--paper); }
+  .home-page .table-scroll tr:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .home-page .table-scroll td::before { content: none; }
+  .home-page .table-scroll td { font-size: 0.8rem; overflow-wrap: anywhere; }
+}

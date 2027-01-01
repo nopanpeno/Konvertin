@@ -721,9 +721,8 @@ ${catBlocks}
       </div>
     </div>
     <div class="cols privacy-cards">
-      <div><span class="privacy-index">A / LOKAL</span><h3>Di browser</h3><p>Semua tool, termasuk dokumen, spreadsheet, presentasi, gambar, audio, dan video, diproses langsung di perangkatmu. File tidak diunggah ke server.</p><span class="privacy-status"><i></i> Tetap di perangkat</span></div>
-      <div><span class="privacy-index">B / UNGGAH</span><h3>Tidak diunggah</h3><p>Tidak ada tool yang mengirim file ke server. Hasil langsung diunduh dari perangkatmu.</p><span class="privacy-status"><i></i> Tanpa unggahan</span></div>
-      <div><span class="privacy-index">C / RIWAYAT</span><h3>Hanya jenis tool</h3><p>Jika masuk, riwayat mencatat jenis tool dan waktu, bukan nama atau isi file.</p><span class="privacy-status"><i></i> Tanpa file</span></div>
+      <div><span class="privacy-index">A / LOKAL</span><h3>Diproses di browser</h3><p>Semua tool, termasuk dokumen, gambar, audio, dan video, diproses langsung di perangkatmu. Tidak ada file yang dikirim ke server.</p><span class="privacy-status"><i></i> Tetap di perangkat</span></div>
+      <div><span class="privacy-index">B / RIWAYAT</span><h3>Hanya jenis tool</h3><p>Jika masuk, riwayat mencatat jenis tool dan waktu, bukan nama atau isi file.</p><span class="privacy-status"><i></i> Tanpa file</span></div>
     </div>
   </div>
 </section>
@@ -746,6 +745,7 @@ ${catBlocks}
         <tr><td data-label="Jenis file">PDF di browser</td><td class="mono" data-label="Ukuran maksimal">50 MB</td><td data-label="Catatan penggunaan">Gabung dan pisah PDF. Sampai 10 file per proses.</td></tr>
         <tr><td data-label="Jenis file">Gambar</td><td class="mono" data-label="Ukuran maksimal">20 MB</td><td data-label="Catatan penggunaan">Sampai 10 file per proses.</td></tr>
         <tr><td data-label="Jenis file">Audio</td><td class="mono" data-label="Ukuran maksimal">50 MB / 10 menit</td><td data-label="Catatan penggunaan">Mana yang lebih dulu tercapai.</td></tr>
+        <tr><td data-label="Jenis file">Video</td><td class="mono" data-label="Ukuran maksimal">100 MB / 10 menit</td><td data-label="Catatan penggunaan">Diproses di perangkat, file besar bisa lambat.</td></tr>
       </tbody>
     </table>
     </div>
