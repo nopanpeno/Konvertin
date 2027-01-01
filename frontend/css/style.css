@@ -1359,3 +1359,40 @@ footer a { color: var(--foot-link); font-weight: 600; }
   #payment-list td:empty { display: none; }
   #payment-list a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; }
 }
+
+/* ---------- beranda: daftar tool ringkas ---------- */
+#tool.tabs-on:not(.searching) li.is-extra { display: none; }
+#tool:not(.tabs-on) .to-chips, #tool.searching .to-chips, #tool.searching .more-tools { display: none; }
+.to-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.to-chips button, .more-tools {
+  min-height: 44px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: var(--r);
+  background: var(--paper); color: var(--ink); box-shadow: var(--sh-sm); cursor: pointer; font: 800 0.85rem/1.2 var(--font);
+}
+.to-chips button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.more-tools { justify-self: start; background: var(--sky); }
+
+/* ---------- beranda: satu gaya neubrutalism (garis tebal, sudut siku, bayangan pekat) ---------- */
+.home-page .hero-conversion, .home-page .tool-browser, .home-page .tool-count,
+.home-page #tool .cat, .home-page #tool .cat:hover, .home-page .cat-tile,
+.home-page .steps li, .home-page .privacy-cards > div,
+.home-page .table-scroll, .home-page .faq-list details {
+  border: var(--bw) solid var(--ink); border-radius: var(--r); box-shadow: var(--sh);
+}
+.home-page #tool .cat:hover { transform: none; }
+.home-page .cat-tile.is-active { box-shadow: var(--sh); }
+.home-page .swap .slot, .home-page .search input, .home-page .search kbd, .home-page .cat-tile-icon,
+.home-page #tool .cat h3, .home-page #tool .tool-list a, .home-page .step-icon, .home-page .limit-badge,
+.home-page .privacy-status, .home-page .section-kicker span, .home-page .faq-contact span,
+.home-page .faq-list summary::after { border-radius: var(--r); }
+.home-page .privacy-status { border: 2px solid var(--ink); }
+
+/* ---------- beranda: tab kategori di HP jadi grid 3 kolom ---------- */
+@media (max-width: 640px) {
+  .home-page .cat-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; overflow: visible; padding: 0 5px 5px 0; -webkit-mask-image: none; mask-image: none; }
+  .home-page #tool:not(.tabs-on) .cat-tabs, .home-page #tool.searching .cat-tabs { display: none; }
+  .home-page .cat-tile { flex-direction: column; justify-content: center; gap: 6px; min-height: 84px; min-width: 0; padding: 8px 4px; text-align: center; box-shadow: var(--sh-sm); }
+  .home-page .cat-tile-text { justify-items: center; gap: 2px; }
+  .home-page .cat-tile-name { font-size: 0.75rem; }
+  .home-page .cat-tile-count { font-size: 0.68rem; }
+  .home-page .cat-tile-icon { width: 32px; height: 32px; flex: none; }
+}
