@@ -279,7 +279,7 @@ ${byCat(c.id).map(toolCard).join("\n")}
   .join("\n");
 
 // pasangan format untuk kalimat di hero
-const NAMA = { word: "Word", excel: "Excel", pptx: "PowerPoint", gambar: "Gambar" };
+const NAMA = { word: "Word", excel: "Excel", pptx: "PowerPoint", powerpoint: "PowerPoint", gambar: "Gambar" };
 const nama = (x) => NAMA[x] || x.toUpperCase();
 // Tiap kartu yang bergerak di hero mewakili satu kategori file: format asal -> hasil.
 // Ikon dokumen (gambar vektor) dengan label format dan logo di dalam halaman.
@@ -289,9 +289,27 @@ const HERO_PASS_PAIRS = [
   ["PPTX", "PDF"],
   ["M4A", "MP3"],
 ];
-const pairs = tools
-  .filter((t) => !isSoon(t) && /^[a-z0-9]+-ke-[a-z0-9]+$/.test(t.slug))
-  .map((t) => { const [a, b] = t.slug.split("-ke-"); return [a, b, t.slug, nama(b)]; });
+// Hero: 3 pasangan per kategori, ditampilkan bergiliran antar kategori (round robin).
+const HERO_SWAP = {
+  gambar: ["heic-ke-jpg", "jpg-ke-png", "png-ke-webp"],
+  audio: ["mp4-ke-mp3", "wav-ke-mp3", "m4a-ke-ogg"],
+  video: ["mov-ke-mp4", "mp4-ke-webm", "mkv-ke-mp4"],
+  dokumen: ["pdf-ke-word", "word-ke-pdf", "pdf-ke-txt"],
+  ebook: ["epub-ke-pdf", "fb2-ke-txt", "epub-ke-docx"],
+  spreadsheet: ["excel-ke-pdf", "csv-ke-excel", "excel-ke-csv"],
+  presentasi: ["pptx-ke-pdf", "powerpoint-ke-odp", "odp-ke-pdf"],
+  data: ["json-ke-xml", "csv-ke-tsv", "jsonl-ke-json"],
+  "3d": ["obj-ke-stl", "stl-ke-glb", "glb-ke-obj"],
+  geo: ["gpx-ke-kml", "kml-ke-geojson", "geojson-ke-gpx"],
+  subtitle: ["srt-ke-vtt", "vtt-ke-srt", "ass-ke-srt"],
+};
+const swapGroups = cats.filter((c) => HERO_SWAP[c.id]).map((c) => HERO_SWAP[c.id].map((slug) => {
+  const t = tools.find((x) => x.slug === slug && x.cat === c.id);
+  if (!t || isSoon(t)) throw new Error(`HERO_SWAP: tool "${slug}" tidak ada di kategori ${c.id}`);
+  const [a, b] = slug.split("-ke-");
+  return [a, b, slug, nama(b)];
+}));
+const pairs = [0, 1, 2].flatMap((i) => swapGroups.map((g) => g[i]).filter(Boolean));
 const fromLabels = [...new Set(pairs.map((p) => nama(p[0])))];
 const toLabels = [...new Set(pairs.map((p) => p[3]))];
 // satu kotak per kata; semua label ditumpuk di sel yang sama supaya lebar kotak tetap

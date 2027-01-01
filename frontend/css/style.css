@@ -214,11 +214,11 @@ p { margin: 0 0 1em; }
   border: 2px solid var(--ink); background: rgb(255 255 255 / 72%);
   border-radius: 10px; box-shadow: 5px 5px 0 var(--ink);
 }
-.hero-conversion-label { color: var(--muted); font: 700 0.75rem/1.2 var(--mono); letter-spacing: 0.1em; }
+.hero-conversion-label { color: var(--muted); font: 700 0.75rem/1.2 var(--font); letter-spacing: 0.1em; }
 .swap { display: inline-flex; align-items: center; gap: 15px; }
 .swap .slot {
-  display: inline-grid; justify-items: center; min-width: 112px; min-height: 58px;
-  font: 800 1.3rem/1.2 var(--mono); border: 2px solid var(--ink);
+  display: inline-grid; justify-items: center; align-items: center; min-width: 112px; min-height: 58px;
+  font: 800 1.3rem/1.2 var(--font); border: 2px solid var(--ink);
   border-radius: 8px; box-shadow: 4px 4px 0 var(--ink); padding: 10px 13px;
 }
 .swap .slot:first-child { background: var(--sky); color: var(--ink); }
