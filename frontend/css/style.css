@@ -1369,7 +1369,7 @@ footer a { color: var(--foot-link); font-weight: 600; }
   background: var(--paper); color: var(--ink); box-shadow: var(--sh-sm); cursor: pointer; font: 800 0.85rem/1.2 var(--font);
 }
 .to-chips button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-.more-tools { justify-self: start; background: var(--sky); }
+.more-tools { justify-self: start; margin-top: 14px; background: var(--sky); }
 
 /* ---------- beranda: satu gaya neubrutalism (garis tebal, sudut siku, bayangan pekat) ---------- */
 .home-page .hero-conversion, .home-page .tool-browser, .home-page .tool-count,
@@ -1386,13 +1386,3 @@ footer a { color: var(--foot-link); font-weight: 600; }
 .home-page .faq-list summary::after { border-radius: var(--r); }
 .home-page .privacy-status { border: 2px solid var(--ink); }
 
-/* ---------- beranda: tab kategori di HP jadi grid 3 kolom ---------- */
-@media (max-width: 640px) {
-  .home-page .cat-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; overflow: visible; padding: 0 5px 5px 0; -webkit-mask-image: none; mask-image: none; }
-  .home-page #tool:not(.tabs-on) .cat-tabs, .home-page #tool.searching .cat-tabs { display: none; }
-  .home-page .cat-tile { flex-direction: column; justify-content: center; gap: 6px; min-height: 84px; min-width: 0; padding: 8px 4px; text-align: center; box-shadow: var(--sh-sm); }
-  .home-page .cat-tile-text { justify-items: center; gap: 2px; }
-  .home-page .cat-tile-name { font-size: 0.75rem; }
-  .home-page .cat-tile-count { font-size: 0.68rem; }
-  .home-page .cat-tile-icon { width: 32px; height: 32px; flex: none; }
-}
