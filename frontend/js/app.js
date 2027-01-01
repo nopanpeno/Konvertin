@@ -123,6 +123,69 @@
     });
     return changed ? words.join(" ") : "";
   }
+  // File yang ditaruh di beranda dititipkan sebentar di IndexedDB perangkat, lalu diambil halaman tool.
+  function handoff(mode, run) {
+    return new Promise(function (resolve, reject) {
+      var open = indexedDB.open("konvertin-handoff", 1);
+      open.onupgradeneeded = function () { open.result.createObjectStore("files"); };
+      open.onerror = function () { reject(open.error); };
+      open.onsuccess = function () {
+        var db = open.result, tx = db.transaction("files", mode), req = run(tx.objectStore("files"));
+        tx.oncomplete = function () { db.close(); resolve(req && req.result); };
+        tx.onerror = tx.onabort = function () { db.close(); reject(tx.error); };
+      };
+    });
+  }
+  function initHeroDrop() {
+    var box = $("#hero-drop"), input = $("#hero-file"), out = $("#hero-matches");
+    if (!box || !input || !out) return;
+    box.hidden = false;
+    var zone = $(".hero-drop-zone", box);
+    function show(list) {
+      var files = Array.prototype.slice.call(list, 0, 10);
+      if (!files.length) return;
+      var ext = "." + extOf(files[0].name);
+      var found = $$("#tool li[data-accept]").filter(function (li) {
+        return li.getAttribute("data-accept").split(",").indexOf(ext) !== -1 && $("a", li);
+      });
+      out.textContent = "";
+      var note = document.createElement("p");
+      note.textContent = found.length
+        ? files[0].name + (files.length > 1 ? " (+" + (files.length - 1) + " file)" : "") + ": pilih tool"
+        : "Belum ada tool untuk " + files[0].name + ". Coba cari di daftar tool.";
+      out.appendChild(note);
+      found.slice(0, 8).forEach(function (li) {
+        var link = $("a", li), a = document.createElement("a");
+        a.href = link.getAttribute("href"); a.textContent = $(".t", li).textContent;
+        a.addEventListener("click", function (e) {
+          if (e.ctrlKey || e.metaKey || e.shiftKey || !window.indexedDB) return;
+          e.preventDefault();
+          var slug = a.getAttribute("href").split("/")[1];
+          var go = function () { location.href = a.href; };
+          handoff("readwrite", function (s) { return s.put({ slug: slug, files: files, at: Date.now() }, "next"); }).then(go, go);
+        });
+        out.appendChild(a);
+      });
+      if (found.length > 8) {
+        var all = document.createElement("a");
+        all.href = "#tool"; all.textContent = "Lainnya (" + (found.length - 8) + ")";
+        all.addEventListener("click", function () {
+          var q = $("#q"); q.value = ext.slice(1); q.dispatchEvent(new Event("input"));
+        });
+        out.appendChild(all);
+      }
+    }
+    input.addEventListener("change", function () { show(input.files); input.value = ""; });
+    ["dragenter", "dragover"].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("over"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove("over"); });
+    });
+    zone.addEventListener("drop", function (e) { if (e.dataTransfer) show(e.dataTransfer.files); });
+    // file yang meleset dari kotak tidak boleh membuka file itu di tab ini
+    ["dragover", "drop"].forEach(function (ev) { window.addEventListener(ev, function (e) { e.preventDefault(); }); });
+  }
   function initHome() {
     var q = $("#q");
     if (!q) return;
@@ -4811,6 +4874,15 @@
       });
     }
 
+    // file titipan dari beranda: sekali pakai, berlaku 5 menit
+    if (window.indexedDB) {
+      handoff("readwrite", function (s) {
+        var req = s.get("next"); s.delete("next"); return req;
+      }).then(function (d) {
+        if (d && d.slug === cfg.slug && Date.now() - d.at < 300000) addFiles(d.files);
+      }, function () {});
+    }
+
     // drop & pilih
     els.input.addEventListener("change", function () { addFiles(els.input.files); els.input.value = ""; });
     ["dragenter", "dragover"].forEach(function (ev) {
@@ -4957,6 +5029,7 @@
 
 
   initHome();
+  initHeroDrop();
   initTool();
 })();
 

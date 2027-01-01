@@ -253,7 +253,7 @@ function toolCard(t) {
   const search = esc((t.name + " " + t.short + " " + t.inputs + " " + t.slug).toLowerCase());
   // format hasil (dari slug a-ke-b), dipakai chip "ke MP3" di kategori audio dan video
   const to = /-ke-([a-z0-9]+)$/.exec(t.slug);
-  const attrs = `data-search="${search}"${to ? ` data-to="${to[1]}"` : ""}`;
+  const attrs = `data-search="${search}"${to ? ` data-to="${to[1]}"` : ""} data-accept="${esc(t.accept)}"`;
   return isSoon(t)
     ? `<li ${attrs}><div class="soon">${inner}</div></li>`
     : `<li ${attrs}><a href="./${t.slug}/index.html">${inner}</a></li>`;
@@ -343,6 +343,11 @@ const index = layout({
         </div>
       </div>
       <p class="lead">${STATIC_MODE ? "Semua tool diproses langsung di browser, jadi file tidak keluar dari perangkatmu." + (SB_UI ? " Masuk untuk menyimpan riwayat." : "") : "Semua tool diproses langsung di browser; file tidak diunggah. Versi ini belum menyediakan akun atau riwayat."}</p>
+      <div class="hero-drop" id="hero-drop" hidden>
+        <label class="hero-drop-zone" for="hero-file"><strong>Taruh file di sini</strong><span>atau ketuk untuk memilih. Kami carikan tool yang cocok.</span></label>
+        <input class="sr-only" id="hero-file" type="file" multiple>
+        <div id="hero-matches" aria-live="polite"></div>
+      </div>
       <div class="hero-go">
         <a class="btn" href="#tool">Jelajahi semua tool <span aria-hidden="true">→</span></a>
         <a class="btn ghost" href="#cara-kerja">Lihat cara kerja</a>
@@ -721,9 +726,8 @@ ${catBlocks}
       </div>
     </div>
     <div class="cols privacy-cards">
-      <div><span class="privacy-index">A / LOKAL</span><h3>Di browser</h3><p>Semua tool, termasuk dokumen, spreadsheet, presentasi, gambar, audio, dan video, diproses langsung di perangkatmu. File tidak diunggah ke server.</p><span class="privacy-status"><i></i> Tetap di perangkat</span></div>
-      <div><span class="privacy-index">B / UNGGAH</span><h3>Tidak diunggah</h3><p>Tidak ada tool yang mengirim file ke server. Hasil langsung diunduh dari perangkatmu.</p><span class="privacy-status"><i></i> Tanpa unggahan</span></div>
-      <div><span class="privacy-index">C / RIWAYAT</span><h3>Hanya jenis tool</h3><p>Jika masuk, riwayat mencatat jenis tool dan waktu, bukan nama atau isi file.</p><span class="privacy-status"><i></i> Tanpa file</span></div>
+      <div><span class="privacy-index">A / LOKAL</span><h3>Diproses di browser</h3><p>Semua tool, termasuk dokumen, gambar, audio, dan video, diproses langsung di perangkatmu. Tidak ada file yang dikirim ke server.</p><span class="privacy-status"><i></i> Tetap di perangkat</span></div>
+      <div><span class="privacy-index">B / RIWAYAT</span><h3>Hanya jenis tool</h3><p>Jika masuk, riwayat mencatat jenis tool dan waktu, bukan nama atau isi file.</p><span class="privacy-status"><i></i> Tanpa file</span></div>
     </div>
   </div>
 </section>
@@ -746,6 +750,7 @@ ${catBlocks}
         <tr><td data-label="Jenis file">PDF di browser</td><td class="mono" data-label="Ukuran maksimal">50 MB</td><td data-label="Catatan penggunaan">Gabung dan pisah PDF. Sampai 10 file per proses.</td></tr>
         <tr><td data-label="Jenis file">Gambar</td><td class="mono" data-label="Ukuran maksimal">20 MB</td><td data-label="Catatan penggunaan">Sampai 10 file per proses.</td></tr>
         <tr><td data-label="Jenis file">Audio</td><td class="mono" data-label="Ukuran maksimal">50 MB / 10 menit</td><td data-label="Catatan penggunaan">Mana yang lebih dulu tercapai.</td></tr>
+        <tr><td data-label="Jenis file">Video</td><td class="mono" data-label="Ukuran maksimal">100 MB / 10 menit</td><td data-label="Catatan penggunaan">Diproses di perangkat, file besar bisa lambat.</td></tr>
       </tbody>
     </table>
     </div>
