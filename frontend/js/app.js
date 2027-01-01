@@ -152,6 +152,34 @@
         });
       });
     }
+    // Daftar ringkas: audio/video dipilah per format hasil, kategori lain tampil 8 dulu.
+    // Hanya menambah kelas; CSS mengabaikannya saat mencari.
+    var LIMIT = 8;
+    $$("#tool .cat").forEach(function (c) {
+      var lis = $$("li[data-search]", c), chips = $$("[data-to-chip]", c);
+      if (chips.length) {
+        var pick = function (to) {
+          chips.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-to-chip") === to ? "true" : "false"); });
+          lis.forEach(function (li) {
+            var v = li.getAttribute("data-to");
+            li.classList.toggle("is-extra", !!v && v !== to);
+          });
+        };
+        chips.forEach(function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-to-chip")); }); });
+        pick(chips[0].getAttribute("data-to-chip"));
+      } else if (lis.length > LIMIT + 2) {
+        var open = false, more = document.createElement("button");
+        more.type = "button"; more.className = "more-tools";
+        var draw = function () {
+          lis.forEach(function (li, i) { li.classList.toggle("is-extra", !open && i >= LIMIT); });
+          more.textContent = open ? "Tampilkan lebih sedikit" : "Lihat semua (" + lis.length + ")";
+          more.setAttribute("aria-expanded", open ? "true" : "false");
+        };
+        more.addEventListener("click", function () { open = !open; draw(); });
+        c.appendChild(more);
+        draw();
+      }
+    });
     var vocab = Object.create(null);
     items.forEach(function (li) {
       li.getAttribute("data-search").split(/[^a-z0-9]+/).forEach(function (w) {

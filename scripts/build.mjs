@@ -251,9 +251,12 @@ function toolCard(t) {
   const tag = isSoon(t) ? `<span class="tag">Segera</span>` : "";
   const inner = `<span><span class="t">${esc(t.name)}</span><span class="s">${esc(t.short)}</span></span>${tag}`;
   const search = esc((t.name + " " + t.short + " " + t.inputs + " " + t.slug).toLowerCase());
+  // format hasil (dari slug a-ke-b), dipakai chip "ke MP3" di kategori audio dan video
+  const to = /-ke-([a-z0-9]+)$/.exec(t.slug);
+  const attrs = `data-search="${search}"${to ? ` data-to="${to[1]}"` : ""}`;
   return isSoon(t)
-    ? `<li data-search="${search}"><div class="soon">${inner}</div></li>`
-    : `<li data-search="${search}"><a href="./${t.slug}/index.html">${inner}</a></li>`;
+    ? `<li ${attrs}><div class="soon">${inner}</div></li>`
+    : `<li ${attrs}><a href="./${t.slug}/index.html">${inner}</a></li>`;
 }
 
 // tile kategori: klik untuk menampilkan daftar tool kategori itu (lihat initHome di app.js)
@@ -269,10 +272,16 @@ function catTile(c, i) {
       </button>`;
 }
 
+// audio dan video punya puluhan tool, jadi dipilah per format hasil
+const TARGET_ORDER = { audio: ["mp3", "wav", "m4a", "aac", "ogg", "flac", "opus"], video: ["mp4", "webm", "mkv", "avi"] };
+const targetChips = (id) => TARGET_ORDER[id]
+  ? `      <div class="to-chips" role="group" aria-label="Format hasil">${TARGET_ORDER[id].map((f, i) => `<button type="button" data-to-chip="${f}" aria-pressed="${i === 0}">ke ${f.toUpperCase()}</button>`).join("")}</div>\n`
+  : "";
+
 const catBlocks = cats
   .map((c) => `    <div class="cat" data-cat="${c.id}">
       <h3>${c.label}</h3>
-      <ul class="tool-list">
+${targetChips(c.id)}      <ul class="tool-list">
 ${byCat(c.id).map(toolCard).join("\n")}
       </ul>
     </div>`)
